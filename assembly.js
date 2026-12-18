@@ -160,7 +160,7 @@
   }
   const edges=['lid','glass','board','base'].reduce((maps,k)=>{maps[k]=[edgeMap(k,0),edgeMap(k,1)];return maps},{});
   // Map unit world axes to the screen. Z increases toward the top of the assembly.
-  let cs,sn,tilt,lift,angle,px,py,modelScale,dpr;
+  let cs,sn,tilt,lift,angle,px,py,modelScale,pixelWidth,pixelHeight;
   function plane(z){
     g.transform(cs,sn*tilt,-sn,cs*tilt,0,-z*lift);
   }
@@ -351,6 +351,10 @@
     const elevation=.535+pitch+.035*amplitude*sin(zt*.76)+scroll*.065;
     cs=cos(angle);sn=sin(angle);tilt=sin(elevation);lift=cos(elevation);
     const exp=1.01+.135*amplitude*sin(zt*1.32)+.265*pull+.30*scroll-.43*(1-open);
+    // Setting the drawing buffer size clears it immediately. Keep the last
+    // frame intact until this one can paint, even if a resize occurs offscreen.
+    if(canvas.width!==pixelWidth)canvas.width=pixelWidth;
+    if(canvas.height!==pixelHeight)canvas.height=pixelHeight;
     g.resetTransform();g.clearRect(0,0,canvas.width,canvas.height);
     g.setTransform(modelScale,0,0,modelScale,px,py);
     blueprint();sparks(clock,false);
@@ -377,9 +381,9 @@
   function resize(){
     const b=canvas.getBoundingClientRect();
     narrow=matchMedia('(max-width:760px)').matches;
-    dpr=min(narrow?1.65:2.1,devicePixelRatio||1,1550/b.width);
+    const dpr=min(narrow?1.65:2.1,devicePixelRatio||1,1550/b.width);
     const w=round(b.width*dpr),h=round(b.height*dpr);
-    canvas.width=w;canvas.height=h;px=w/2;py=h*.495;
+    pixelWidth=w;pixelHeight=h;px=w/2;py=h*.495;
     modelScale=min(w/622,h/568);
     schedule();
   }
