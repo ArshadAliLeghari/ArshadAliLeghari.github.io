@@ -18,10 +18,13 @@
 .ticks{opacity:.8;stroke-width:1.15}
 .inset{opacity:.5}
 .glyph{stroke-width:2.8}
-@media(prefers-reduced-motion:no-preference){
-  .legal-art>.glyph{animation:focus-in .72s var(--ease) both;transform-origin:center}
-  @keyframes focus-in{from{transform:scale(.88);opacity:.08}}
-}
+.legal-art>.glyph{animation:focus-in .72s var(--ease) both;transform-origin:center}
+.legal-art>.guides{animation:draw-guide 4s linear infinite}
+@keyframes draw-guide{to{stroke-dashoffset:-24}}
+.legal-heading h1,.legal-heading .updated,.legal .intro{animation:up .75s var(--ease) both}
+.legal-heading .updated{animation-delay:.09s}
+.legal .intro{animation-delay:.16s}
+@keyframes focus-in{from{transform:scale(.88);opacity:.08}}
 .reading{
   display:grid;grid-template-columns:minmax(195px,1fr) minmax(0,2.6fr);
   gap:clamp(48px,7.5vw,146px);padding-top:clamp(50px,5.05vw,90px);align-items:start

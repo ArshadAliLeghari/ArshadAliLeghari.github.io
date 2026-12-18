@@ -76,11 +76,10 @@
   }
 
   const story = one('#story'), draft = one('#draft'), reel = one('#reel');
-  const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const artState = () => {
     const blocked = !!one('dialog[open]');
     document.body.classList.toggle('lock',blocked);
-    document.dispatchEvent(new CustomEvent('art-state',{detail:{reduced:systemMotion.matches,blocked}}));
+    document.dispatchEvent(new CustomEvent('art-state',{detail:{blocked}}));
   };
   const modal = dialog => {
     if (!dialog.open) dialog.showModal();
@@ -142,7 +141,7 @@
       }
     });
   }
-  // Section navigation, display and motion preferences.
+  // Section navigation, image parallax and scroll entrances.
   const bar = one('.masthead'), sections = all('main > section[id]');
   const nav = all('.desktop-nav a');
   const strip = one('.strip');
@@ -164,7 +163,6 @@
       else link.removeAttribute('aria-current');
     });
     for(const photo of shots){
-      if(systemMotion.matches){photo.style.removeProperty('--offset');continue}
       const b=(photo.classList.contains('picture') ? photo.parentElement : photo).getBoundingClientRect();
       if(b.top>innerHeight||b.bottom<0)continue;
       const p=(innerHeight-b.top)/(innerHeight+b.height)-.5;
@@ -182,13 +180,9 @@
     all('.reveal').forEach(node=>appear.observe(node));
     document.documentElement.classList.add('js');
   }
-  // Start automatically, respecting a reduced-motion request at any time.
-  function syncMotion() {
-    artState();
-    updatePage();
-  }
-  syncMotion();
-  systemMotion.addEventListener('change',syncMotion);
+  artState();
+  updatePage();
+  window.addEventListener('pageshow',queue);
   const accordions=all('.service-list details');
   const icons=all('.chip-icon');
   const setIcon=()=>icons.forEach((icon,i)=>{
@@ -231,7 +225,6 @@
   function drawFilm(){
     const i=Math.min(Math.floor(time/3),sequence.length-1);
     const t=Math.min(1,(time-i*3)/3);
-    const reduced=systemMotion.matches;
     if(i!==index){
       for(const n of new Set([Math.max(0,i-1),i,i+1])) {
         const image=film.children[n];
@@ -247,7 +240,7 @@
         one('.film-label',filmTitle).textContent=p.area;
         one('strong',filmTitle).textContent=p.title;
         one('.film-description',filmTitle).textContent=p.caption;
-        if(!reduced)filmTitle.animate([{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'translateY(0)'}],{duration:560,easing:'cubic-bezier(.2,.8,.2,1)'});
+        filmTitle.animate?.([{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'translateY(0)'}],{duration:560,easing:'cubic-bezier(.2,.8,.2,1)'});
       }
       Array.from(film.children).forEach((image,n)=>{
         image.hidden=n!==i&&n!==i-1;
@@ -256,11 +249,9 @@
       index=i;
     }
     const current=film.children[i];
-    if(!reduced){
-      const progress=1-(1-Math.min(1,t*5.8))**3;
-      current.style.clipPath=playing&&i&&progress<1?'inset(0 '+(100-progress*100)+'% 0 0)':'none';
-      current.style.transform='scale('+(i%2?1.02+.12*t:1.15-.14*t)+')';
-    }else{current.style.transform='none';current.style.clipPath='none'}
+    const progress=1-(1-Math.min(1,t*5.8))**3;
+    current.style.clipPath=playing&&i&&progress<1?'inset(0 '+(100-progress*100)+'% 0 0)':'none';
+    current.style.transform='scale('+(i%2?1.02+.12*t:1.15-.14*t)+')';
     timeline.value=time;
     const display=tc(time)+' / '+tc(duration);
     if(timecode.textContent!==display)timecode.textContent=display;
