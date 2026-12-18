@@ -380,6 +380,9 @@
   function schedule(){if(!raf&&view&&!blocked&&!document.hidden&&!contextLost)raf=requestAnimationFrame(frame)}
   function resize(){
     const b=canvas.getBoundingClientRect();
+    // Minimized windows can briefly report an almost zero-width viewport.
+    // Keep the last real buffer or the fallback artwork until layout settles.
+    if (b.width<80 || b.height<80) return;
     narrow=matchMedia('(max-width:760px)').matches;
     const dpr=min(narrow?1.65:2.1,devicePixelRatio||1,1550/b.width);
     const w=round(b.width*dpr),h=round(b.height*dpr);
@@ -389,7 +392,7 @@
   }
   function updateScroll(){
     const b=canvas.getBoundingClientRect();
-    scroll=reduced?0:clamp(-b.top/(b.height*.86));
+    scroll=reduced||b.height<80?0:clamp(-b.top/(b.height*.86));
   }
   canvas.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return;
@@ -416,10 +419,17 @@
     e.preventDefault();targetYaw=e.key==='Home'?0:targetYaw+(e.key==='ArrowLeft'?-1:1)*PI/6;targetPitch=0;schedule();
   });
   if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);
-  else addEventListener('resize',resize);
-  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{view=e.isIntersecting;if(view){last=drawAfter=0;updateScroll();schedule()}}).observe(canvas);
+  addEventListener('resize',resize);
+  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{view=e.isIntersecting;if(view){last=drawAfter=0;updateScroll();resize()}}).observe(canvas);
   addEventListener('scroll',()=>{if(view&&!reduced)updateScroll()},{passive:true});
-  document.addEventListener('visibilitychange',()=>{last=drawAfter=0;schedule()});
+  function resume(){
+    if(document.hidden)return;
+    last=drawAfter=0;
+    updateScroll();resize();
+  }
+  document.addEventListener('visibilitychange',resume);
+  addEventListener('pageshow',resume);
+  addEventListener('focus',resume);
   document.addEventListener('art-state', e=>{
     reduced=e.detail.reduced;blocked=e.detail.blocked;last=drawAfter=0;
     if(reduced){targetPitch=0;pull=0;}
