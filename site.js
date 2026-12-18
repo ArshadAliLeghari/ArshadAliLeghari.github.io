@@ -80,7 +80,7 @@
   const artState = () => {
     const blocked = !!one('dialog[open]');
     document.body.classList.toggle('lock',blocked);
-    document.dispatchEvent(new CustomEvent('art-state',{detail:{paused:systemMotion.matches,blocked}}));
+    document.dispatchEvent(new CustomEvent('art-state',{detail:{reduced:systemMotion.matches,blocked}}));
   };
   const modal = dialog => {
     if (!dialog.open) dialog.showModal();

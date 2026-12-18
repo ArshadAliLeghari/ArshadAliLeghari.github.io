@@ -327,27 +327,30 @@
     }
   }
   let clock=0,turn=0,pitch=0,targetYaw=0,targetPitch=0,dragStart,over=false,
-    pull=0,view=true,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,
-    blocked=false,scroll=0,last=0,raf=0,enter=paused?1:0;
-  let animate=true,narrow=false,drawAfter=0,contextLost=false;
+    pull=0,view=true,reduced=matchMedia('(prefers-reduced-motion:reduce)').matches,
+    blocked=false,scroll=0,last=0,raf=0,enter=reduced?1:0;
+  let narrow=false,drawAfter=0,contextLost=false;
   function frame(now){
     raf=0;
     if(!view||blocked||document.hidden||!modelScale||contextLost)return;
-    const interval=1000/(dragStart?60:(narrow?30:42));
-    if(animate&&now+1<drawAfter)return schedule();
-    drawAfter=animate ? (drawAfter&&now-drawAfter<interval ? drawAfter+interval : now+interval) : 0;
+    const interval=1000/(dragStart?60:(reduced?24:narrow?30:42));
+    if(now+1<drawAfter)return schedule();
+    drawAfter=drawAfter&&now-drawAfter<interval ? drawAfter+interval : now+interval;
     const dt=last?min(.08,(now-last)*.001):.016;last=now;
-    const easing=paused?1:1-Math.exp(-dt*7);
-    if(!paused)clock+=dt;
+    const easing=reduced?1:1-Math.exp(-dt*7);
+    // Keep the assembly alive on launch. Minimize travel and skip the
+    // entrance, parallax and hover tilt when less motion is requested.
+    clock+=dt;
+    const amplitude=reduced ? .36 : 1;
     turn=mix(turn,targetYaw,easing);pitch=mix(pitch,targetPitch,easing);
-    pull=mix(pull,!paused&&(dragStart||over)?1:0,easing*.55);
-    enter=paused?1:min(1,enter+dt*.79);
+    pull=mix(pull,!reduced&&(dragStart||over)?1:0,easing*.55);
+    enter=reduced?1:min(1,enter+dt*.79);
     const open=1-(1-enter)**4;
     const zt=clock*.94;
-    angle=.668+sin(zt*.62)*.165+turn-.37*(1-open);
-    const elevation=.535+pitch+.035*sin(zt*.76)+scroll*.065;
+    angle=.668+sin(zt*.62)*.165*amplitude+turn-.37*(1-open);
+    const elevation=.535+pitch+.035*amplitude*sin(zt*.76)+scroll*.065;
     cs=cos(angle);sn=sin(angle);tilt=sin(elevation);lift=cos(elevation);
-    const exp=1.01+.135*sin(zt*1.32)+.265*pull+.30*scroll-.43*(1-open);
+    const exp=1.01+.135*amplitude*sin(zt*1.32)+.265*pull+.30*scroll-.43*(1-open);
     g.resetTransform();g.clearRect(0,0,canvas.width,canvas.height);
     g.setTransform(modelScale,0,0,modelScale,px,py);
     blueprint();sparks(clock,false);
@@ -359,7 +362,7 @@
     // Keep the moving corners inside the canvas even at maximum tilt and lift.
     const scale=min(1,(py/modelScale-14)/(231*tilt+(exp*114+20)*lift));
     g.scale(scale,scale);
-    g.translate(0,7*sin(zt)+13*(1-open));
+    g.translate(0,7*amplitude*sin(zt)+13*(1-open));
     const z=exp*57;
     slab(-z*2+10,30,338,'base',exp);
     slab(-z+2,22,324,'glass',exp);
@@ -368,7 +371,7 @@
     slab(z*2+12,31,340,'lid',exp);
     sparks(clock,true);
     if(!canvas.classList.contains('ready'))canvas.classList.add('ready');
-    if(animate)schedule();
+    schedule();
   }
   function schedule(){if(!raf&&view&&!blocked&&!document.hidden&&!contextLost)raf=requestAnimationFrame(frame)}
   function resize(){
@@ -382,7 +385,7 @@
   }
   function updateScroll(){
     const b=canvas.getBoundingClientRect();
-    scroll=paused?0:clamp(-b.top/(b.height*.86));
+    scroll=reduced?0:clamp(-b.top/(b.height*.86));
   }
   canvas.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return;
@@ -395,12 +398,12 @@
     if(dragStart){
       targetYaw=dragStart.yaw+(e.clientX-dragStart.x)*.011;
       targetPitch=clamp(dragStart.alt+(e.clientY-dragStart.y)*.0023,-.21,.17);schedule();
-    }else if(!paused&&e.pointerType==='mouse'){
+    }else if(!reduced&&e.pointerType==='mouse'){
       targetPitch=clamp((e.offsetY/canvas.clientHeight-.5)*.15,-.1,.1);
     }
   });
   canvas.addEventListener('pointerleave',()=>{over=false;if(!dragStart)targetPitch=0});
-  function release(){dragStart=null;canvas.classList.remove('grabbing');if(!paused)targetPitch=0;schedule()}
+  function release(){dragStart=null;canvas.classList.remove('grabbing');if(!reduced)targetPitch=0;schedule()}
   canvas.addEventListener('lostpointercapture',release);
   canvas.addEventListener('contextlost',()=>{contextLost=true;canvas.classList.remove('ready');});
   canvas.addEventListener('contextrestored',()=>{contextLost=false;last=drawAfter=0;resize();});
@@ -411,12 +414,12 @@
   if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);
   else addEventListener('resize',resize);
   if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{view=e.isIntersecting;if(view){last=drawAfter=0;updateScroll();schedule()}}).observe(canvas);
-  addEventListener('scroll',()=>{if(view&&!paused)updateScroll()},{passive:true});
+  addEventListener('scroll',()=>{if(view&&!reduced)updateScroll()},{passive:true});
   document.addEventListener('visibilitychange',()=>{last=drawAfter=0;schedule()});
   document.addEventListener('art-state', e=>{
-    paused=e.detail.paused;blocked=e.detail.blocked;animate=!paused;last=drawAfter=0;
-    if(paused){targetPitch=0;pull=0;}
+    reduced=e.detail.reduced;blocked=e.detail.blocked;last=drawAfter=0;
+    if(reduced){targetPitch=0;pull=0;}
     updateScroll();schedule();
   });
-  animate=!paused;resize();
+  resize();
 })();
