@@ -4,15 +4,15 @@
 .site-footer nav{column-gap:clamp(1rem,2vw,2.25rem)}
 .cookie-link{display:inline-block;font-size:1rem;letter-spacing:-.02em;line-height:1.4;color:var(--paper);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff80}
 .legal article .cookie-link{color:var(--acid);font-size:inherit}
-#cookie-banner,#cookie-settings,#cookie-alert{background:#141715;color:var(--paper);border:1px solid #ffffff38;box-shadow:0 15px 56px #0008,0 2px 8px #0002}
-#cookie-banner{position:fixed;z-index:12;bottom:max(1.125rem,env(safe-area-inset-bottom));left:0;right:0;margin:auto;width:min(calc(100% - 2 * var(--m)),71rem);display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:1.15rem 1.55rem;border-radius:1.35rem;max-height:66dvh;overflow:auto;overscroll-behavior:contain;animation:cookie-rise .46s var(--ease)}
+#cookie-banner,#cookie-settings,#cookie-alert{background:#191817;color:var(--paper);border:1px solid #ffffff38;box-shadow:0 15px 56px #0008,0 2px 8px #0002}
+#cookie-banner{position:fixed;z-index:12;bottom:max(1.125rem,env(safe-area-inset-bottom));left:0;right:0;margin:auto;width:min(calc(100% - 2 * var(--m)),71rem);display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:1.15rem 1.55rem;border-radius:1rem;max-height:66dvh;overflow:auto;overscroll-behavior:contain;animation:cookie-rise .46s var(--ease)}
 @keyframes cookie-rise{from{transform:translateY(15px);opacity:.1}}
 .cookie-heading,.cookie-actions,.preference-row,.preference-buttons{display:flex;align-items:center}
 .cookie-heading{gap:.65rem;flex-wrap:wrap}
 .cookie-heading>svg{width:1.5rem;height:1.5rem;color:var(--acid)}
 #cookie-title{font:700 1.21rem/1.22 DM,Arial,sans-serif;letter-spacing:-.04em;margin:0}
-.cookie-heading a{font-size:.91rem;margin-left:.28rem;color:#d0d4cb}
-#cookie-info,.preference-content p{color:#c4cac2;letter-spacing:-.016em;line-height:1.43;font-size:1rem;margin:.4rem 0 0}
+.cookie-heading a{font-size:.91rem;margin-left:.28rem;color:#d7d4cf}
+#cookie-info,.preference-content p{color:#ccc9c4;letter-spacing:-.016em;line-height:1.43;font-size:1rem;margin:.4rem 0 0}
 #cookie-info{max-width:42em}
 .cookie-actions,.preference-buttons{gap:.625rem;flex-shrink:0}
 .cookie-actions .cookie-link{margin-right:.7rem;min-height:2.75rem}
@@ -89,4 +89,15 @@ html:has(#cookie-banner:not([hidden])){scroll-padding-bottom:var(--choice-space,
 }
 
 /* Ensure the consent controls remain distinguishable before focus. */
-.preference-close,.cookie-choice{border-color:#8f9a8c}
+.preference-close,.cookie-choice{border-color:#9f9a93}
+
+/* Keep the carousel and actions clear on short laptop displays. */
+@media(min-width:921px) and (max-height:760px){
+  #cookie-banner{display:flex;inset:auto 0 0;width:100%;max-width:none;padding:.65rem var(--m);gap:1rem;border-radius:0;box-shadow:0 -4px 18px #17151312}
+  .cookie-heading a{margin-left:.25rem}
+  .cookie-heading>svg{width:1.25rem;height:1.25rem}
+  #cookie-title{font-size:1.035rem}
+  #cookie-info{max-width:none;font-size:.94rem;margin-top:.18rem;line-height:1.31}
+  .cookie-actions{gap:.6rem}
+  .cookie-choice{min-width:6rem;min-height:44px;padding:.45rem .9rem}
+}

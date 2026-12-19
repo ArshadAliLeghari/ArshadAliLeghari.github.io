@@ -53,13 +53,111 @@
 
   const imageUrl = (name, width) => '/assets/' + name + (width ? '-' + width : '') + '.webp';
   const imageSet = name => [480,768,1120,1536].map(w=>imageUrl(name,w===1536 ? 0 : w)+' '+w+'w').join(', ');
+  // A printed project stays in front until a visitor turns the stack.
+  const spotlight = one('.showcase');
+  const front = one('.print');
+  const proofs = one('.proofs');
+  const controls = one('.print-controls');
+  const announcement = one('.announcer');
+  const prints = [
+    ['hautefire','sneaker','iOS app'],
+    ['kiteworks','enterprise','Enterprise web'],
+    ['healthclinicmd','patient','CRM & web'],
+    ['ntsuites','plan','API integration']
+  ].map(([id,image,label])=>({project:projects.find(p=>p.id===id),image,label}));
+  const backs = ['left','right'].map(side=>{
+    const img = new Image(480,320);
+    img.className='back-print '+side;
+    img.alt='';
+    img.draggable=false;
+    img.fetchPriority='low';
+    img.setAttribute('aria-hidden','true');
+    one('.prints').insertBefore(img,front);
+    return img;
+  });
+  let selected=0;
+  const at = step => prints[(selected+step+prints.length)%prints.length];
+  const count = n => String(n).padStart(2,'0');
+  function fan() {
+    backs.forEach((img,i)=>{ img.src=imageUrl(at(i===0?1:-1).image,480); });
+    one('.print-count span').textContent=count(selected+1);
+    controls.style.setProperty('--position', selected);
+  }
+  function turn(step) {
+    selected=(selected+step+prints.length)%prints.length;
+    const {project:p,image,label}=at(0);
+    const picture=one('img',front);
+    picture.srcset=imageSet(image);
+    picture.src=imageUrl(image,768);
+    picture.alt=image===p.image?p.alt:p.coverAlt;
+    front.href='#project/'+p.id;
+    front.setAttribute('aria-label','View '+p.title+' case study');
+    one('b',front).textContent=p.title;
+    one('.print-title span',front).textContent=label;
+    announcement.textContent=p.title+', '+label+', '+(selected+1)+' of '+prints.length;
+    fan();
+    if (front.animate) {
+      const factor=matchMedia('(prefers-reduced-motion: reduce)').matches ? .15 : 1;
+      front.getAnimations().filter(a=>a.id==='turn').forEach(a=>a.cancel());
+      front.animate([
+        {translate:step*10*factor+'% 0',rotate:step*7*factor+'deg',opacity:.28},
+        {translate:'0% 0',rotate:'0deg',opacity:1}
+      ],{id:'turn',duration:495,easing:'cubic-bezier(.19,1,.25,1)'});
+    }
+  }
+  fan();
+  controls.hidden=false;
+  all('button',controls).forEach((button,i)=>button.addEventListener('click',()=>turn(i?1:-1)));
+  spotlight.addEventListener('keydown',e=>{
+    if(e.metaKey || e.ctrlKey || e.altKey || !['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    turn(e.key==='ArrowRight'?1:-1);
+  });
+  // Native vertical scrolling and pinch zoom still belong to the browser.
+  let start=null,swiped=false;
+  proofs.addEventListener('pointerdown',e=>{
+    start=e.isPrimary&&e.button===0?{x:e.clientX,y:e.clientY}:null;
+    swiped=false;
+  });
+  proofs.addEventListener('pointercancel',()=>{start=null});
+  proofs.addEventListener('pointerup',e=>{
+    if(!start||!e.isPrimary)return;
+    const dx=e.clientX-start.x,dy=e.clientY-start.y;
+    start=null;
+    if(Math.abs(dx)>Math.max(40,Math.abs(dy)*1.6)) {
+      swiped=true;
+      turn(dx<0?1:-1);
+    }
+  });
+  front.addEventListener('click',e=>{
+    if(swiped && e.detail){e.preventDefault();swiped=false}
+  });
+  // Short and long dry bristles trace separate paths under the italic type.
+  const brush=one('#underline').getContext('2d');
+  if(brush) {
+    let seed=1374;
+    const random=()=>((seed=seed*16807%2147483647)/2147483647);
+    brush.strokeStyle='#f3501b';
+    for(let i=0;i<155;i++){
+      const v=random()-.5;
+      const x=10+random()*64+Math.abs(v)*12, end=906-random()**3*230;
+      const d=random()*12;
+      brush.globalAlpha=.24+random()*.56;
+      brush.lineWidth=.8+random()*2.6;
+      brush.beginPath();
+      brush.moveTo(x,67+v*37+d);
+      brush.bezierCurveTo(145+random()*48,28+v*43,556+random()*63,-9+v*32+d,end,32+v*6+d);
+      brush.stroke();
+    }
+  }
+
   const cardSizes='(max-width: 760px) 90vw, (max-width: 1650px) 45vw, 800px';
   // Only fixed project data is used for this markup. Form values stay in text controls.
   one('#project-list').innerHTML = projects.map(p =>
     '<a class="project-card reveal" href="#project/' + p.id + '" aria-haspopup="dialog" aria-label="View ' + p.title + ' case study">' +
       '<div class="art"><div class="picture"><img width="1536" height="1024" loading="lazy" decoding="async" src="' + imageUrl(p.image,768) + '" srcset="' + imageSet(p.image) + '" sizes="' + cardSizes + '" alt="' + p.alt + '"><img class="alternate" width="1536" height="1024" decoding="async" data-image="' + p.cover + '" alt=""></div><span class="open-text">View project</span></div>' +
-      '<div class="project-foot"><div><h3>' + p.title + '</h3><p>' + p.caption + '</p></div>' +
-      '<span class="open-icon"><svg aria-hidden="true"><use href="#plus"/></svg></span></div></a>'
+      '<div class="project-foot"><div><span class="role">' + p.role + '</span><h3>' + p.title + '</h3><p>' + p.caption + '</p></div>' +
+      '<span class="open-icon"><svg aria-hidden="true"><use href="#go"/></svg></span></div></a>'
   ).join('');
   for (const card of all('.project-card')) {
     const alt=one('img.alternate',card);
@@ -152,7 +250,7 @@
     pick.forEach(control=>control.setAttribute('aria-pressed',String(control===b)));
     updatePage();
   }));
-  const shots = all('.desk-shot,.picture');
+  const shots = all('.picture');
   let scrollFrame;
   function updatePage(){
     bar.classList.toggle('pinned',scrollY>12);
@@ -163,7 +261,7 @@
       else link.removeAttribute('aria-current');
     });
     for(const photo of shots){
-      const b=(photo.classList.contains('picture') ? photo.parentElement : photo).getBoundingClientRect();
+      const b=photo.parentElement.getBoundingClientRect();
       if(b.top>innerHeight||b.bottom<0)continue;
       const p=(innerHeight-b.top)/(innerHeight+b.height)-.5;
       photo.style.setProperty('--offset',(p*10).toFixed(2)+'%');

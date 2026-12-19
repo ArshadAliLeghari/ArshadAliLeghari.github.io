@@ -12,7 +12,7 @@
 .updated time{color:var(--paper);margin-left:.48em;white-space:nowrap}
 .legal-art{
   width:clamp(160px,17vw,252px);height:auto;color:var(--acid);stroke-width:1.55;
-  background:radial-gradient(ellipse,#bcfa3812,transparent 72%);overflow:visible
+  background:radial-gradient(ellipse,#ff642d12,transparent 72%);overflow:visible
 }
 .guides{stroke-dasharray:1 5;opacity:.26;stroke-width:.9}
 .ticks{opacity:.8;stroke-width:1.15}
