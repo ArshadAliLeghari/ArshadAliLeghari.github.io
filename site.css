@@ -649,3 +649,20 @@ body:not(.legal,.not-found){background:var(--paper);color:var(--ink)}
 .print.screen-print img{object-fit:contain;background:#ecebe7}
 @media(max-width:490px){.project-card .role span{display:none}}
 @media(max-width:340px){.nav-shell .brand{font-size:.8rem;gap:.42rem}.nav-end .talk{font-size:.81rem}}
+
+/* Featured work: printed cards with a directional, hand-dealt transition. */
+.proofs .print {cursor:grab;transform-origin:50% 66%}
+.proofs .print-dragging {cursor:grabbing;transition:none}
+.proofs .print-ghost {position:absolute;inset:0;z-index:3;pointer-events:none;transition:none}
+@media(prefers-reduced-motion:no-preference){
+  .back-print {animation:deck-unfurl .78s .25s cubic-bezier(.2,.8,.24,1) both}
+  .back-print.right {animation-delay:.34s}
+  @keyframes deck-unfurl {from{scale:.963;opacity:0}to{scale:1;opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+  .proofs,.proofs .prints {animation:none}
+  .proofs .print,.proofs .back-print {transition:none}
+  .proofs:hover .print {transform:rotate(3.5deg)}
+  .proofs:hover .back-print.left {transform:translateX(-5.8%) rotate(-10deg)}
+  .proofs:hover .back-print.right {transform:translateX(4.3%) rotate(10deg)}
+}
