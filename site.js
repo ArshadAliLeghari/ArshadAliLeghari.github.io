@@ -24,9 +24,9 @@
     ['kiteworks','enterprise','Enterprise web'],
     ['healthclinicmd','patient','CRM & web'],
     ['preime',null,'Shopify'],
-    ['zmobility',null,'SaaS dashboards'],
-    ['ntsuites','plan','API integration']
-  ].map(([id,image,label])=>({project:projects.find(p=>p.id===id),image,label}));
+    ['zmobility','zmobility-banner','SaaS dashboards','Illustration of a wheelchair beside layered inventory and analytics charts'],
+    ['ntsuites','ntsuites-banner','API integration','Illustration of a miniature floor plan with green and amber office suites']
+  ].map(([id,image,label,alt])=>({project:projects.find(p=>p.id===id),image,label,alt}));
   const backs = ['left','right'].map(side=>{
     const img = new Image(480,320);
     img.className='back-print '+side;
@@ -91,12 +91,12 @@
     const animated=!motion.matches&&typeof front.animate==='function';
     if(animated)ghost=pickup();
     selected=(selected+step+prints.length)%prints.length;
-    const {project:p,image,label}=at(0);
+    const {project:p,image,label,alt}=at(0);
     const picture=one('img',front);
     if (image) picture.srcset=imageSet(image);
     else picture.removeAttribute('srcset');
     picture.src=image ? imageUrl(image,768) : p.screen;
-    picture.alt=p.title+(image?' project illustration':' product preview');
+    picture.alt=alt??(p.title+(image?' project illustration':' product preview'));
     front.classList.toggle('screen-print',!image);
     front.href=p.url;
     front.setAttribute('aria-label','View '+p.title+' case study');
