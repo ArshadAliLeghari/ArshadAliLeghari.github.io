@@ -4,52 +4,12 @@
   const all = (s, scope = document) => Array.from(scope.querySelectorAll(s));
   const record = (kind, key, related) =>
     document.dispatchEvent(new CustomEvent('portfolio-action',{detail:{kind,key,related}}));
-  const projects = [
-    {
-      id: 'kiteworks', focus: 'web', title: 'Kiteworks', area: 'Enterprise cybersecurity',
-      caption: 'A WordPress site in six languages', image: 'enterprise',
-      alt: 'A concept for the Kiteworks website on a laptop', cover: 'glass', coverAlt: 'Illustration of stacked blue glass plates for the Kiteworks case study',
-      role: 'Technical project manager',
-      heading: 'Keeping six versions of a site in sync',
-      first: 'A change to a Contact Sales form can look right in English and still break in another language. For more than three years, I’ve been the point of contact between Kiteworks and the developer. I turn requests into technical tasks and coordinate testing and release.',
-      second: 'I worked on custom PHP templates, product and resource pages, and the Contact Sales forms. I helped resolve compatibility issues between Advanced Custom Fields, WPML and PHP, and coordinated checks in English, German, French, Spanish, Dutch and Japanese before production releases.',
-      skills: ['WordPress', 'PHP', 'WPML', 'Release QA'],
-      link: 'https://www.kiteworks.com/', action: 'Visit Kiteworks'
-    },
-    {
-      id: 'healthclinicmd', focus: 'integrations', title: 'HealthClinicMD', area: 'Telehealth',
-      caption: 'A patient journey and a CRM for clinic staff', image: 'patient',
-      alt: 'A mobile appointment screen concept for HealthClinicMD', cover: 'clinic', coverAlt: 'Illustration of the HealthClinicMD telehealth website with a clinician and appointment card',
-      role: 'Web developer',
-      heading: 'Following a consultation request from both sides',
-      first: 'Patients need to find a treatment, request a consultation and know when to sign in. Clinic staff need a place to work with those requests. I built the CRM and dashboard for HealthClinicMD and worked on the pages patients use to get started.',
-      second: 'I built and updated responsive treatment pages and consultation forms, then tested registration and the handoff to patient login on desktop and mobile. One of my checks was whether a visitor starting on a treatment page could follow the whole path to the right form.',
-      skills: ['CRM', 'Dashboards', 'Responsive web', 'QA'],
-      link: 'https://healthclinicmd.com/schedule-a-consultation/', action: 'View consultation page'
-    },
-    {
-      id: 'hautefire', focus: 'mobile', title: 'HauteFire', area: 'Consumer iOS',
-      caption: 'Sharing a sneaker collection on iOS', image: 'track',
-      alt: 'An orange and white sneaker being laced up on a running track', cover: 'sneaker', coverAlt: 'Illustration of a white and orange sneaker emerging from the HauteFire iPhone app',
-      role: 'Mobile project lead',
-      heading: 'Where does a shared sneaker link take you?',
-      first: 'A collector can share a sneaker in a few taps. The tricky part is what happens on the recipient’s phone. I led the Swift and Firebase development team through changes to the sharing experience and reviewed the builds in TestFlight.',
-      second: 'I coordinated changes to the native iOS share sheet, Universal Links that open shared content in the app, and an App Store fallback for people who haven’t installed HauteFire yet. Both paths were part of the release review.',
-      skills: ['Swift', 'Firebase', 'Universal Links', 'TestFlight'],
-      link: 'https://apps.apple.com/us/app/hautefire/id6504269473', action: 'View on the App Store'
-    },
-    {
-      id: 'ntsuites', focus: 'integrations', title: 'NT Suites', area: 'Flexible office space',
-      caption: 'Interactive office maps connected to OfficeRnD', image: 'plan',
-      alt: 'Architectural model with an office highlighted in lime green', cover: 'architecture', coverAlt: 'Illustration of a modern office building with curved concrete floors',
-      role: 'HBOX Digital team project',
-      heading: 'Which offices are available on this floor?',
-      first: 'A list can tell you a suite is available. A floor plan shows whether it’s near the entrance or tucked into a quiet corner. The HBOX Digital team connected the two for NT Suites.',
-      second: 'The maps draw availability, pricing and dates from OfficeRnD. The same map system supports different floor plans, with a starting view for each floor and controls that keep the suite labels readable on a phone.',
-      skills: ['OfficeRnD API', 'Floor plans', 'Mobile web'],
-      link: 'https://ntsuites.com/', action: 'Visit NT Suites'
-    }
-  ];
+  // The static cards also supply the labels for the film and the print stack.
+  const projects = all('#project-list [data-work]').map(el=>({
+    id:el.dataset.work, focus:el.dataset.service, area:el.dataset.area,
+    title:one('h3',el).textContent, caption:one('p',el).textContent,
+    url:el.getAttribute('href'), screen:one('img',el).getAttribute('src')
+  }));
 
   const imageUrl = (name, width) => '/assets/' + name + (width ? '-' + width : '') + '.webp';
   const imageSet = name => [480,768,1120,1536].map(w=>imageUrl(name,w===1536 ? 0 : w)+' '+w+'w').join(', ');
@@ -63,6 +23,8 @@
     ['hautefire','sneaker','iOS app'],
     ['kiteworks','enterprise','Enterprise web'],
     ['healthclinicmd','patient','CRM & web'],
+    ['preime',null,'Shopify'],
+    ['zmobility',null,'SaaS dashboards'],
     ['ntsuites','plan','API integration']
   ].map(([id,image,label])=>({project:projects.find(p=>p.id===id),image,label}));
   const backs = ['left','right'].map(side=>{
@@ -79,7 +41,10 @@
   const at = step => prints[(selected+step+prints.length)%prints.length];
   const count = n => String(n).padStart(2,'0');
   function fan() {
-    backs.forEach((img,i)=>{ img.src=imageUrl(at(i===0?1:-1).image,480); });
+    backs.forEach((img,i)=>{
+      const next=at(i===0?1:-1);
+      img.src=next.image ? imageUrl(next.image,480) : next.project.screen;
+    });
     one('.print-count span').textContent=count(selected+1);
     controls.style.setProperty('--position', selected);
   }
@@ -87,10 +52,12 @@
     selected=(selected+step+prints.length)%prints.length;
     const {project:p,image,label}=at(0);
     const picture=one('img',front);
-    picture.srcset=imageSet(image);
-    picture.src=imageUrl(image,768);
-    picture.alt=image===p.image?p.alt:p.coverAlt;
-    front.href='#project/'+p.id;
+    if (image) picture.srcset=imageSet(image);
+    else picture.removeAttribute('srcset');
+    picture.src=image ? imageUrl(image,768) : p.screen;
+    picture.alt=p.title+(image?' project illustration':' product preview');
+    front.classList.toggle('screen-print',!image);
+    front.href=p.url;
     front.setAttribute('aria-label','View '+p.title+' case study');
     one('b',front).textContent=p.title;
     one('.print-title span',front).textContent=label;
@@ -151,29 +118,7 @@
     }
   }
 
-  const cardSizes='(max-width: 760px) 90vw, (max-width: 1650px) 45vw, 800px';
-  // Only fixed project data is used for this markup. Form values stay in text controls.
-  one('#project-list').innerHTML = projects.map(p =>
-    '<a class="project-card reveal" href="#project/' + p.id + '" aria-haspopup="dialog" aria-label="View ' + p.title + ' case study">' +
-      '<div class="art"><div class="picture"><img width="1536" height="1024" loading="lazy" decoding="async" src="' + imageUrl(p.image,768) + '" srcset="' + imageSet(p.image) + '" sizes="' + cardSizes + '" alt="' + p.alt + '"><img class="alternate" width="1536" height="1024" decoding="async" data-image="' + p.cover + '" alt=""></div><span class="open-text">View project</span></div>' +
-      '<div class="project-foot"><div><span class="role">' + p.role + '</span><h3>' + p.title + '</h3><p>' + p.caption + '</p></div>' +
-      '<span class="open-icon"><svg aria-hidden="true"><use href="#go"/></svg></span></div></a>'
-  ).join('');
-  for (const card of all('.project-card')) {
-    const alt=one('img.alternate',card);
-    const loadAlternate=()=>{
-      if(alt.hasAttribute('src') || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-      alt.sizes=cardSizes;
-      alt.srcset=imageSet(alt.dataset.image);
-      alt.src=imageUrl(alt.dataset.image,768);
-      alt.addEventListener('load',()=>alt.classList.add('ready'),{once:true});
-      if(alt.complete && alt.naturalWidth) alt.classList.add('ready');
-    };
-    card.addEventListener('pointerenter',loadAlternate);
-    card.addEventListener('focus',loadAlternate);
-  }
-
-  const story = one('#story'), draft = one('#draft'), reel = one('#reel');
+  const draft = one('#draft'), reel = one('#reel');
   const artState = () => {
     const blocked = !!one('dialog[open]');
     document.body.classList.toggle('lock',blocked);
@@ -185,59 +130,22 @@
     dialog.scrollTop = 0;
     one('.close', dialog).focus({preventScroll: true});
   };
-  function openStory(p) {
-    const next = projects[(projects.indexOf(p) + 1) % projects.length];
-    one('#story-content').innerHTML =
-      '<div class="story-cover"><img width="1536" height="1024" decoding="async" src="' + imageUrl(p.cover,768) + '" srcset="' + imageSet(p.cover) + '" sizes="(max-width: 840px) 94vw, 790px" alt="' + p.coverAlt + '"></div>' +
-      '<article class="story-details"><div class="kicker">' + p.area + ' / ' + p.role + '</div>' +
-      '<h2 id="story-title">' + p.title + '</h2><h3>' + p.heading + '</h3>' +
-      '<p>' + p.first + '</p><p>' + p.second + '</p>' +
-      '<div class="tags">' + p.skills.map(v => '<span>' + v + '</span>').join('') + '</div>' +
-      '<div class="link-row"><a href="' + p.link + '" class="button solid" target="_blank" rel="noopener noreferrer">' + p.action + '</a>' +
-      '<button type="button" class="underline" id="next-story">Next project</button></div>' +
-      '<button type="button" id="similar" class="brief-start" aria-haspopup="dialog">Discuss a similar project</button>' +
-      '<small>Project artwork is illustrative.</small></article>';
-    one('#similar').addEventListener('click',()=>{
-      story.close();
-      openBrief(p.focus);
-    });
-    one('#next-story').addEventListener('click', () => {
-      history.replaceState(history.state, '', '#project/' + next.id);
-      openStory(next);
-    });
-    story.dataset.project=p.id;
-    story.dataset.service=p.focus;
-    modal(story);
-    record('case',p.id,p.focus);
-  }
   function route() {
     if (document.getElementById(location.hash.slice(1))?.matches('.service-list details')) showService();
-    const p = projects.find(item => location.hash === '#project/' + item.id);
-    if (p && reel.open) reel.close();
-    if (p && !draft.open) openStory(p);
-    else if (story.open) story.close();
-  }
-  for (const link of all('a[href^="#project/"]')) {
-    link.setAttribute('aria-haspopup', 'dialog');
-    link.addEventListener('click', e => {
-      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      e.preventDefault();
-      if (reel.open) reel.close();
-      history.pushState({fromPage:true}, '', link.hash);
-      route();
-    });
+    const legacy = projects.find(p => location.hash === '#project/' + p.id);
+    if (legacy) { location.replace(legacy.url); return; }
+    const brief = projects.find(p => location.hash === '#brief/' + p.id);
+    if (brief) {
+      history.replaceState(history.state, '', location.pathname + location.search + '#contact');
+      one('#contact').scrollIntoView({behavior:'instant'});
+      openBrief(brief.focus);
+    }
   }
   window.addEventListener('hashchange', route);
-  for (const dialog of [story, draft, reel]) {
+  for (const dialog of [draft, reel]) {
     one('.close', dialog).addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-    dialog.addEventListener('close', () => {
-      artState();
-      if (dialog === story && location.hash.startsWith('#project/') && !story.open) {
-        if (history.state?.fromPage) history.back();
-        else history.replaceState(null, '', location.pathname + location.search);
-      }
-    });
+    dialog.addEventListener('close', artState);
   }
   // Section navigation, image parallax and scroll entrances.
   const bar = one('.masthead'), sections = all('main > section[id]');
@@ -312,34 +220,30 @@
     if(target)record('service',target.dataset.service);
   });
 
-  // A silent, seekable 24-second sequence of original project artwork.
+  // A silent, seekable 24-second sequence of public product screenshots.
   // Use the same local assets as the case studies. Only prepare the film on request.
   const film=one('#frames'), filmTitle=one('#film-project'), play=one('#reel-play'),
     timeline=one('.reel-controls input'), timecode=one('.timecode');
-  const sequence = projects.flatMap(p=>[p.cover,p.image]);
+  const sequence = projects.map(p=>p.screen);
   let time=0, playing=false, reelFrame, startAt=0, index=-1;
-  const duration=sequence.length*3;
+  const duration=Number(timeline.max), interval=duration/sequence.length;
   const tc=n=>'0:'+String(Math.floor(n)).padStart(2,'0');
   function drawFilm(){
-    const i=Math.min(Math.floor(time/3),sequence.length-1);
-    const t=Math.min(1,(time-i*3)/3);
+    const i=Math.min(Math.floor(time/interval),sequence.length-1);
+    const t=Math.min(1,(time-i*interval)/interval);
     if(i!==index){
       for(const n of new Set([Math.max(0,i-1),i,i+1])) {
         const image=film.children[n];
         if(image && !image.hasAttribute('src')){
-          image.sizes='(max-width: 760px) 94vw, 1024px';
-          image.srcset=imageSet(sequence[n]);
-          image.src=imageUrl(sequence[n],768);
+          image.src=sequence[n];
         }
       }
-      const p=projects[Math.floor(i/2)];
-      if(Math.floor(index/2)!==Math.floor(i/2)){
-        filmTitle.href='#project/'+p.id;
-        one('.film-label',filmTitle).textContent=p.area;
+      const p=projects[i];
+      filmTitle.href=p.url;
+      one('.film-label',filmTitle).textContent=p.area;
         one('strong',filmTitle).textContent=p.title;
-        one('.film-description',filmTitle).textContent=p.caption;
-        filmTitle.animate?.([{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'translateY(0)'}],{duration:560,easing:'cubic-bezier(.2,.8,.2,1)'});
-      }
+      one('.film-description',filmTitle).textContent=p.caption;
+      filmTitle.animate?.([{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'translateY(0)'}],{duration:560,easing:'cubic-bezier(.2,.8,.2,1)'});
       Array.from(film.children).forEach((image,n)=>{
         image.hidden=n!==i&&n!==i-1;
         image.style.clipPath='none';
@@ -390,6 +294,7 @@
     if(e.code==='Space'&&!e.target.closest('button,a')){e.preventDefault();playFilm(!playing)}
   });
   reel.addEventListener('close',()=>playFilm(false));
+  filmTitle.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey)reel.close()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&reel.open)playFilm(false)});
 
   const exactTime = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Karachi', hour:'numeric',minute:'2-digit'});

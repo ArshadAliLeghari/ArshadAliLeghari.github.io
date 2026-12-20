@@ -4,7 +4,8 @@
   const all = selector => Array.from(document.querySelectorAll(selector));
   const panel = $('#cookie-settings'), banner = $('#cookie-banner'), control = $('#measurement');
   const status = $('#cookie-alert');
-  const landing = !!$('#brief-form');
+  const story = $('article[data-project]');
+  const landing = !!$('#brief-form') || !!story;
   const essential = 'aal_choice', referral = 'aal_ref', activity = 'aal_visit';
   const day = 86400;
   let noticeTimer, forcedOff = false, blocked = false;
@@ -162,8 +163,16 @@
     visit(true);
     const active=all('.service-list details').find(d=>d.open&&location.hash==='#'+d.id);
     if(active)measure('service',active.dataset.service);
-    const story=$('#story[open]');
-    if(story)measure('case',story.dataset.project,story.dataset.service);
+    if(story){
+      const {project,service}=story.dataset;
+      if(projects.includes(project))measure('case',project,service);
+      else {
+        // For cases outside the live counter's allowlist, preserve only the
+        // service. Never credit a later brief to a previously viewed case.
+        const v=visit();
+        if(v)writeVisit({...v,project:'none',service:first(service,services)});
+      }
+    }
   }
   if(landing){
     document.addEventListener('portfolio-action',e=>measure(e.detail.kind,e.detail.key,e.detail.related));

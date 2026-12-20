@@ -487,7 +487,7 @@ body:not(.legal,.not-found){background:var(--paper);color:var(--ink)}
 .print-controls svg{width:1.36rem;height:1.36rem}
 .print-count{display:flex;gap:12px;align-items:center;margin-right:auto;font:400 .91rem/1.5 Mono,monospace;letter-spacing:-.05em}
 .print-count i{position:relative;height:2px;width:clamp(42px,4.2vw,74px);background:#19181635}
-.print-count i:before{content:"";position:absolute;left:0;top:-.5px;height:3px;width:25%;background:var(--orange);transform:translateX(calc(100% * var(--position,0)));transition:transform .45s var(--ease)}
+.print-count i:before{content:"";position:absolute;left:0;top:-.5px;height:3px;width:calc(100% / 6);background:var(--orange);transform:translateX(calc(100% * var(--position,0)));transition:transform .45s var(--ease)}
 .print-count span:last-child{color:#666159}
 .print-label{margin-right:auto;letter-spacing:.035em}
 .announcer{position:absolute;clip-path:inset(50%);overflow:hidden;white-space:nowrap;width:1px;height:1px}
@@ -612,3 +612,40 @@ body:not(.legal,.not-found){background:var(--paper);color:var(--ink)}
  .proofs{animation-name:develop}
  @keyframes develop{from{opacity:.2}}
 }
+
+/* Each case opens with the same public screen as its project card. */
+[data-work="ntsuites"]{--tint:#d8e6d3;--tone:#9bc0a5}
+[data-work="zmobility"]{--tint:#b5c9e3;--tone:#879dbc}
+[data-work="healthclinicmd"]{--tint:#c2e6ed;--tone:#75becb}
+[data-work="hautefire"]{--tint:#f4b7a8;--tone:#f38471}
+[data-work="kiteworks"]{--tint:#c6c6e9;--tone:#9394c7}
+[data-work="preime"]{--tint:#eee2db;--tone:#cdbaca}
+.work-count,.credits{color:#554f48}
+.work-count{display:block;font:.82rem/1.4 Mono,monospace;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.9rem}
+.credits{font-size:.92rem;margin-top:clamp(2.7rem,5vw,5rem);max-width:52em}
+.art,.show-proof{background:linear-gradient(133deg,var(--tint) 30%,var(--tone))}
+.project-card .picture{display:flex;align-items:center;justify-content:center;inset:0}
+.print-screen{width:84%;box-shadow:0 4px 8px #0001,0 15px 40px -10px #160f2638,0 30px 45px -16px #160f2629;overflow:hidden;border-radius:6px;transition:transform .7s var(--ease);background:#fff}
+.print-screen>img{display:block;width:100%;height:auto}
+.project-card:hover .print-screen,.show-proof:hover .print-screen{transform:scale(1.05) translateY(-1%)}
+.project-card .print-screen img{transform:none}
+[data-work="hautefire"] .print-screen{width:92%;background:#000}
+[data-work="zmobility"] .print-screen{width:76%;background:#202b32}
+[data-work="ntsuites"] .print-screen{width:77%}
+.work-grid:not(.rows) .art{aspect-ratio:1.57}
+.work-grid:not(.rows) .project-foot>div{max-width:88%}
+.service-work{width:fit-content;display:flex;align-items:center;gap:.6em;margin-top:1.25rem;text-decoration:underline;text-underline-offset:.28em}
+.service-work svg{transform:rotate(-45deg)}
+.service-work:hover{color:var(--acid)}
+@media(max-width:760px){
+  .work-grid:not(.rows) .art{aspect-ratio:1.46}
+  .work-grid:not(.rows) .role{letter-spacing:.025em}
+  .rows .print-screen{border-radius:2px}
+  .rows .project-card h3{font-size:clamp(1.1rem,4.8vw,1.65rem)}
+  .work-count{font-size:.73rem}
+  .service-work{min-height:44px}
+}
+
+.print.screen-print img{object-fit:contain;background:#ecebe7}
+@media(max-width:490px){.project-card .role span{display:none}}
+@media(max-width:340px){.nav-shell .brand{font-size:.8rem;gap:.42rem}.nav-end .talk{font-size:.81rem}}
