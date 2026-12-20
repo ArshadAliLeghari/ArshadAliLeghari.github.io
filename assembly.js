@@ -164,10 +164,7 @@
   function plane(z){
     g.transform(cs,sn*tilt,-sn,cs*tilt,0,-z*lift);
   }
-  const filterShadow=(x,y,r,opacity)=>{
-    g.save();g.translate(x,y);g.scale(1,.255);g.fillStyle=radiate(g,0,0,r,'rgba(0,0,0,'+opacity+')','#0000');
-    g.fillRect(-r,-r,2*r,2*r);g.restore();
-  };
+
   function sideMap(z,h,width,kind){
     for(let i=0;i<4;i++){
       const a=angle+i*PI/2,dx=cos(a),dy=sin(a);
@@ -289,8 +286,10 @@
     face([0,1,2,3],lit?'#d5ff77':'#555956');
   }
   // Thin drafting lines sit behind the physical parts and fade into the page.
-  function blueprint(){
-    g.save();
+  let backdrop;
+  function makeBackdrop(){
+    const g=off(768,768);
+    g.translate(384,384);
     const glow=radiate(g,0,12,366,'#a1fa102e','#8cec0914','#8de30800');
     g.fillStyle=glow;g.fillRect(-370,-370,740,740);
     g.setLineDash([2,5]);g.lineWidth=.72;
@@ -307,8 +306,10 @@
       const x=i%2===0?201:-201, y=i<2?209:-209;
       line(g,x-5,y,x+5,y,'#caff75ae',.9);line(g,x,y-5,x,y+5,'#caff75ae',.9);
     }
-    g.restore();
-    filterShadow(0,230,210,.77);
+    g.translate(0,230);g.scale(1,.255);
+    g.fillStyle=radiate(g,0,0,210,'#000000c4','#0000');
+    g.fillRect(-210,-210,420,420);
+    return g.canvas;
   }
   const dust=Array.from({length:132},()=>[rand()*TAU,rand()*150+188,rand()*2+.32,rand()*TAU,rand()*.7+.2]);
   function sparks(t,front){
@@ -326,52 +327,60 @@
       pieces.forEach(([x,y,s,n],i)=>voxel(x+sin(t*.53+i*3.3)*12,y,cos(t*.83+i*1.5)*9,s,.72+.45*sin(t*.65+i),n));
     }
   }
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let clock=0,turn=0,pitch=0,targetYaw=0,targetPitch=0,dragStart,over=false,
-    pull=0,view=true,blocked=false,scroll=0,last=0,raf=0,enter=0;
-  let narrow=false,drawAfter=0,contextLost=false;
+    pull=0,view=true,blocked=false,scroll=0,targetScroll=0,last=0,raf=0,enter=0;
+  let drawAfter=0,contextLost=false,mask;
   function frame(now){
     raf=0;
     if(!view||blocked||document.hidden||!modelScale||contextLost)return;
-    const interval=1000/(dragStart?60:(narrow?30:42));
-    if(now+1<drawAfter)return schedule();
+    // Draw on the display's frame boundary; avoid the irregular 42 fps cadence
+    // on 60 Hz displays. On faster screens, cap the canvas work near 60 fps.
+    const interval=1000/60;
+    if(!motion.matches&&now+1<drawAfter)return schedule();
     drawAfter=drawAfter&&now-drawAfter<interval ? drawAfter+interval : now+interval;
-    const dt=last?min(.08,(now-last)*.001):.016;last=now;
-    const easing=1-Math.exp(-dt*7);
-    clock+=dt;
-    turn=mix(turn,targetYaw,easing);pitch=mix(pitch,targetPitch,easing);
-    pull=mix(pull,(dragStart||over)?1:0,easing*.55);
-    enter=min(1,enter+dt*.79);
-    const open=1-(1-enter)**4;
-    const zt=clock*.94;
-    angle=.668+sin(zt*.62)*.165+turn-.37*(1-open);
-    const elevation=.535+pitch+.035*sin(zt*.76)+scroll*.065;
+    const dt=last?min(.05,(now-last)*.001):1/60;last=now;
+    const reduce=motion.matches;
+    const easing=reduce?1:1-Math.exp(-dt*(dragStart?22:12));
+    if(!reduce)clock+=dt;
+    turn=mix(turn,targetYaw,easing);pitch=mix(pitch,reduce&&!dragStart?0:targetPitch,easing);
+    pull=mix(pull,!reduce&&(dragStart||over)?1:0,1-Math.exp(-dt*6));
+    scroll=mix(scroll,reduce?0:targetScroll,1-Math.exp(-dt*10));
+    enter=reduce?1:min(1,enter+dt*.92);
+    const open=1-(1-enter)**3;
+    const zt=reduce?0:clock*.8;
+    angle=.668+sin(zt*.62)*.115+turn-.27*(1-open);
+    const elevation=.535+pitch+.024*sin(zt*.76)+(reduce?0:scroll*.045);
     cs=cos(angle);sn=sin(angle);tilt=sin(elevation);lift=cos(elevation);
-    const exp=1.01+.135*sin(zt*1.32)+.265*pull+.30*scroll-.43*(1-open);
+    const exp=1.01+.085*sin(zt*1.32)+(reduce?0:.17*pull+.20*scroll)-.28*(1-open);
     // Setting the drawing buffer size clears it immediately. Keep the last
     // frame intact until this one can paint, even if a resize occurs offscreen.
-    if(canvas.width!==pixelWidth)canvas.width=pixelWidth;
-    if(canvas.height!==pixelHeight)canvas.height=pixelHeight;
+    if(canvas.width!==pixelWidth){canvas.width=pixelWidth;mask=null}
+    if(canvas.height!==pixelHeight){canvas.height=pixelHeight;mask=null}
     g.resetTransform();g.clearRect(0,0,canvas.width,canvas.height);
     g.setTransform(modelScale,0,0,modelScale,px,py);
-    blueprint();sparks(clock,false);
+    backdrop??=makeBackdrop();
+    g.drawImage(backdrop,-384,-384);
+    sparks(reduce?0:clock,false);
     g.globalCompositeOperation='destination-in';
-    g.fillStyle=radiate(g,0,0,Math.min(px,py)/modelScale,[0,'#000'],[.68,'#000'],[1,'#0000']);
+    mask??=radiate(g,0,0,Math.min(px,py)/modelScale,[0,'#000'],[.68,'#000'],[1,'#0000']);
+    g.fillStyle=mask;
     const span=canvas.width/modelScale+canvas.height/modelScale;
     g.fillRect(-span,-span,span*2,span*2);
     g.globalCompositeOperation='source-over';
     // Keep the moving corners inside the canvas even at maximum tilt and lift.
     const scale=min(1,(py/modelScale-14)/(231*tilt+(exp*114+20)*lift));
     g.scale(scale,scale);
-    g.translate(0,7*sin(zt)+13*(1-open));
+    g.translate(0,5*sin(zt)+10*(1-open));
     const z=exp*57;
     slab(-z*2+10,30,338,'base',exp);
     slab(-z+2,22,324,'glass',exp);
     slab(4,24,337,'board',exp);
     slab(z+5,29,326,'glass',exp);
     slab(z*2+12,31,340,'lid',exp);
-    sparks(clock,true);
+    sparks(reduce?0:clock,true);
     if(!canvas.classList.contains('ready'))canvas.classList.add('ready');
-    schedule();
+    if(!reduce)schedule();
   }
   function schedule(){if(!raf&&view&&!blocked&&!document.hidden&&!contextLost)raf=requestAnimationFrame(frame)}
   function resize(){
@@ -379,8 +388,8 @@
     // Minimized windows can briefly report an almost zero-width viewport.
     // Keep the last real buffer or the fallback artwork until layout settles.
     if (b.width<80 || b.height<80) return;
-    narrow=matchMedia('(max-width:760px)').matches;
-    const dpr=min(narrow?1.65:2.1,devicePixelRatio||1,1550/b.width);
+    const narrow=matchMedia('(max-width:760px)').matches;
+    const dpr=min(narrow?1.35:1.7,devicePixelRatio||1,1280/b.width);
     const w=round(b.width*dpr),h=round(b.height*dpr);
     pixelWidth=w;pixelHeight=h;px=w/2;py=h*.495;
     modelScale=min(w/622,h/568);
@@ -388,7 +397,7 @@
   }
   function updateScroll(){
     const b=canvas.getBoundingClientRect();
-    scroll=b.height<80?0:clamp(-b.top/(b.height*.86));
+    targetScroll=b.height<80?0:clamp(-b.top/(b.height*.86));
   }
   canvas.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return;
@@ -405,11 +414,11 @@
       targetPitch=clamp((e.offsetY/canvas.clientHeight-.5)*.15,-.1,.1);
     }
   });
-  canvas.addEventListener('pointerleave',()=>{over=false;if(!dragStart)targetPitch=0});
+  canvas.addEventListener('pointerleave',()=>{over=false;if(!dragStart)targetPitch=0;schedule()});
   function release(){dragStart=null;canvas.classList.remove('grabbing');targetPitch=0;schedule()}
   canvas.addEventListener('lostpointercapture',release);
   canvas.addEventListener('contextlost',()=>{contextLost=true;canvas.classList.remove('ready');});
-  canvas.addEventListener('contextrestored',()=>{contextLost=false;last=drawAfter=0;resize();});
+  canvas.addEventListener('contextrestored',()=>{contextLost=false;mask=null;last=drawAfter=0;resize();});
   canvas.addEventListener('keydown',e=>{
     if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;
     e.preventDefault();targetYaw=e.key==='Home'?0:targetYaw+(e.key==='ArrowLeft'?-1:1)*PI/6;targetPitch=0;schedule();
@@ -423,6 +432,7 @@
     last=drawAfter=0;
     updateScroll();resize();
   }
+  motion.addEventListener('change',resume);
   document.addEventListener('visibilitychange',resume);
   addEventListener('pageshow',resume);
   addEventListener('focus',resume);
