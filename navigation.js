@@ -94,6 +94,14 @@
 `;
     document.head.append(style);
     header.classList.add('mega-ready');
+    // Policy and recovery pages do not include the broader visual effects.
+    // Use the same bundled Anime.js engine in menu-only mode.
+    if (![...document.scripts].some(script => script.src.includes('/playful.js'))) {
+      const motion = document.createElement('script');
+      motion.src = '/playful.js?v=mega-anime-20261224&menu-only=1';
+      motion.async = true;
+      document.head.append(motion);
+    }
     desktop.innerHTML = tree.map((g,i) => `<div class="mega-group"><button type="button" class="mega-trigger${groupActive(g)?' is-active':''}" aria-expanded="false" aria-controls="mega-panel-${i}">${g.label}<span class="mega-chevron" aria-hidden="true"></span></button><div class="mega-panel" id="mega-panel-${i}" hidden><div class="mega-inner"><div class="mega-intro"><span class="mega-kicker">Explore / 0${i+1}</span><strong>${g.intro}</strong><p>${g.copy}</p><a class="mega-overview" href="${g.overview}">View overview <span aria-hidden="true">↗</span></a></div><div class="mega-columns">${groupsMarkup(g)}</div></div></div></div>`).join('');
     menu.innerHTML = '<a class="mega-mobile-home" href="/">Home</a>'+tree.map(g => `<details class="mega-mobile-group"><summary${groupActive(g)?' class="is-active"':''}>${g.label}<span class="mega-chevron" aria-hidden="true"></span></summary><div class="mega-mobile-links"><a class="mega-overview" href="${g.overview}">View overview ↗</a>${groupsMarkup(g)}</div></details>`).join('')+'<a href="/#contact">Contact</a><a class="social" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>';
     const triggers = [...desktop.querySelectorAll('.mega-trigger')];

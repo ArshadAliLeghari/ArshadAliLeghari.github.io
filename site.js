@@ -62,7 +62,7 @@
   }
   // Section navigation, image parallax and scroll entrances.
   const bar = one('.masthead'), sections = all('main > section[id]');
-  const nav = all('.desktop-nav a');
+  const nav = all('.desktop-nav a[href^="#"], .desktop-nav a[href^="/#"]');
   const strip = one('.strip');
   strip.after(strip.cloneNode(true));
   let scrollFrame;
@@ -71,7 +71,7 @@
     let current='';
     for(const section of sections) if(section.getBoundingClientRect().top<innerHeight*.38)current='#'+section.id;
     nav.forEach(link=>{
-      if(link.hash===current)link.setAttribute('aria-current','location');
+      if(current && link.hash===current)link.setAttribute('aria-current','location');
       else link.removeAttribute('aria-current');
     });
     scrollFrame=null;
