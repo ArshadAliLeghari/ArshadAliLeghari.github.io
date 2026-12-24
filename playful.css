@@ -1,0 +1,91 @@
+/* A little extra personality: an animated studio note, pointer-lit cards and a quiet progress cue. */
+#motion-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: 3px;
+  pointer-events: none;
+  background: #19181612;
+}
+#motion-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(var(--page-progress, 0));
+  transform-origin: left center;
+  background: linear-gradient(90deg, #f3501b 0%, #ff9d34 58%, #d5f45a 100%);
+}
+
+.joy-sticker {
+  position: absolute;
+  z-index: 4;
+  top: -2.5%;
+  right: -4%;
+  display: grid;
+  grid-template-columns: 1.1rem auto;
+  align-items: center;
+  gap: .46rem;
+  padding: .72rem .9rem .75rem .78rem;
+  border: 1px solid #191816;
+  border-radius: 4px 13px 5px 12px;
+  background: #d8f36a;
+  color: #191816;
+  box-shadow: 4px 5px 0 #191816;
+  transform: rotate(6deg);
+  translate: 0 0;
+  animation: note-float 4.7s ease-in-out infinite;
+  transition: translate .4s cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+.joy-sticker svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  overflow: visible;
+  animation: note-spark 8s linear infinite;
+}
+.joy-sticker span {
+  font: 700 .69rem/1.05 Mono, monospace;
+  letter-spacing: -.045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@keyframes note-float {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -7px; }
+}
+@keyframes note-spark {
+  to { transform: rotate(360deg); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-card {
+    transform: perspective(1000px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+    transform-style: preserve-3d;
+    transition: transform .3s cubic-bezier(.2,.8,.2,1);
+    will-change: transform;
+  }
+  .project-card.is-tilting { transition-duration: .11s; }
+  .project-card .art::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(290px circle at var(--spot-x, 50%) var(--spot-y, 50%), #ffffff70, transparent 68%);
+    transition: opacity .25s ease;
+  }
+  .project-card:is(:hover, .is-tilting) .art::before { opacity: .76; }
+}
+
+@media (max-width: 760px) {
+  .joy-sticker { top: -4%; right: -1.5%; padding: .58rem .7rem .6rem .65rem; }
+  .joy-sticker span { font-size: .62rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .joy-sticker, .joy-sticker svg { animation: none !important; }
+  .joy-sticker { transition: none; }
+  .project-card { transform: none !important; transition: none !important; will-change: auto; }
+  .project-card .art::before { display: none; }
+}
