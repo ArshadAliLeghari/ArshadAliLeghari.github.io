@@ -11,183 +11,6 @@
     url:el.getAttribute('href'), screen:one('img',el).getAttribute('src')
   }));
 
-  const imageUrl = (name, width) => '/assets/' + name + (width ? '-' + width : '') + '.webp';
-  const imageSet = name => [480,768,1120,1536].map(w=>imageUrl(name,w===1536 ? 0 : w)+' '+w+'w').join(', ');
-  // A printed project stays in front until a visitor turns the stack.
-  const spotlight = one('.showcase');
-  const front = one('.print');
-  const proofs = one('.proofs');
-  const controls = one('.print-controls');
-  const announcement = one('.announcer');
-  const prints = [
-    ['hautefire','sneaker','iOS app'],
-    ['kiteworks','enterprise','Enterprise web'],
-    ['healthclinicmd','patient','CRM & web'],
-    ['preime',null,'Shopify'],
-    ['zmobility','zmobility-banner','SaaS dashboards','Illustration of a wheelchair beside layered inventory and analytics charts'],
-    ['ntsuites','ntsuites-banner','API integration','Illustration of a miniature floor plan with green and amber office suites']
-  ].map(([id,image,label,alt])=>({project:projects.find(p=>p.id===id),image,label,alt}));
-  const backs = ['left','right'].map(side=>{
-    const img = new Image(480,320);
-    img.className='back-print '+side;
-    img.alt='';
-    img.draggable=false;
-    img.fetchPriority='low';
-    img.setAttribute('aria-hidden','true');
-    one('.prints').insertBefore(img,front);
-    return img;
-  });
-  const deck = one('.prints',proofs);
-  front.draggable=false;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let selected=0, ghost=null, start=null, dragging=false, swiped=false;
-  const at = step => prints[(selected+step+prints.length)%prints.length];
-  const count = n => String(n).padStart(2,'0');
-  const limited = (n,max) => Math.min(max,Math.max(-max,n));
-  const pose = (x,y,roll,tilt,scale=1) =>
-    `perspective(850px) translate3d(${x}px,${y}px,0) rotateZ(${roll}deg) rotateY(${tilt}deg) scale(${scale})`;
-  const deckWidth = () => front.offsetWidth;
-  const animOptions = {duration:610,easing:'linear'};
-  const transitions = new Set();
-  function animateCard(node,frames,options=animOptions) {
-    const animation=node.animate(frames,options);
-    transitions.add(animation);
-    const discard=()=>transitions.delete(animation);
-    animation.addEventListener('finish',discard,{once:true});
-    animation.addEventListener('cancel',discard,{once:true});
-    return animation;
-  }
-  function wipeMotion() {
-    transitions.forEach(animation=>animation.cancel());
-    transitions.clear();
-    ghost?.remove();
-    ghost=null;
-  }
-  motion.addEventListener('change',wipeMotion);
-  function fan() {
-    backs.forEach((img,i)=>{
-      const next=at(i===0?1:-1);
-      img.src=next.image ? imageUrl(next.image,480) : next.project.screen;
-    });
-    one('.print-count span').textContent=count(selected+1);
-    controls.style.setProperty('--position', selected);
-  }
-  function pickup() {
-    const outgoing=document.createElement('div');
-    outgoing.className=front.className+' print-ghost';
-    outgoing.setAttribute('aria-hidden','true');
-    const oldImage=one('img',front);
-    const copy=oldImage.cloneNode(false);
-    copy.removeAttribute('srcset');
-    copy.removeAttribute('fetchpriority');
-    copy.src=oldImage.currentSrc||oldImage.src;
-    copy.alt='';
-    outgoing.append(copy,one('.print-title',front).cloneNode(true));
-    deck.append(outgoing);
-    return outgoing;
-  }
-  function turn(step,drag=0,restAtRelease=null) {
-    wipeMotion();
-    const animated=!motion.matches&&typeof front.animate==='function';
-    if(animated)ghost=pickup();
-    selected=(selected+step+prints.length)%prints.length;
-    const {project:p,image,label,alt}=at(0);
-    const picture=one('img',front);
-    if (image) picture.srcset=imageSet(image);
-    else picture.removeAttribute('srcset');
-    picture.src=image ? imageUrl(image,768) : p.screen;
-    picture.alt=alt??(p.title+(image?' project illustration':' product preview'));
-    front.classList.toggle('screen-print',!image);
-    front.href=p.url;
-    front.setAttribute('aria-label','View '+p.title+' case study');
-    one('b',front).textContent=p.title;
-    one('.print-title span',front).textContent=label;
-    announcement.textContent=p.title+', '+label+', '+(selected+1)+' of '+prints.length;
-    fan();
-    if(!animated)return;
-    const side=-step, width=deckWidth(), reach=Math.min(width*.21,104);
-    const outgoing=ghost;
-    const resting=restAtRelease||getComputedStyle(front).transform;
-    const settle='cubic-bezier(.2,.8,.24,1)';
-    outgoing.style.transform=resting;
-    animateCard(outgoing,[
-      {transform:pose(drag,0,limited(drag*.11,11)+2,limited(-drag*.18,13)),opacity:1,offset:0,easing:settle},
-      {transform:pose(side*reach,-23,side*17,-side*22,1.025),opacity:1,offset:.44,easing:'ease-in-out'},
-      {transform:pose(side*reach*1.16,12,side*25,-side*40,.91),opacity:0,offset:.84},
-      {transform:pose(side*reach*1.16,12,side*25,-side*40,.91),opacity:0,offset:1}
-    ],{...animOptions,fill:'forwards'}).addEventListener('finish',()=>{
-      outgoing.remove();
-      if(ghost===outgoing)ghost=null;
-    },{once:true});
-    // The next print rises from the side where it was visible in the fan.
-    animateCard(front,[
-      {transform:pose(side*reach*.40,11,side*10,-side*10,.945),offset:0,easing:settle},
-      {transform:pose(-side*6,-7,-side*1.7,side*3,1.008),offset:.74,easing:'ease-out'},
-      {transform:resting,offset:1}
-    ]);
-    backs.forEach((card,i)=>{
-      const direction=i===0?-1:1;
-      const base=getComputedStyle(card).transform;
-      animateCard(card,[
-        {transform:base,offset:0,easing:settle},
-        {transform:pose(direction*(width*.085+12),6,direction*16,0,.99),offset:.35,easing:settle},
-        {transform:base,offset:1}
-      ],{...animOptions,duration:680,delay:i===0?18:48});
-    });
-  }
-  fan();
-  controls.hidden=false;
-  all('button',controls).forEach((button,i)=>button.addEventListener('click',()=>turn(i?1:-1)));
-  spotlight.addEventListener('keydown',e=>{
-    if(e.metaKey || e.ctrlKey || e.altKey || !['ArrowLeft','ArrowRight'].includes(e.key))return;
-    e.preventDefault();
-    turn(e.key==='ArrowRight'?1:-1);
-  });
-  // Wait for clear horizontal intent before taking over the pointer.
-  front.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
-    start={id:e.pointerId,x:e.clientX,y:e.clientY,drag:0};
-    swiped=false;
-  });
-  addEventListener('pointermove',e=>{
-    if(!start||e.pointerId!==start.id)return;
-    const dx=e.clientX-start.x,dy=e.clientY-start.y;
-    if(!dragging){
-      if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){start=null;return}
-      if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.4)return;
-      dragging=true;
-      wipeMotion();
-      if(!motion.matches)front.classList.add('print-dragging');
-      front.setPointerCapture?.(e.pointerId);
-    }
-    start.drag=limited(dx*.56,Math.min(deckWidth()*.21,104));
-    if(!motion.matches)front.style.transform=pose(start.drag,0,limited(start.drag*.11,11)+2,limited(-start.drag*.18,13));
-  },{passive:true});
-  function release(e,cancelled=false) {
-    if(!start||e.pointerId!==start.id)return;
-    const {x,drag}=start;
-    const wasDragging=dragging;
-    const restingFrom=front.style.transform;
-    start=null;
-    dragging=false;
-    front.style.removeProperty('transform');
-    const resting=restingFrom?getComputedStyle(front).transform:null;
-    front.classList.remove('print-dragging');
-    if(!wasDragging)return;
-    const dx=e.clientX-x;
-    const released=!cancelled&&Math.abs(dx)>Math.min(76,Math.max(40,deckWidth()*.12));
-    swiped=!cancelled;
-    if(released)turn(dx<0?1:-1,drag,resting);
-    else if(restingFrom&&!motion.matches&&front.animate)animateCard(front,
-      [{transform:restingFrom},{transform:resting}],
-      {duration:330,easing:'cubic-bezier(.2,.8,.24,1)'});
-  }
-  addEventListener('pointerup',e=>release(e));
-  addEventListener('pointercancel',e=>release(e,true));
-  front.addEventListener('lostpointercapture',e=>{if(e.target===front)release(e,true)});
-  front.addEventListener('click',e=>{
-    if(swiped&&e.detail){e.preventDefault();swiped=false}
-  });
   // Short and long dry bristles trace separate paths under the italic type.
   const brush=one('#underline').getContext('2d');
   if(brush) {
@@ -241,13 +64,6 @@
   const nav = all('.desktop-nav a');
   const strip = one('.strip');
   strip.after(strip.cloneNode(true));
-  const pick = all('.view-pick button');
-  pick.forEach((b,i)=>b.addEventListener('click',()=>{
-    one('.work-grid').classList.toggle('rows',i===1);
-    pick.forEach(control=>control.setAttribute('aria-pressed',String(control===b)));
-    updatePage();
-  }));
-  const shots = all('.picture');
   let scrollFrame;
   function updatePage(){
     bar.classList.toggle('pinned',scrollY>12);
@@ -257,24 +73,11 @@
       if(link.hash===current)link.setAttribute('aria-current','location');
       else link.removeAttribute('aria-current');
     });
-    for(const photo of shots){
-      const b=photo.parentElement.getBoundingClientRect();
-      if(b.top>innerHeight||b.bottom<0)continue;
-      const p=(innerHeight-b.top)/(innerHeight+b.height)-.5;
-      photo.style.setProperty('--offset',(p*10).toFixed(2)+'%');
-    }
     scrollFrame=null;
   }
   function queue(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updatePage)}
   window.addEventListener('scroll',queue,{passive:true});
   window.addEventListener('resize',queue);
-  if('IntersectionObserver' in window){
-    const appear=new IntersectionObserver(entries=>entries.forEach(e=>{
-      if(e.isIntersecting){e.target.classList.add('shown');appear.unobserve(e.target)}
-    }),{rootMargin:'0px 0px 34px'});
-    all('.reveal').forEach(node=>appear.observe(node));
-    document.documentElement.classList.add('js');
-  }
   artState();
   updatePage();
   window.addEventListener('pageshow',queue);

@@ -24,11 +24,13 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
   <link rel="preload" as="font" href="/fonts/bold.woff" crossorigin>
   <link rel="preload" as="font" href="/fonts/italic.woff" crossorigin>
-  <link rel="stylesheet" href="/site.css?v=8b8774e117ab">
+  <link rel="stylesheet" href="/site.css?v=f0658ef3d376">
   <link rel="stylesheet" href="/cases.css?v=cbe0ff2876be">
+  <link rel="stylesheet" href="/playful.css?v=4b9f03b0ee4c">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"HauteFire: iOS deep links for shared sneakers","description":"I led the HauteFire iOS release with the mobile team, testing how shared sneaker links worked with the app installed and without it.","mainEntityOfPage":"https://arshadalileghari.github.io/work/hautefire/","author":{"@type":"Person","name":"Arshad Ali Leghari","url":"https://arshadalileghari.github.io/"},"image":"https://arshadalileghari.github.io/assets/proof-hautefire.webp","about":{"@type":"CreativeWork","name":"HauteFire","url":"https://thehautefire.com/"}}</script>
   <script defer src="/navigation.js?v=a62474109770"></script>
-  <script defer src="/cases.js?v=4118b0b6b09d"></script>
+  <script defer src="/cases.js?v=4c5e64fa5859"></script>
+  <script defer src="/playful.js?v=e8bc96fb6d70"></script>
   <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
   <script defer src="/choices.js?v=01dfdee2e2fb"></script>
 </head>
@@ -48,6 +50,7 @@
     <symbol id="rotate" viewBox="0 0 28 24"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.2V5l5-2.8 5 2.8v4.2M9 5l5 2.8L19 5M14 8v6"/><path d="M5 9c-6 2.9-3.5 8.5 8.7 8.5C26 17.5 29 12 23 9M10 14.4l3.7 3.1-3.7 3"/></g></symbol>
   </svg>
   <div id="top"></div>
+  <div id="motion-progress" aria-hidden="true"><span></span></div>
   <header class="masthead">
     <div class="nav-shell">
       <a href="/#top" class="brand" aria-label="Arshad Ali Leghari home"><svg aria-hidden="true"><use href="#brand"/></svg><b>Arshad Ali Leghari</b></a>
@@ -75,7 +78,7 @@
           <div class="case-intro">
             <div class="eyebrow project-name">HauteFire <span>/</span> Consumer iOS</div>
             <h1><span class="case-brand">HauteFire: </span>iOS deep links for <em>shared sneakers</em></h1>
-        <p>I led the HauteFire iOS release with the mobile team, testing how shared sneaker links worked with the app installed and without it.</p>
+            <p>I led the HauteFire iOS release with the mobile team, testing how shared sneaker links worked with the app installed and without it.</p>
             <div class="lead-links"><a class="external button" target="_blank" rel="noopener noreferrer" href="https://apps.apple.com/us/app/hautefire/id6504269473">View on the App Store<svg aria-hidden="true"><use href="#go"/></svg></a><a href="#case-story">Read the story <svg aria-hidden="true"><use href="#go"/></svg></a></div>
           </div>
           <figure class="proof">
@@ -108,7 +111,7 @@
           <div class="story-body"><p class="intro-copy">I led the mobile work with the Swift and Firebase team. I coordinated the native share sheet, link handling and onboarding changes, reviewed builds in TestFlight and followed version 2.7 through production.</p><h3>Testing from the recipient’s phone</h3><p>I made the receiving phone part of the release review. Watching the share sheet open only proves that iOS can send a link. The useful test is whether the next person lands where the sender expected.</p></div>
           <ol class="architecture" aria-label="How the system works"><li><span>Native share sheet</span><svg aria-hidden="true"><use href="#go"/></svg></li><li><span>Universal Link</span><svg aria-hidden="true"><use href="#go"/></svg></li><li><span>Shared item or App Store</span></li></ol>
           <div class="technical-notes">
-            <div><h3>One link for the app and the web</h3><p>The share action hands off a web address that identifies the content. If HauteFire is installed, iOS can open the shared item in the app. The web fallback gives someone without the app a place to start. That keeps the same link useful across messaging apps.</p></div>
+            <div><h3>One link for the app and the web</h3><p>The share action hands off a web address that identifies the content. On a compatible installation, iOS can open that address in the app. The web fallback gives someone without the app a place to start. That keeps the same link useful across messaging apps.</p></div>
             <div><h3>Two phones, two different outcomes</h3><p>I reviewed the installed and uninstalled paths separately in the release cycle. The link has to work outside the sender’s session. I kept the install route distinct from the test for opening an item in an existing installation.</p></div>
           </div>
         </div>

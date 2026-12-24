@@ -24,11 +24,13 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
   <link rel="preload" as="font" href="/fonts/bold.woff" crossorigin>
   <link rel="preload" as="font" href="/fonts/italic.woff" crossorigin>
-  <link rel="stylesheet" href="/site.css?v=8b8774e117ab">
+  <link rel="stylesheet" href="/site.css?v=f0658ef3d376">
   <link rel="stylesheet" href="/cases.css?v=cbe0ff2876be">
+  <link rel="stylesheet" href="/playful.css?v=4b9f03b0ee4c">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Kiteworks: WordPress release QA across six languages","description":"I coordinated multilingual WordPress releases for Kiteworks, checking Contact Sales links, translations and forms across six languages.","mainEntityOfPage":"https://arshadalileghari.github.io/work/kiteworks/","author":{"@type":"Person","name":"Arshad Ali Leghari","url":"https://arshadalileghari.github.io/"},"image":"https://arshadalileghari.github.io/assets/proof-kiteworks.webp","about":{"@type":"CreativeWork","name":"Kiteworks","url":"https://www.kiteworks.com/"}}</script>
   <script defer src="/navigation.js?v=a62474109770"></script>
-  <script defer src="/cases.js?v=4118b0b6b09d"></script>
+  <script defer src="/cases.js?v=4c5e64fa5859"></script>
+  <script defer src="/playful.js?v=e8bc96fb6d70"></script>
   <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
   <script defer src="/choices.js?v=01dfdee2e2fb"></script>
 </head>
@@ -48,6 +50,7 @@
     <symbol id="rotate" viewBox="0 0 28 24"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.2V5l5-2.8 5 2.8v4.2M9 5l5 2.8L19 5M14 8v6"/><path d="M5 9c-6 2.9-3.5 8.5 8.7 8.5C26 17.5 29 12 23 9M10 14.4l3.7 3.1-3.7 3"/></g></symbol>
   </svg>
   <div id="top"></div>
+  <div id="motion-progress" aria-hidden="true"><span></span></div>
   <header class="masthead">
     <div class="nav-shell">
       <a href="/#top" class="brand" aria-label="Arshad Ali Leghari home"><svg aria-hidden="true"><use href="#brand"/></svg><b>Arshad Ali Leghari</b></a>
@@ -75,7 +78,7 @@
           <div class="case-intro">
             <div class="eyebrow project-name">Kiteworks <span>/</span> Enterprise web</div>
             <h1><span class="case-brand">Kiteworks: </span>WordPress release QA across <em>six languages</em></h1>
-        <p>I coordinated multilingual WordPress releases for Kiteworks, checking Contact Sales links, translations and forms across six languages.</p>
+            <p>I coordinated multilingual WordPress releases for Kiteworks, checking Contact Sales links, translations and forms across six languages.</p>
             <div class="lead-links"><a class="external button" target="_blank" rel="noopener noreferrer" href="https://www.kiteworks.com/ja/">View the Japanese site<svg aria-hidden="true"><use href="#go"/></svg></a><a href="#case-story">Read the story <svg aria-hidden="true"><use href="#go"/></svg></a></div>
           </div>
           <figure class="proof">
@@ -105,7 +108,7 @@
       <section class="technical" aria-labelledby="build-title">
         <div class="shell story-part entry">
           <div class="story-label"><span class="eyebrow">02 / My contribution</span><h2 id="build-title">What I <em>worked on.</em></h2></div>
-          <div class="story-body"><p class="intro-copy">For more than three years I’ve coordinated technical work between Kiteworks and the development team. I turn requests into tasks, work through PHP and WordPress issues, and manage QA and production releases for the public website.</p><h3>What belongs in the template</h3><p>I kept shared layout decisions in the PHP templates and checked each translation independently in WPML. A shared template change then reaches each language without overwriting its copy, links or images.</p></div>
+          <div class="story-body"><p class="intro-copy">For more than three years I’ve coordinated technical work between Kiteworks and the development team. I turn requests into tasks, work through PHP and WordPress issues, and manage QA and production releases for the public website.</p><h3>What belongs in the template</h3><p>I kept shared layout decisions in the PHP templates and checked each translation independently in WPML. That way a layout update can travel across markets while a local team still controls its words, links and assets.</p></div>
           <ol class="architecture" aria-label="How the system works"><li><span>Shared PHP templates</span><svg aria-hidden="true"><use href="#go"/></svg></li><li><span>ACF and WPML content</span><svg aria-hidden="true"><use href="#go"/></svg></li><li><span>Localized sales pages</span></li></ol>
           <div class="technical-notes">
             <div><h3>Keeping translated fields editable</h3><p>Advanced Custom Fields gives editors structured sections for product and resource pages. The language-specific fields and form settings sit inside that familiar structure, so the team can publish more pages without building a new template for every market.</p></div>

@@ -1,91 +1,108 @@
-/* A little extra personality: an animated studio note, pointer-lit cards and a quiet progress cue. */
-#motion-progress {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 20;
-  height: 3px;
-  pointer-events: none;
-  background: #19181612;
+/* The content and first project link stand alone before enhancement. */
+#motion-progress{position:fixed;inset:0 0 auto;height:3px;z-index:20;pointer-events:none}
+#motion-progress span{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:var(--orange)}
+.hero h1 .line:first-child>span{width:max-content;position:relative}
+.flourish{position:absolute;width:.57em;height:.57em;right:-.64em;top:0;overflow:visible;color:var(--orange)}
+.flourish path{stroke-dasharray:1;stroke-dashoffset:0}
+#underline{transform-origin:left center}
+.enhanced :is(.hero-copy>.available,.hero-copy .line>span,.hero-copy p,.hero-actions,.proofs,#underline,.case-intro,.proof,details[open] .expand){animation:none}
+.showcase{isolation:isolate}
+.deck-ready .proofs{perspective:1100px;position:relative}
+.deck-ready .prints{display:grid;grid-template-columns:minmax(0,1fr);cursor:grab;transform-origin:50% 51%;animation:drift 7s ease-in-out infinite alternate}
+@keyframes drift{from{translate:0 2px}to{translate:0 -5px}}
+.deck-ready .prints:is(.held,.dealing),.lock .deck-ready .prints{animation-play-state:paused}
+.deck-ready .print{
+  grid-area:1/1;align-self:stretch;min-width:0;cursor:grab;
+  transform-origin:50% 66%;transition:none;
+  box-shadow:0 1px 2px #34190624,0 5px 13px #3f260c10,0 19px 36px -15px #48271044;
 }
-#motion-progress span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform: scaleX(var(--page-progress, 0));
-  transform-origin: left center;
-  background: linear-gradient(90deg, #f3501b 0%, #ff9d34 58%, #d5f45a 100%);
+.deck-ready .print[inert]{pointer-events:none}
+.deck-ready .prints.held,.deck-ready .prints.held .print{cursor:grabbing}
+.deck-ready .print img{pointer-events:none}
+.print[tabindex="0"]:focus-visible{outline-color:var(--rust);outline-offset:6px}
+.deck-ready .print-title{padding-inline:.45%;gap:clamp(9px,1vw,17px)}
+.deck-ready .print-title b{letter-spacing:-.046em}
+.deck-ready .print-title svg{width:1.15em;height:1.15em}
+.joy-sticker{
+  position:absolute;z-index:4;width:20%;aspect-ratio:1;
+  right:-6.4%;top:-7.8%;transform:rotate(8deg);pointer-events:none;
+  color:var(--ink);filter:drop-shadow(2px 3px 0 #191816);
 }
-
-.joy-sticker {
-  position: absolute;
-  z-index: 4;
-  top: -2.5%;
-  right: -4%;
-  display: grid;
-  grid-template-columns: 1.1rem auto;
-  align-items: center;
-  gap: .46rem;
-  padding: .72rem .9rem .75rem .78rem;
-  border: 1px solid #191816;
-  border-radius: 4px 13px 5px 12px;
-  background: #d8f36a;
-  color: #191816;
-  box-shadow: 4px 5px 0 #191816;
-  transform: rotate(6deg);
-  translate: 0 0;
-  animation: note-float 4.7s ease-in-out infinite;
-  transition: translate .4s cubic-bezier(.2,.8,.2,1);
-  pointer-events: none;
+.joy-sticker svg{width:100%;height:100%;overflow:visible}
+.joy-sticker .rim{transform-origin:center;transform-box:fill-box}
+.joy-sticker text{font:700 10.75px DM,Arial,sans-serif;letter-spacing:.49px;fill:currentColor}
+.print-controls{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:clamp(10px,1.15vw,22px);margin:clamp(44px,4vw,71px) auto 0;width:100%
 }
-.joy-sticker svg {
-  width: 1.1rem;
-  height: 1.1rem;
-  overflow: visible;
-  animation: note-spark 8s linear infinite;
+.print-count{display:flex;align-items:center;gap:.6em;font:400 clamp(.81rem,.95vw,1rem)/1.5 Mono,monospace;letter-spacing:-.05em}
+.print-count i{height:1.1em;width:1px;transform:rotate(22deg);background:var(--ink);opacity:.38}
+.print-count span:last-child{color:#69645a}
+.deck-arrows{display:flex;align-items:center;gap:8px}
+.deck-arrows button{
+  height:44px;width:44px;flex:none;display:grid;place-items:center;
+  border:1px solid #19181666;border-radius:50%;
+  transition:background .27s var(--ease),color .27s,border-color .27s
 }
-.joy-sticker span {
-  font: 700 .69rem/1.05 Mono, monospace;
-  letter-spacing: -.045em;
-  text-transform: uppercase;
-  white-space: nowrap;
+.deck-arrows button:last-child{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.deck-arrows button:first-child{transform:rotate(180deg)}
+.deck-arrows button:is(:hover,:focus-visible){background:var(--orange);border-color:var(--orange);color:var(--ink)}
+.deck-arrows svg{width:1.38em;height:1.38em}
+.print-controls button:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+.filmstrip{display:flex;align-items:center;gap:clamp(2px,.32vw,6px);flex:1;max-width:365px;min-width:0}
+.filmstrip button{position:relative;min-width:0;min-height:44px;flex:1;display:grid;place-items:center;padding:3px}
+.filmstrip img{
+  display:block;width:100%;height:auto;aspect-ratio:1.38;object-fit:cover;
+  border-radius:4px;background:var(--paper);box-shadow:0 1px 3px #21180e2b;
+  transition:opacity .23s,translate .35s var(--ease),outline-color .28s;
+  outline:2px solid transparent;outline-offset:2px;opacity:.7
 }
-@keyframes note-float {
-  0%, 100% { margin-top: 0; }
-  50% { margin-top: -7px; }
-}
-@keyframes note-spark {
-  to { transform: rotate(360deg); }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .project-card {
-    transform: perspective(1000px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
-    transform-style: preserve-3d;
-    transition: transform .3s cubic-bezier(.2,.8,.2,1);
-    will-change: transform;
+.filmstrip button[aria-pressed=true] img{opacity:1;outline-color:var(--orange)}
+.filmstrip button:hover img{translate:0 -3px;opacity:1}
+.filmstrip button:active img{translate:none}
+.project-card .art,.project-card .project-foot{transform-origin:0 0}
+.project-card .art{perspective:1100px}
+.project-card .picture{transform:none;translate:0 var(--offset,0)}
+.project-card .print-screen img{transition:none}
+.project-card:hover .art:after{content:none}
+@media(hover:hover) and (pointer:fine){
+  .work-grid:not(.rows) .art:before{
+    position:absolute;inset:0;pointer-events:none;content:'';opacity:0;z-index:2;
+    background:radial-gradient(280px circle at var(--spot-x,50%) var(--spot-y,50%),#ffffff4a,transparent 65%);
+    transition:opacity .25s ease
   }
-  .project-card.is-tilting { transition-duration: .11s; }
-  .project-card .art::before {
-    content: "";
-    position: absolute;
-    z-index: 2;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    background: radial-gradient(290px circle at var(--spot-x, 50%) var(--spot-y, 50%), #ffffff70, transparent 68%);
-    transition: opacity .25s ease;
-  }
-  .project-card:is(:hover, .is-tilting) .art::before { opacity: .76; }
+  .work-grid:not(.rows) .project-card:hover .art:before{opacity:1}
+  .open-text{z-index:3}
 }
-
-@media (max-width: 760px) {
-  .joy-sticker { top: -4%; right: -1.5%; padding: .58rem .7rem .6rem .65rem; }
-  .joy-sticker span { font-size: .62rem; }
+@media(min-width:761px) and (max-width:1190px){
+  .print-controls{width:106%;margin-left:-3%;gap:1.1vw}
+  .print-count{display:none}
+  .filmstrip{gap:2px}
+  .deck-arrows{gap:6px}
+  .deck-arrows button{width:40px;height:40px}
+  .joy-sticker{width:23%;right:-6%;top:-9%}
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .joy-sticker, .joy-sticker svg { animation: none !important; }
-  .joy-sticker { transition: none; }
-  .project-card { transform: none !important; transition: none !important; will-change: auto; }
-  .project-card .art::before { display: none; }
+@media(max-width:760px){
+  .print-controls{width:110%;margin:clamp(36px,10.2vw,60px) -5% 0;gap:3.6vw}
+  .showcase{margin-top:clamp(51px,14vw,78px);margin-bottom:25px}
+  .print-count{display:none}
+  .filmstrip{gap:3px}
+  .joy-sticker{width:23%;right:-5%;top:-9%}
+  .flourish{width:.54em;height:.54em;right:-.61em;top:.01em}
+  .deck-arrows{gap:6px}
+}
+@media(max-width:385px){
+  .print-controls{gap:9px;width:114%;margin-inline:-7%}
+  .filmstrip{gap:0}
+  .filmstrip img{aspect-ratio:1/1}
+  .deck-arrows button{width:39px;height:39px}
+  .deck-arrows{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  :root{scroll-behavior:auto}
+  .hero :is(.prints,.proofs,.available,.line>span,p,.hero-actions),.hero #underline,.joy-sticker,.marquee,.strip svg,.pulse:before,.contact .field:before,.circuit .pulse-path{animation:none!important}
+  .project-card .picture,.filmstrip button img{translate:none!important}
+  .project-card:hover .print-screen,.show-proof:hover .print-screen{transform:none}
+  .filmstrip img,.print-controls button,.print-title svg,.print-screen{transition:none}
+  .flourish path{stroke-dashoffset:0!important}
 }

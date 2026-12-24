@@ -5,20 +5,6 @@
   const pin = () => masthead.classList.toggle('pinned',scrollY>12);
   pin();
   window.addEventListener('scroll',pin,{passive:true});
-  const smallMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const animate = element => {
-    element.animate?.([{opacity:.28,translate:smallMotion.matches?'0 3px':'0 22px'},{opacity:1,translate:'0 0'}],
-      {duration:smallMotion.matches?190:650,easing:'cubic-bezier(.22,1,.36,1)'});
-  };
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if(entry.isIntersecting) {
-        observer.unobserve(entry.target);
-        animate(entry.target);
-      }
-    },{rootMargin:'0px 0px 50px'});
-    document.querySelectorAll('.entry').forEach(node=>observer.observe(node));
-  }
   const proof = one('.show-proof'), viewer = one('#proof-view'), zoom = one('#zoom');
   const scroller = one('.viewer-scroll');
   const enlarge = active => {
@@ -51,7 +37,7 @@
     buttons.forEach((button,n)=>button.setAttribute('aria-pressed',String(n===i)));
     one('#widget-status').textContent=counts[i];
   };
-  buttons.forEach((button,i)=>button.addEventListener('click',()=>{choose(i);animate(widget)}));
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>{choose(i)}));
   choose(1);
   choices.hidden=false;
 })();

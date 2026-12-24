@@ -106,15 +106,6 @@ h1 em{margin-left:.052em;letter-spacing:-.057em}
 .line>span{animation:up .93s var(--ease) both}
 .line:nth-child(2)>span{animation-delay:.09s}.line:nth-child(3)>span{animation-delay:.18s}
 .hero-copy p{animation-delay:.25s}.hero-actions{animation-delay:.32s}.model-aux{animation-delay:.57s}
-.js .reveal:not(.shown):not(:focus-within){opacity:0;translate:0 36px}
-.js .reveal{transition:translate .94s var(--ease),opacity .8s var(--ease)}
-@media(min-width:761px){
-  .js .work-grid:not(.rows) .project-card:nth-child(even).shown,
-  .js .service-list.shown,.js .bio-copy.shown{transition-delay:.1s}
-}
-.js .contact-copy.shown{transition-delay:.08s}
-.js .contact-options.shown{transition-delay:.15s}
-.js .reveal:focus-within{transition-delay:0s;transition-duration:0s}
 .not-found-content h1,.not-found-copy{animation:up .76s var(--ease) both}
 .not-found-copy{animation-delay:.1s}
 h2{font-size:clamp(3.05rem,5.7vw,6.6rem);letter-spacing:-.071em;line-height:1.05}
@@ -466,30 +457,13 @@ body:not(.legal,.not-found){background:var(--paper);color:var(--ink)}
 @keyframes lay-down{from{opacity:0;transform:translate(5%,4%) rotate(7deg)}}
 .prints{position:relative;isolation:isolate;animation:float 7.7s ease-in-out infinite alternate}
 @keyframes float{from{translate:0 3px}to{translate:0 -6px}}
-.print,.back-print{background:#fffefa;box-shadow:0 1px 2px #35190622,0 6px 15px #35190616,0 19px 37px -13px #32190738;border-radius:4px}
+.print{background:#fffefa;box-shadow:0 1px 2px #35190622,0 6px 15px #35190616,0 19px 37px -13px #32190738;border-radius:4px}
 .print{position:relative;display:block;padding:2.5% 2.5% 0;transform:rotate(3.5deg);transition:transform .58s var(--ease);-webkit-user-drag:none}
 .print img{width:100%;height:auto;aspect-ratio:1.5;object-fit:cover;border-radius:1px}
 .print-title{display:flex;align-items:center;gap:14px;min-height:clamp(54px,4.9vw,83px);padding:4px .6%;letter-spacing:-.04em;font-size:clamp(1.16rem,1.7vw,1.9rem)}
 .print-title b{white-space:nowrap;line-height:1.1;letter-spacing:-.052em}
 .print-title span{font:400 clamp(.8rem,.93vw,1.01rem) Mono,monospace;letter-spacing:-.025em;color:#5b5751}
 .print-title svg{width:1.15em;height:1.15em;margin-left:auto}
-.back-print{position:absolute;inset:2.5% auto auto 0;z-index:-1;width:100%;height:95%;padding:2.55% 2.55% 10%;object-fit:cover;transform-origin:center;pointer-events:none;filter:saturate(.7);transition:transform .64s var(--ease)}
-.back-print.left{transform:translateX(-5.8%) rotate(-10deg)}
-.back-print.right{transform:translateX(4.3%) rotate(10deg)}
-@media(hover:hover){
- .proofs:hover .print,.print:focus-visible{transform:translateY(-2%) rotate(.5deg)}
- .proofs:hover .left{transform:translateX(-7%) rotate(-12deg)}
- .proofs:hover .right{transform:translateX(6%) rotate(13deg)}
-}
-.print-controls{display:flex;align-items:center;gap:10px;margin:clamp(44px,4vw,74px) auto 0;width:96%;animation:up .8s .28s var(--ease) both}
-.print-controls button{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid #19181666;transition:background .28s,color .28s,border-color .28s}
-.print-controls button:first-of-type{transform:rotate(180deg)}
-.print-controls svg{width:1.36rem;height:1.36rem}
-.print-count{display:flex;gap:12px;align-items:center;margin-right:auto;font:400 .91rem/1.5 Mono,monospace;letter-spacing:-.05em}
-.print-count i{position:relative;height:2px;width:clamp(42px,4.2vw,74px);background:#19181635}
-.print-count i:before{content:"";position:absolute;left:0;top:-.5px;height:3px;width:calc(100% / 6);background:var(--orange);transform:translateX(calc(100% * var(--position,0)));transition:transform .45s var(--ease)}
-.print-count span:last-child{color:#666159}
-.print-label{margin-right:auto;letter-spacing:.035em}
 .announcer{position:absolute;clip-path:inset(50%);overflow:hidden;white-space:nowrap;width:1px;height:1px}
 .ribbon{background:var(--ink);border:none}
 .strip{height:clamp(66px,5.3vw,92px);color:var(--paper);font-size:clamp(1.2rem,1.62vw,1.88rem);gap:clamp(24px,2.7vw,55px);padding-right:clamp(24px,2.7vw,55px)}
@@ -525,7 +499,7 @@ body:not(.legal,.not-found){background:var(--paper);color:var(--ink)}
 .contact h2{font-size:clamp(4.1rem,10.5vw,12rem)}
 .lock .prints{animation-play-state:paused}
 @media(min-width:761px) and (max-width:1060px){
- .print-label{display:none}
+
  .hero-copy p{font-size:1.05rem;max-width:92%}
  .hero-actions{gap:clamp(15px,2vw,26px)}
  .hero .button{padding-inline:1.2rem}
@@ -543,16 +517,16 @@ body:not(.legal,.not-found){background:var(--paper);color:var(--ink)}
  .hero-actions .button{min-height:3.02rem}
  .showcase{width:min(84%,72vh);justify-self:center;margin-right:0}
  .print-title{min-height:48px;font-size:1.2rem}
- .print-controls{margin-top:36px}
+
  .strip{height:63px}
 }
 @media(min-width:761px) and (max-height:570px){
  :root{--nav:66px}
  .hero-stage{padding-block:38px 21px}
  .hero h1{font-size:min(7.5vw,clamp(3.9rem,14.1vh,5.1rem))}
- .print-label{display:none}
+
  .showcase{width:min(84%,max(306px,66.5vh))}
- .print-controls{margin-top:32px}
+
  .print-title{min-height:44px}
  .hero-copy p{margin-top:1.4em}
  .hero-actions{margin-top:1rem}
@@ -567,10 +541,10 @@ body:not(.legal,.not-found){background:var(--paper);color:var(--ink)}
  .available{font-size:.74rem}
  .nav-end .talk{gap:6px;padding:0 13px}
  .showcase{width:min(85%,448px);margin:clamp(54px,13.6vw,81px) auto 28px}
- .print-controls{width:100%;margin-top:clamp(35px,9vw,52px)}
- .print-count{gap:9px;font-size:.86rem}
- .print-count i{width:12vw}
- .print-label{font-size:.74rem;letter-spacing:0}
+
+
+
+
  .print-title{min-height:clamp(44px,11.3vw,61px);gap:10px;font-size:clamp(1.02rem,4.2vw,1.3rem)}
  .print-title span{font-size:.78rem}
  .strip{height:60px;font-size:1.1rem}
@@ -580,7 +554,7 @@ body:not(.legal,.not-found){background:var(--paper);color:var(--ink)}
  .signature .time{padding:13px 0}
 }
 @media(max-width:460px){
- .print-label{display:none}
+
  .hero-actions{gap:5vw}
  .watch{gap:8px;font-size:.97rem}
  .watch span{width:2.4rem;height:2.4rem}
@@ -608,7 +582,7 @@ body:not(.legal,.not-found){background:var(--paper);color:var(--ink)}
  @keyframes float-small{from{translate:0 0}to{translate:0 -1px}}
  .marquee{animation-duration:135s}
  .proofs,.hero-copy .line>span,.hero-copy .available,.hero-copy p,.hero-actions,.print-controls,.js .reveal,.model-aux{animation-duration:.3s;animation-delay:0s;transition-duration:.25s}
- .js .reveal:not(.shown):not(:focus-within){translate:0 3px}
+
  .proofs{animation-name:develop}
  @keyframes develop{from{opacity:.2}}
 }
@@ -649,20 +623,3 @@ body:not(.legal,.not-found){background:var(--paper);color:var(--ink)}
 .print.screen-print img{object-fit:contain;background:#ecebe7}
 @media(max-width:490px){.project-card .role span{display:none}}
 @media(max-width:340px){.nav-shell .brand{font-size:.8rem;gap:.42rem}.nav-end .talk{font-size:.81rem}}
-
-/* Featured work: printed cards with a directional, hand-dealt transition. */
-.proofs .print {cursor:grab;transform-origin:50% 66%}
-.proofs .print-dragging {cursor:grabbing;transition:none}
-.proofs .print-ghost {position:absolute;inset:0;z-index:3;pointer-events:none;transition:none}
-@media(prefers-reduced-motion:no-preference){
-  .back-print {animation:deck-unfurl .78s .25s cubic-bezier(.2,.8,.24,1) both}
-  .back-print.right {animation-delay:.34s}
-  @keyframes deck-unfurl {from{scale:.963;opacity:0}to{scale:1;opacity:1}}
-}
-@media(prefers-reduced-motion:reduce){
-  .proofs,.proofs .prints {animation:none}
-  .proofs .print,.proofs .back-print {transition:none}
-  .proofs:hover .print {transform:rotate(3.5deg)}
-  .proofs:hover .back-print.left {transform:translateX(-5.8%) rotate(-10deg)}
-  .proofs:hover .back-print.right {transform:translateX(4.3%) rotate(10deg)}
-}
