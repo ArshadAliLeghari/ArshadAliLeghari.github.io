@@ -47,10 +47,11 @@
     const legacy = projects.find(p => location.hash === '#project/' + p.id);
     if (legacy) { location.replace(legacy.url); return; }
     const brief = projects.find(p => location.hash === '#brief/' + p.id);
-    if (brief) {
+    const request = all('input[name=service]',form).find(option=>location.hash==='#brief/'+option.dataset.service);
+    if (brief || request) {
       history.replaceState(history.state, '', location.pathname + location.search + '#contact');
       one('#contact').scrollIntoView({behavior:'instant'});
-      openBrief(brief.focus);
+      openBrief(brief?.focus || request.dataset.service);
     }
   }
   window.addEventListener('hashchange', route);

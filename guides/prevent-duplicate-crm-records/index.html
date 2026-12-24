@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How to Prevent Duplicate CRM Records from Webhooks | Arshad</title>
+  <meta name="description" content="A practical guide to duplicate webhooks, stable order IDs and safe retries. Replay a sample order and see which records a CRM integration should create.">
+  <link rel="canonical" href="https://arshadalileghari.github.io/guides/prevent-duplicate-crm-records/">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to Prevent Duplicate CRM Records from Webhooks | Arshad">
+  <meta property="og:description" content="A practical guide to duplicate webhooks, stable order IDs and safe retries. Replay a sample order and see which records a CRM integration should create.">
+  <meta property="og:url" content="https://arshadalileghari.github.io/guides/prevent-duplicate-crm-records/">
+  <meta property="og:image" content="https://arshadalileghari.github.io/assets/proof-ntsuites.webp">
+  <meta property="og:image:alt" content="Southlake floor plan with numbered suites in different colors for available, upcoming and occupied spaces">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://arshadalileghari.github.io/assets/proof-ntsuites.webp">
+  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="preload" as="font" href="/fonts/bold.woff" crossorigin>
+  <link rel="preload" as="font" href="/fonts/italic.woff" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=f0658ef3d376">
+  <link rel="stylesheet" href="/playful.css?v=4b9f03b0ee4c">
+  <link rel="stylesheet" href="/reading.css?v=6cc5e2d6d796">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to prevent duplicate CRM deals.","author":{"@type":"Person","@id":"https://arshadalileghari.github.io/#arshad","name":"Arshad Ali Leghari","url":"https://arshadalileghari.github.io/"},"mainEntityOfPage":"https://arshadalileghari.github.io/guides/prevent-duplicate-crm-records/","image":"https://arshadalileghari.github.io/assets/proof-ntsuites.webp","articleSection":"APIs & webhooks","url":"https://arshadalileghari.github.io/guides/prevent-duplicate-crm-records/","description":"A practical guide to duplicate webhooks, stable order IDs and safe retries. Replay a sample order and see which records a CRM integration should create."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://arshadalileghari.github.io/#guides"},{"@type":"ListItem","position":3,"name":"How to prevent duplicate CRM records from webhooks","item":"https://arshadalileghari.github.io/guides/prevent-duplicate-crm-records/"}]}</script>
+  <script defer src="/navigation.js?v=a62474109770"></script>
+  <script defer src="/playful.js?v=dcce03c88a2e"></script>
+  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
+  <script defer src="/choices.js?v=01dfdee2e2fb"></script>
+</head>
+<body class="reading guide-page theme-lilac">
+  <a href="#main" class="skip">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="library" aria-hidden="true">
+    <symbol id="brand" viewBox="0 0 48 33"><path fill="currentColor" d="M0 32 17.3 1h9L9 32zm13 0L29.9 1l4.6 8.4L22.4 32zm13.8 0 10.1-18.4L47.2 32z"/></symbol>
+    <symbol id="li" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M2.3 0h19.4A2.3 2.3 0 0 1 24 2.3v19.4a2.3 2.3 0 0 1-2.3 2.3H2.3A2.3 2.3 0 0 1 0 21.7V2.3A2.3 2.3 0 0 1 2.3 0zM3.6 9H7v11.4H3.6zm1.7-5.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm4 5.6h3.3v1.5h.1a3.9 3.9 0 0 1 3.5-1.9c3.7 0 4.4 2.4 4.4 5.5v6.3H17v-5.6c0-1.4 0-3.1-2-3.1-2.1 0-2.2 1.5-2.2 3v5.7H9.3z"/></symbol>
+    <symbol id="spark" viewBox="0 0 100 100"><path d="M50 0v100M0 50h100M14.6 14.6l70.8 70.8m0-70.8L14.6 85.4" stroke="currentColor" stroke-width="13"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></g></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.1"/><rect x="14" y="3" width="7" height="7" rx="1.1"/><rect x="3" y="14" width="7" height="7" rx="1.1"/><rect x="14" y="14" width="7" height="7" rx="1.1"/></g></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M2 5h20M2 12h20M2 19h20"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.6q0-1.5 1.4-.8l12.1 7.4q1.3.8 0 1.6L8.4 20.2q-1.4.7-1.4-.8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M5.6 4h4.5v16H5.6zm8.3 0h4.5v16h-4.5z"/></symbol>
+    <symbol id="rotate" viewBox="0 0 28 24"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.2V5l5-2.8 5 2.8v4.2M9 5l5 2.8L19 5M14 8v6"/><path d="M5 9c-6 2.9-3.5 8.5 8.7 8.5C26 17.5 29 12 23 9M10 14.4l3.7 3.1-3.7 3"/></g></symbol>
+  </svg>
+  <div id="top"></div>
+  <div id="motion-progress" aria-hidden="true"><span></span></div>
+  <header class="masthead">
+    <div class="nav-shell">
+      <a href="/#top" class="brand" aria-label="Arshad Ali Leghari home"><svg aria-hidden="true"><use href="#brand"/></svg><b>Arshad Ali Leghari</b></a>
+      <nav class="desktop-nav" aria-label="Main"><a href="/#work">Work</a><a href="/#services">Services</a><a href="/#guides" aria-current="location">Guides</a><a href="/#about">About</a></nav>
+      <div class="nav-end">
+        <a class="social" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer" aria-label="Arshad on LinkedIn (new tab)"><svg aria-hidden="true"><use href="#li"/></svg><span>LinkedIn</span></a>
+        <a href="#contact" class="button talk">Let’s talk<svg aria-hidden="true"><use href="#go"/></svg></a>
+        <button type="button" class="menu-button" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
+      </div>
+    </div>
+    <nav id="mobile-nav" aria-label="Mobile" hidden>
+      <a href="/#work">Work</a><a href="/#services">Services</a><a href="/#guides" aria-current="location">Guides</a><a href="/#about">About</a><a href="#contact">Contact</a>
+      <a class="social" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/arshadalileghari/"><svg aria-hidden="true"><use href="#li"/></svg>LinkedIn</a>
+    </nav>
+  </header>
+  <main id="main">
+    <article>
+      <div class="shell">
+        <nav class="trail chapter" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/#guides">Guides</a><span>/</span>APIs &amp; webhooks</nav>
+        <div class="reading-lead">
+          <div class="first-lines">
+            <h1>How to prevent <em>duplicate CRM deals.</em></h1>
+            <p>A checkout confirms one order. An hour later, two salespeople are following up on it. Before anyone merges the deals, I’d check how many times the order reached the CRM.</p>
+            <div class="reading-actions"><a class="button ink-link" href="#example">Try the example<svg aria-hidden="true"><use href="#go"/></svg></a><a class="text-link" href="#checks">Test checklist<svg aria-hidden="true"><use href="#go"/></svg></a></div>
+          </div>
+          <div class="cover"><svg class="diagram" viewBox="0 0 460 280" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(369 59)"><g class="twinkle" stroke="currentColor" stroke-width="5.8" stroke-linecap="butt">
+  <path d="M-20 0H20 M0 -20V20 M-14 -14L14 14 M14 -14L-14 14"/></g></g><circle cx="105" cy="45" r="5" stroke="none" fill="currentColor"/>
+   <path class="draw" pathLength="1" d="M92 195C25 150 59 69 158 72M141 57 160 72 143 87"/>
+   <g transform="translate(143 68) rotate(-10 71 76.5)"><g class="layer">
+  <path d="M0 0H142V153L132 144 122 153 112 144 102 153 92 144 82 153 72 144 62 153 52 144 42 153 32 144 22 153 12 144 0 153Z" transform="translate(5 6)" fill="currentColor"/><path d="M0 0H142V153L132 144 122 153 112 144 102 153 92 144 82 153 72 144 62 153 52 144 42 153 32 144 22 153 12 144 0 153Z" fill="#fffdf7"/><text x="15" y="30" fill="currentColor" stroke="none" style="font:700 16px DM,Arial,sans-serif;letter-spacing:-.03em">ORDER</text><text x="14" y="61" fill="currentColor" stroke="none" style="font:700 31px DM,Arial,sans-serif;letter-spacing:-.03em">#1042</text><path d="M16 77H124M16 95H67M97 95H124M16 112H82M97 112H124"/></g></g><g transform="translate(216 56) rotate(10 71 76.5)"><g class="layer">
+  <path d="M0 0H142V153L132 144 122 153 112 144 102 153 92 144 82 153 72 144 62 153 52 144 42 153 32 144 22 153 12 144 0 153Z" transform="translate(5 6)" fill="currentColor"/><path d="M0 0H142V153L132 144 122 153 112 144 102 153 92 144 82 153 72 144 62 153 52 144 42 153 32 144 22 153 12 144 0 153Z" fill="#fffdf7"/><text x="15" y="30" fill="currentColor" stroke="none" style="font:700 16px DM,Arial,sans-serif;letter-spacing:-.03em">ORDER</text><text x="14" y="61" fill="currentColor" stroke="none" style="font:700 31px DM,Arial,sans-serif;letter-spacing:-.03em">#1042</text><path d="M16 77H124M16 95H67M97 95H124M16 112H82M97 112H124"/></g></g>
+   <g transform="translate(318 194)"><g class="pop"><circle cx="4" cy="5" r="34" fill="currentColor"/>
+  <circle r="34" fill="#dbf971"/><path class="draw" pathLength="1" stroke-width="6" d="M-14 0l10 10 20-22"/></g></g><g transform="translate(83 221)"><g class="twinkle" stroke="currentColor" stroke-width="3.7699999999999996" stroke-linecap="butt">
+  <path d="M-13 0H13 M0 -13V13 M-9.1 -9.1L9.1 9.1 M9.1 -9.1L-9.1 9.1"/></g></g><circle cx="402" cy="151" r="6" stroke="none" fill="currentColor"/></svg></div>
+        </div>
+      </div>
+      <div class="shell manuscript">
+        <aside>
+          <nav class="contents" aria-label="On this page">
+            <span class="chapter">On this page</span>
+            <a href="#part-1"><span>01</span>Find the repeated step</a><a href="#example"><span>02</span>Replay an order</a><a href="#part-2"><span>03</span>Choose what should be unique</a><a href="#part-3"><span>04</span>Handle the missing receipt</a><a href="#part-4"><span>05</span>Give support a recovery path</a><a href="#checks"><span>06</span>Test checklist</a>
+          </nav>
+        </aside>
+        <div class="prose">
+          <p class="signature-line">By <a href="/#about">Arshad Ali Leghari</a> &nbsp; / &nbsp; APIs &amp; webhooks</p>
+          <section id="part-1" class="article-part"><h2>Find the repeated step</h2><p>Take one affected order and line up the checkout history, webhook delivery log and CRM activity. Write down the order ID, event ID, destination deal ID and the time each system recorded its work. Use a test order or remove customer details before sharing those logs.</p><p>If you see one event delivered twice, check how the receiver handles retries. If you see two different events for the same order, look at the business rule. An “order created” event and a “payment confirmed” event may both be opening a deal. A third possibility is that an automation and a custom integration are both listening to checkout.</p></section><section class="article-part" id="example">
+    <span class="chapter">Interactive example · Sample data</span>
+    <h2>Replay an order</h2>
+    <p>The first delivery created a deal. Send the same event again, then compare it with a new order from the same customer.</p>
+    <div class="simulator" data-example="retry">
+      <div class="sim-choices" role="group" aria-label="Replay an order" hidden>
+      <button type="button">Retry delivery</button><button type="button">New order</button>
+      </div>
+      <dl class="sim-stats"><div><dt>Order ID</dt><dd>1042</dd></div><div><dt>Deliveries</dt><dd>1</dd></div><div><dt>CRM deals</dt><dd>1</dd></div></dl>
+      <p class="sim-result" role="status" aria-atomic="true">Order 1042 created one deal. Both IDs are stored for the next delivery.</p>
+      <button type="button" class="reset" hidden>Reset example</button>
+    </div>
+  </section><section id="part-2" class="article-part"><h2>Choose what should be unique</h2><p>Ask the sales team to finish this sentence. “We want one deal per …” The answer might be an order, a subscription or a renewal. A customer email is a poor substitute for that decision. A returning customer can place two legitimate orders with the same address.</p><p>For one deal per order, I’d keep the store ID and order ID together as the business key. I’d use the provider’s event ID separately to recognize a repeated delivery. Two different events may update the same deal, while a retry of a completed event should leave it alone.</p></section><section id="part-3" class="article-part"><h2>Handle the missing receipt</h2><p>The awkward case is a timeout after the CRM has saved the deal. Your integration is missing the response, so it cannot tell whether the write succeeded. A blind retry may create a second record.</p><p>Where the CRM supports it, I use an operation that updates or creates by a unique external key. Otherwise I keep a durable mapping and reconcile uncertain writes against the destination before trying again. If two workers can pick up the same order, both need to respect the same uniqueness rule. A simple search followed by a create can still race.</p></section><section id="part-4" class="article-part"><h2>Give support a recovery path</h2><p>A useful alert names the failed step, an internal reference and the last confirmed state. From there, an operator should be able to look up the order, check the CRM result and decide whether the update needs a retry.</p><p>I’d run the tests below in a sandbox and keep the resulting record IDs with the handoff notes. That gives support a reference when a customer reports the next duplicate.</p></section><section id="checks" class="article-part"><h2>Test checklist</h2><div class="paper-list">
+    <div class="paper-head"><h3>Checks to run</h3><span class="chapter tally" aria-live="polite" hidden>0 / 4</span></div>
+    <div class="meter" aria-hidden="true" hidden><span></span></div>
+    <label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Deliver one event twice. Confirm that both attempts are visible and only one deal exists.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Send a later payment update for the same order. Check that it updates the existing deal without resetting its sales owner.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Place a second order with the same email address. Confirm that it creates a second deal.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Simulate a missing response after a successful write. Verify that recovery finds the original record.</label>
+  </div></section>
+          <section class="contextual"><span class="chapter">Project context</span><p>On NT Suites, I worked on matching OfficeRnD records to the right suites and displays. The example here uses a fictional checkout to show why the same matching decision matters for sales.</p><a class="text-link" href="/work/ntsuites/">Read the NT Suites case study<svg aria-hidden="true"><use href="#go"/></svg></a></section>
+        </div>
+      </div>
+      <nav class="read-next shell" aria-label="Related reading"><a href="/services/crm-api-integration/"><span class="chapter">Service</span><strong>CRM and API integration</strong><svg aria-hidden="true"><use href="#go"/></svg></a><a href="/guides/shopify-b2b-pricing-checklist/"><span class="chapter">Guide</span><strong>Why a Shopify B2B customer sees the wrong price</strong><svg aria-hidden="true"><use href="#go"/></svg></a></nav>
+    </article>
+    <section id="contact" class="contact" aria-labelledby="invite-title">
+    <div class="shell">
+      <div class="field" aria-hidden="true"></div><svg class="contact-star" aria-hidden="true"><use href="#brand"/></svg>
+      <h2 id="invite-title">Let’s <em>talk.</em></h2><p>Which two tools disagree, and which record should be correct?</p>
+      <div class="contact-options">
+        <a href="/#brief/integrations" class="button light">Discuss an integration<svg aria-hidden="true"><use href="#go"/></svg></a>
+        <a class="button outline" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">Message me on LinkedIn<svg aria-hidden="true"><use href="#go"/></svg></a>
+      </div><footer class="site-footer">
+          <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+          <nav aria-label="Footer">
+            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+            <a href="/privacy-policy/">Privacy Policy</a>
+            <a href="/terms-and-conditions/">Terms and Conditions</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+          </nav>
+          <a class="back-top" href="#top">Back to top</a></footer>
+    </div></section>
+  </main>
+<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
+  <div class="cookie-text">
+    <div class="cookie-heading">
+      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
+        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
+        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
+      </svg>
+      <h2 id="cookie-title">Cookie choices</h2>
+      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
+    </div>
+    <p id="cookie-info">A cookie remembers your choice. Optional analytics count project briefs and LinkedIn clicks by service.</p>
+  </div>
+  <div class="cookie-actions">
+    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
+    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
+    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
+  </div>
+</aside>
+<dialog id="cookie-settings" aria-labelledby="preferences-heading">
+  <div class="preference-content">
+    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
+      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
+    </button>
+    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
+    <p>Change your choice anytime in the footer.</p>
+    <div class="preference-item">
+      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
+      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
+    </div>
+    <div class="preference-item">
+      <label class="preference-row" for="measurement"><strong>Analytics</strong>
+        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
+      </label>
+      <p id="analytics-info">Counts visits, service and case study views, brief actions and LinkedIn clicks. Cookies remember the source for 30 days and the visit for 30 minutes. Your draft stays in your browser.</p>
+      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
+      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
+    </div>
+    <div class="preference-buttons">
+      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
+      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
+    </div>
+  </div>
+</dialog>
+<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
+
+</body>
+</html>
