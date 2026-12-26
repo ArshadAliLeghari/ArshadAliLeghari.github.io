@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshad-ali-leghari.mustafakazi.chatgpt.site/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f5f0">
@@ -10,7 +10,7 @@
   <meta name="description" content="Read the terms for using Arshad Ali Leghari’s portfolio, sharing its case studies, and discussing a potential software project.">
   <link rel="canonical" href="https://arshadalileghari.github.io/terms-and-conditions/">
   <meta property="og:title" content="Terms and Conditions — Arshad Ali Leghari">
-  <meta property="og:description" content="Terms for browsing Arshad Ali Leghari’s portfolio, sharing case studies, drafting a brief and discussing a potential project.">
+  <meta property="og:description" content="Terms for browsing Arshad Ali Leghari’s portfolio, sharing case studies, sending an inquiry and discussing a potential project.">
   <meta property="og:url" content="https://arshadalileghari.github.io/terms-and-conditions/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://arshadalileghari.github.io/assets/social/terms-v1.jpg">
@@ -30,9 +30,11 @@
   <link rel="stylesheet" href="/legal.css?v=d7b165505bfa">
   <script defer src="/navigation.js?v=a62474109770"></script>
   <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
-  <script defer src="/choices.js?v=01dfdee2e2fb"></script>
+  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
+  <script defer src="/choices.js?v=2e65bbfba250"></script>
+  <script defer src="/inquiry.js?v=581523d4200a"></script>
 </head>
-<body class="legal">
+<body data-inquiry="general" class="legal">
   <a href="#main" class="skip">Skip to content</a>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="library" aria-hidden="true">
     <symbol id="brand" viewBox="0 0 48 33"><path fill="currentColor" d="M0 32 17.3 1h9L9 32zm13 0L29.9 1l4.6 8.4L22.4 32zm13.8 0 10.1-18.4L47.2 32z"/></symbol>
@@ -58,7 +60,7 @@
     <header class="legal-heading">
       <div>
         <h1>Terms and <em>Conditions</em></h1>
-        <p class="updated">Last updated <time datetime="2026-12-17">December 17, 2026</time></p>
+        <p class="updated">Last updated <time datetime="2026-12-26">December 26, 2026</time></p>
       </div>
       <svg class="legal-art" viewBox="0 0 240 208" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
         <g class="guides"><path d="M12 32h216M12 176h216M59 4v200M176 4v200M12 104h216M120 4v200"/></g>
@@ -74,17 +76,17 @@
         <div>
             <a href="#site-use">Using this portfolio</a>
             <a href="#case-studies">Case studies and artwork</a>
-            <a href="#briefs">Drafting a brief</a>
+            <a href="#briefs">Sending an inquiry</a>
             <a href="#projects">Project agreements</a>
             <a href="#external">External links</a>
             <a href="#availability">Availability and updates</a>
         </div>
       </nav>
       <article aria-label="Terms and Conditions">
-        <p class="intro">These terms cover how you can use my portfolio, its case studies and the project brief tool. I’m Arshad Ali Leghari, and I operate this site.</p>
+        <p class="intro">These terms cover how you can use my portfolio, its case studies and the project inquiry form. I’m Arshad Ali Leghari, and I operate this site.</p>
           <section id="site-use" aria-labelledby="site-use-title">
             <h2 id="site-use-title">Using this portfolio</h2>
-            <p>You’re welcome to explore my work, share links to these pages and use the brief tool to prepare an inquiry.</p>
+            <p>You’re welcome to explore my work, share links to these pages and use the contact form to ask about a project.</p>
             <p>Use the site lawfully. Please don’t interfere with other visitors’ access, bypass access controls, try to access private information or misrepresent yourself as me or one of the organizations featured here.</p>
           </section>
           <section id="case-studies" aria-labelledby="case-studies-title">
@@ -93,13 +95,13 @@
             <p>The names, logos and trademarks shown here belong to their respective owners. Featuring a project does not imply an endorsement. Please ask the relevant rights holder before reusing text, designs, code or artwork beyond what applicable law or an existing license permits.</p>
           </section>
           <section id="briefs" aria-labelledby="briefs-title">
-            <h2 id="briefs-title">Drafting a brief</h2>
-            <p>Review your draft before sharing it. The tool prepares text in your browser, and you decide whether to send it through LinkedIn. Include only information you have permission to share. Leave out credentials, payment details and confidential records.</p>
-            <p>The <a href="/privacy-policy/#project-briefs">Privacy Policy</a> explains what happens when you create or copy a draft.</p>
+            <h2 id="briefs-title">Sending an inquiry</h2>
+            <p>When you choose Send inquiry, the details you enter go to my private inbox so I can reply by email. You can also message me separately through LinkedIn. Include only information you have permission to share. Leave out credentials, payment details and confidential records.</p>
+            <p>The <a href="/privacy-policy/#project-briefs">Privacy Policy</a> explains what happens when you send an inquiry.</p>
           </section>
           <section id="projects" aria-labelledby="projects-title">
             <h2 id="projects-title">Project agreements</h2>
-            <p>Sending a message starts a conversation. Neither preparing a brief nor sending it books time, authorizes work or creates a payment obligation.</p>
+            <p>Sending a message starts a conversation. Sending an inquiry does not book time, authorize work or create a payment obligation.</p>
             <p>Before a project begins, the parties agree separately on the scope, fees, milestones, timeline and rights to the deliverables. That agreement governs the project. Past work on this site is an example, and results depend on each project’s requirements.</p>
           </section>
           <section id="external" aria-labelledby="external-title">
@@ -137,7 +139,7 @@
       <h2 id="cookie-title">Cookie choices</h2>
       <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
     </div>
-    <p id="cookie-info">A cookie remembers your choice. Optional analytics count project briefs and LinkedIn clicks by service.</p>
+    <p id="cookie-info">A cookie remembers your choice. Optional analytics count form activity and LinkedIn clicks by service.</p>
   </div>
   <div class="cookie-actions">
     <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
@@ -160,7 +162,7 @@
       <label class="preference-row" for="measurement"><strong>Analytics</strong>
         <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
       </label>
-      <p id="analytics-info">Counts visits, service and case study views, brief actions and LinkedIn clicks. Cookies remember the source for 30 days and the visit for 30 minutes. Your draft stays in your browser.</p>
+      <p id="analytics-info">Counts visits, service and guide views, case studies, form actions and LinkedIn clicks. Cookies remember the source for 30 days and the visit for 30 minutes. Analytics exclude email addresses and message text.</p>
       <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
       <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
     </div>

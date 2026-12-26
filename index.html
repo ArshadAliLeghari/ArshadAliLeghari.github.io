@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshad-ali-leghari.mustafakazi.chatgpt.site/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f5f0">
@@ -34,14 +34,16 @@
   </script>
   <script defer src="assembly.js?v=d2fd05b7d873"></script>
   <script defer src="navigation.js?v=mega-anime-20261224"></script>
-  <script defer src="site.js?v=mega-anime-20261224"></script>
+  <script defer src="site.js?v=91502e77372f"></script>
   <script defer src="/playful.js?v=mega-anime-20261224"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Development services","itemListElement":[{"@type":"ListItem","position":1,"name":"Full-stack web development","url":"https://arshadalileghari.github.io/services/web-app-development/"},{"@type":"ListItem","position":2,"name":"iOS and Android development","url":"https://arshadalileghari.github.io/services/mobile-app-development/"},{"@type":"ListItem","position":3,"name":"AI agents and workflow automation","url":"https://arshadalileghari.github.io/services/ai-workflow-automation/"},{"@type":"ListItem","position":4,"name":"CRM and API integration","url":"https://arshadalileghari.github.io/services/crm-api-integration/"},{"@type":"ListItem","position":5,"name":"Dedicated developers for agencies","url":"https://arshadalileghari.github.io/services/dedicated-developers/"},{"@type":"ListItem","position":6,"name":"Technical project management","url":"https://arshadalileghari.github.io/services/technical-project-management/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Selected client work","itemListElement":[{"@type":"ListItem","position":1,"name":"NT Suites","url":"https://arshadalileghari.github.io/work/ntsuites/"},{"@type":"ListItem","position":2,"name":"ZMobility","url":"https://arshadalileghari.github.io/work/zmobility/"},{"@type":"ListItem","position":3,"name":"HealthClinicMD","url":"https://arshadalileghari.github.io/work/healthclinicmd/"},{"@type":"ListItem","position":4,"name":"HauteFire","url":"https://arshadalileghari.github.io/work/hautefire/"},{"@type":"ListItem","position":5,"name":"Kiteworks","url":"https://arshadalileghari.github.io/work/kiteworks/"},{"@type":"ListItem","position":6,"name":"Préime","url":"https://arshadalileghari.github.io/work/preime/"}]}</script>
   <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
-  <script defer src="/choices.js?v=01dfdee2e2fb"></script>
+  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
+  <script defer src="/choices.js?v=2e65bbfba250"></script>
+  <script defer src="/inquiry.js?v=581523d4200a"></script>
 </head>
-<body>
+<body data-inquiry="general">
   <a href="#main" class="skip">Skip to content</a>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="library" aria-hidden="true">
     <symbol id="brand" viewBox="0 0 48 33"><path fill="currentColor" d="M0 32 17.3 1h9L9 32zm13 0L29.9 1l4.6 8.4L22.4 32zm13.8 0 10.1-18.4L47.2 32z"/></symbol>
@@ -84,7 +86,7 @@
           </h1>
           <p>I’m Arshad Ali Leghari, a full-stack developer. I build SaaS dashboards, CRM integrations and mobile apps for founders and agencies.</p>
           <div class="hero-actions">
-            <a class="button solid" href="#work">Case studies<svg aria-hidden="true"><use href="#go"/></svg></a>
+            <a class="button solid" href="#contact" data-inquire>Start a project</a>
             <button class="watch" id="open-reel" type="button" aria-haspopup="dialog"><span><svg aria-hidden="true"><use href="#play"/></svg></span>Play showreel</button>
           </div>
         </div>
@@ -366,10 +368,10 @@
       <div class="shell">
         <div class="field" aria-hidden="true"></div><svg class="contact-star" aria-hidden="true"><use href="#brand"/></svg>
         <h2 id="contact-title" class="reveal">Let’s <em>talk.</em></h2>
-        <p class="contact-copy reveal">Tell me which product you’re working on, what’s blocking it, and when you need it ready.</p>
+        <p class="contact-copy reveal">Tell me what you’re building or where you’re stuck. I’ll reply by email with the first step I recommend.</p>
         <div class="contact-options reveal">
-          <a class="button light" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#li"/></svg>Connect on LinkedIn</a>
-          <button class="button outline" id="draft-open">Draft a project brief</button>
+          <a class="button light" href="#contact" data-inquire>Send project details</a>
+          <a class="button outline" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#li"/></svg>Message on LinkedIn</a>
         </div>
         <footer class="site-footer">
           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
@@ -402,38 +404,6 @@
       </div>
     </div>
   </dialog>
-  <dialog id="draft" aria-labelledby="brief-title">
-    <div class="dialog-shell draft-shell">
-      <button class="close" aria-label="Close project brief"><svg aria-hidden="true"><use href="#plus"/></svg></button>
-      <h2 id="brief-title">Your project <em>brief.</em></h2>
-      <p>Write a short introduction, then copy it into a LinkedIn message. Nothing is sent automatically. <a class="brief-privacy" href="/privacy-policy/#project-briefs" target="_blank" rel="noopener noreferrer" aria-label="Privacy Policy for project briefs (new tab)">Privacy Policy</a></p>
-      <form id="brief-form" method="dialog">
-        <fieldset><legend>What do you need?</legend><div class="brief-options">
-          <label><input type="radio" name="service" data-service="web" value="web development" checked><span>Web development</span></label>
-          <label><input type="radio" name="service" data-service="mobile" value="an iOS or Android app"><span>Mobile app</span></label>
-          <label><input type="radio" name="service" data-service="automation" value="AI and workflow automation"><span>AI &amp; automation</span></label>
-          <label><input type="radio" name="service" data-service="integrations" value="a CRM or API integration"><span>CRM &amp; APIs</span></label>
-          <label><input type="radio" name="service" data-service="staff" value="a dedicated developer"><span>Developer</span></label>
-          <label><input type="radio" name="service" data-service="management" value="technical project management"><span>Project management</span></label>
-        </div></fieldset>
-        <label for="project">What are you trying to launch?</label>
-        <textarea id="project" name="project" placeholder="A booking portal that connects to our existing CRM…" required minlength="10" maxlength="1200" aria-describedby="project-help project-error"></textarea>
-        <p id="project-help" class="field-hint">Add at least 10 characters. Leave out passwords and private client details.</p>
-        <p id="project-error" class="field-error" role="alert" hidden></p>
-        <label for="timeline">Target date <span>(optional)</span></label>
-        <input type="text" name="timeline" id="timeline" placeholder="For example, early March" maxlength="100">
-        <button class="button solid" type="submit">Create brief</button>
-      </form>
-      <div id="ready" hidden>
-        <label for="intro-text">Your message</label>
-        <textarea id="intro-text" rows="7"></textarea>
-        <div class="draft-actions"><button class="button solid" id="copy-brief"><svg aria-hidden="true"><use href="#copy"/></svg>Copy brief</button>
-        <a href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer" class="button soft">Open LinkedIn</a></div>
-        <p id="feedback" role="status"></p>
-        <button class="underline" id="edit-draft">Edit details</button>
-      </div>
-    </div>
-  </dialog>
 <aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
   <div class="cookie-text">
     <div class="cookie-heading">
@@ -445,7 +415,7 @@
       <h2 id="cookie-title">Cookie choices</h2>
       <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
     </div>
-    <p id="cookie-info">A cookie remembers your choice. Optional analytics count project briefs and LinkedIn clicks by service.</p>
+    <p id="cookie-info">A cookie remembers your choice. Optional analytics count form activity and LinkedIn clicks by service.</p>
   </div>
   <div class="cookie-actions">
     <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
@@ -468,7 +438,7 @@
       <label class="preference-row" for="measurement"><strong>Analytics</strong>
         <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
       </label>
-      <p id="analytics-info">Counts visits, service and case study views, brief actions and LinkedIn clicks. Cookies remember the source for 30 days and the visit for 30 minutes. Your draft stays in your browser.</p>
+      <p id="analytics-info">Counts visits, service and guide views, case studies, form actions and LinkedIn clicks. Cookies remember the source for 30 days and the visit for 30 minutes. Analytics exclude email addresses and message text.</p>
       <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
       <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
     </div>

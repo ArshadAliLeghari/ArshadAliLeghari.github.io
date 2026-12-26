@@ -30,7 +30,7 @@
     }
   }
 
-  const draft = one('#draft'), reel = one('#reel');
+  const reel = one('#reel');
   const artState = () => {
     const blocked = !!one('dialog[open]');
     document.body.classList.toggle('lock',blocked);
@@ -46,16 +46,9 @@
     if (document.getElementById(location.hash.slice(1))?.matches('.service-list details')) showService();
     const legacy = projects.find(p => location.hash === '#project/' + p.id);
     if (legacy) { location.replace(legacy.url); return; }
-    const brief = projects.find(p => location.hash === '#brief/' + p.id);
-    const request = all('input[name=service]',form).find(option=>location.hash==='#brief/'+option.dataset.service);
-    if (brief || request) {
-      history.replaceState(history.state, '', location.pathname + location.search + '#contact');
-      one('#contact').scrollIntoView({behavior:'instant'});
-      openBrief(brief?.focus || request.dataset.service);
-    }
   }
   window.addEventListener('hashchange', route);
-  for (const dialog of [draft, reel]) {
+  for (const dialog of [reel]) {
     one('.close', dialog).addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
     dialog.addEventListener('close', artState);
@@ -200,85 +193,5 @@
   updateTime();
   setInterval(updateTime, 20000);
 
-  const form = one('#brief-form'), ready = one('#ready'), project = one('#project');
-  const message = one('#intro-text'), feedback = one('#feedback');
-  const projectError=one('#project-error'), timelineField=one('#timeline');
-  const selectedService = () => one('input[name="service"]:checked',form)?.dataset.service || 'web';
-  function openBrief(focus) {
-    if(focus){
-      const option=all('input[name="service"]',form).find(r=>r.dataset.service===focus);
-      if(option && selectedService()!==focus) {
-        option.checked=true;
-        // Keep any existing description and date for the visitor to review.
-        ready.hidden=true;
-        form.hidden=false;
-      }
-    }
-    modal(draft);
-    record('open',focus);
-  }
-  all('[data-brief]').forEach(btn=>btn.addEventListener('click',()=>{
-    record('service',btn.dataset.brief);
-    openBrief(btn.dataset.brief);
-  }));
-  one('#draft-open').addEventListener('click', () => openBrief());
   route();
-  const projectIssue=()=>{
-    const length=project.value.trim().length;
-    return length<10 ? 'Describe your project in at least 10 characters.'
-      : length>1200 ? 'Shorten your description to 1,200 characters or less.' : '';
-  };
-  function showProjectError(issue) {
-    projectError.textContent=issue;
-    projectError.hidden=!issue;
-    if(issue) project.setAttribute('aria-invalid','true');
-    else project.removeAttribute('aria-invalid');
-  }
-  project.addEventListener('input',()=>{
-    project.setCustomValidity('');
-    if(project.hasAttribute('aria-invalid')) showProjectError(projectIssue());
-  });
-  project.addEventListener('invalid',()=>showProjectError(projectIssue()));
-  form.addEventListener('submit', event => {
-    // A draft is assembled in memory, not submitted. There is no inbox or
-    // public submission endpoint for bots to fill; LinkedIn handles sending.
-    event.preventDefault();
-    const data = new FormData(form), content = project.value.trim(), date = timelineField.value.trim();
-    const issue=projectIssue();
-    if(issue) {
-      project.setCustomValidity(issue);
-      showProjectError(issue);
-      project.focus();
-      return;
-    }
-    showProjectError('');
-    if (date.length>100 || !one('input[name="service"]:checked',form)) return;
-    message.value = 'Hi Arshad, I’m looking for help with ' + data.get('service') + '.\n\n' + content +
-      (date ? '\n\nOur target date is ' + date.replace(/[.]$/, '') + '.' : '') +
-      '\n\nWould you be open to a quick conversation about scope and availability?';
-    feedback.textContent = '';
-    form.hidden = true;
-    ready.hidden = false;
-    draft.scrollTop = 0;
-    message.focus({preventScroll:true});
-    record('create',selectedService());
-  });
-  message.addEventListener('input', () => { feedback.textContent = ''; });
-  one('#copy-brief').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(message.value);
-      record('copy',selectedService());
-      feedback.textContent = 'Copied. Open LinkedIn and paste your message.';
-    } catch {
-      message.focus();
-      message.select();
-      feedback.textContent = 'Your text is selected. Use Copy on your device, then paste it into LinkedIn.';
-    }
-  });
-  one('#edit-draft').addEventListener('click', () => {
-    ready.hidden = true;
-    form.hidden = false;
-    draft.scrollTop = 0;
-    project.focus({preventScroll:true});
-  });
 })();

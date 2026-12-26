@@ -5,7 +5,8 @@
   const panel = $('#cookie-settings'), banner = $('#cookie-banner'), control = $('#measurement');
   const status = $('#cookie-alert');
   const story = $('article[data-project]');
-  const landing = !!$('#brief-form') || !!story;
+  const context=document.body.dataset;
+  const landing = !!context.inquiry && !document.body.classList.contains('legal');
   const essential = 'aal_choice', referral = 'aal_ref', activity = 'aal_visit';
   const day = 86400;
   let noticeTimer, forcedOff = false, blocked = false;
@@ -69,10 +70,10 @@
   for(const btn of all('[data-choice]')) btn.addEventListener('click',()=>save(btn.dataset.choice==='allow'));
   if ('ResizeObserver' in window) new ResizeObserver(reserveSpace).observe(banner);
   window.addEventListener('resize',reserveSpace);
-  // Only these categories can leave the page. No raw query string, referring
+  // The analytics request contains only fixed categories. No raw query string, referring
   // address, free text, account data or per-person identifier is sent.
   const services=['web','mobile','automation','integrations','staff','management'];
-  const projects=['kiteworks','healthclinicmd','hautefire','ntsuites'];
+  const projects=['kiteworks','healthclinicmd','hautefire','ntsuites','preime','zmobility','guidecrm','guidestore','guideqa'];
   const channels=['internal','direct','linkedin','upwork','google','bing','email','facebook','instagram','x','referral'];
   const labels=['general',...services,'profile','post','outreach'];
   const first = (value,choices,other='none') => choices.includes(value)?value:other;
@@ -128,7 +129,7 @@
     const seen=channels.includes(previous)&&labels.includes(earlier);
     const tagged=source!=='direct'||campaign!=='general';
     const changed=entering&&(tagged||src==='internal')&&(source!==src||campaign!==label);
-    if(!changed && channels.includes(src) && labels.includes(label) && /^\d{1,6}$/.test(flags||'')){
+    if(!changed && channels.includes(src) && labels.includes(label) && /^\d{1,7}$/.test(flags||'') && Number(flags)<1048576){
       return {source:src,campaign:label,flags:Number(flags),service:first(focus,services),project:first(project,projects)};
     }
     const v={source:!tagged&&seen?previous:source,campaign:!tagged&&seen?earlier:campaign,flags:0,service:'none',project:'none'};
@@ -146,10 +147,11 @@
       bit=services.indexOf(key);
       v.service=key;v.project='none';
     }else if(kind==='case' && projects.includes(key)){
-      bit=6+projects.indexOf(key);
+      const i=projects.indexOf(key);
+      bit=i<4 ? 6+i : 15+(i-4);
       v.project=key;v.service=first(related,services);
     }else {
-      const index=['open','create','copy','linkedin'].indexOf(kind);
+      const index=['open','create','copy','linkedin','sent'].indexOf(kind);
       if(index<0)return;
       bit=10+index;
       if(services.includes(key))v.service=key;
@@ -163,16 +165,9 @@
     visit(true);
     const active=all('.service-list details').find(d=>d.open&&location.hash==='#'+d.id);
     if(active)measure('service',active.dataset.service);
-    if(story){
-      const {project,service}=story.dataset;
-      if(projects.includes(project))measure('case',project,service);
-      else {
-        // For cases outside the live counter's allowlist, preserve only the
-        // service. Never credit a later brief to a previously viewed case.
-        const v=visit();
-        if(v)writeVisit({...v,project:'none',service:first(service,services)});
-      }
-    }
+    if(story)measure('case',story.dataset.project,story.dataset.service);
+    else if(context.guide)measure('case',context.guide,context.interest);
+    else if(context.interest)measure('service',context.interest);
   }
   if(landing){
     document.addEventListener('portfolio-action',e=>measure(e.detail.kind,e.detail.key,e.detail.related));
