@@ -129,6 +129,7 @@
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(pending)return;
+    if(!email.value.trim().toLowerCase().endsWith('.invalid'))metric('submit');
     const badMail=!email.validity.valid||!email.value.trim().match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
     const text=message.value.trim();
     const links=/\b(?:https?:\/\/|www\.)\S+/gi;
@@ -153,7 +154,13 @@
         if(check.status===429)reason='Please try again in ten minutes or message me on LinkedIn.';
         if(!check.ticket)throw Error('check unavailable');
         if(check.ready>Date.now())await new Promise(done=>setTimeout(done,check.ready-Date.now()));
-        const res=await post(endpoint,{...data,id:token,ticket:check.ticket},controller.signal);
+        const payload={...data,id:token,ticket:check.ticket};
+        // Delivery is independent of analytics consent or script availability.
+        try {
+          const tag=window.portfolioAttribution?.();
+          if(tag && !data.email.toLowerCase().endsWith('.invalid'))payload.attribution=tag;
+        }catch{ /* optional counters must not interrupt a project request */ }
+        const res=await post(endpoint,payload,controller.signal);
         const result=await res.json();
         if(res.ok&&result.received===true)break;
         // Retry only after an explicit rejection before storage, never on a lost receipt.
@@ -164,7 +171,6 @@
         else if(res.status===400||res.status===422)reason='Check your details and try again. LinkedIn is also available below.';
         throw Error('unconfirmed');
       }
-      if(!data.email.toLowerCase().endsWith('.invalid'))metric('sent');
       form.hidden=true;sent.hidden=false;find('strong').textContent=data.email;
       modal.setAttribute('aria-labelledby','iq-confirm');
       last='';token='';form.reset();find('.iq-more').open=false;find('#iq-count').textContent='0 / 1500';
