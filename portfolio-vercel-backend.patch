@@ -1,0 +1,2853 @@
+From 2b0dfdf9f32574bec43528d7b897d19a869a5651 Mon Sep 17 00:00:00 2001
+From: Portfolio Development <portfolio-development@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 19:17:15 +0500
+Subject: [PATCH] Prepare Vercel form, private inbox and consent analytics (not
+ activated)
+
+---
+ .env.example                                  |   5 +
+ .gitignore                                    |   4 +
+ 404.html                                      |   2 +-
+ README.md                                     |  26 +-
+ api/portfolio.js                              |  21 ++
+ choices.js                                    | 234 ++++++++++++++-
+ .../index.html                                |  56 +++-
+ .../prevent-duplicate-crm-records/index.html  |  56 +++-
+ .../shopify-b2b-pricing-checklist/index.html  |  56 +++-
+ index.html                                    |  60 +++-
+ inquiry.css                                   |   3 -
+ inquiry.js                                    | 199 +++++++++---
+ package-lock.json                             | 283 ++++++++++++++++++
+ package.json                                  |  26 ++
+ privacy-policy/index.html                     |  87 +++++-
+ server/blob-store.mjs                         |  35 +++
+ server/portfolio.mjs                          | 112 +++++++
+ services/ai-workflow-automation/index.html    |  56 +++-
+ services/crm-api-integration/index.html       |  56 +++-
+ services/dedicated-developers/index.html      |  56 +++-
+ services/mobile-app-development/index.html    |  56 +++-
+ .../technical-project-management/index.html   |  56 +++-
+ services/web-app-development/index.html       |  56 +++-
+ terms-and-conditions/index.html               |  70 ++++-
+ tests/portfolio.test.mjs                      |  31 ++
+ vercel.json                                   |  10 +
+ work/hautefire/index.html                     |  56 +++-
+ work/healthclinicmd/index.html                |  56 +++-
+ work/kiteworks/index.html                     |  56 +++-
+ work/ntsuites/index.html                      |  56 +++-
+ work/preime/index.html                        |  56 +++-
+ work/zmobility/index.html                     |  56 +++-
+ 32 files changed, 1892 insertions(+), 156 deletions(-)
+ create mode 100644 .env.example
+ create mode 100644 .gitignore
+ create mode 100644 api/portfolio.js
+ create mode 100644 package-lock.json
+ create mode 100644 package.json
+ create mode 100644 server/blob-store.mjs
+ create mode 100644 server/portfolio.mjs
+ create mode 100644 tests/portfolio.test.mjs
+ create mode 100644 vercel.json
+
+diff --git a/.env.example b/.env.example
+new file mode 100644
+index 0000000..0a17b36
+--- /dev/null
++++ b/.env.example
+@@ -0,0 +1,5 @@
++# Required Vercel environment variables. Set real values only in the Vercel dashboard.
++# BLOB_READ_WRITE_TOKEN is supplied by connecting a PRIVATE Vercel Blob store.
++# PORTFOLIO_SECRET: random 32-byte or longer secret (never publish).
++# PORTFOLIO_OWNER_PASSWORD: independently generated strong password, at least 32 characters.
++# ENABLE_PORTFOLIO_BACKEND: true only after production setup and QA.
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..6ae5d75
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,4 @@
++node_modules/
++.vercel/
++.env*
++!.env.example
+diff --git a/404.html b/404.html
+index 2f778bc..1bba142 100644
+--- a/404.html
++++ b/404.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="theme-color" content="#090b0a">
+diff --git a/README.md b/README.md
+index 587bde2..10096a4 100644
+--- a/README.md
++++ b/README.md
+@@ -1,9 +1,25 @@
+-# Arshad Ali Leghari
++# Arshad Ali Leghari portfolio — Vercel backend preview
+ 
+-[Explore my portfolio](https://arshadalileghari.github.io/) · [LinkedIn](https://www.linkedin.com/in/arshadalileghari/)
++The canonical portfolio remains https://arshadalileghari.github.io/. GitHub owns the code; Vercel Functions and a **private** Vercel Blob store are the proposed backend. The existing GitHub Pages production branch is deliberately unchanged until the owner approves commercial hosting and production acceptance tests pass.
+ 
+-Selected web and mobile projects, CRM integrations and automation work. Explore the case studies, watch the showreel or prepare a project brief for LinkedIn.
++## Preview setup (no paid plan or production changes authorized)
+ 
+-GitHub Pages serves the static site from the root of the main branch. The [project brief](https://arshadalileghari.github.io/#inquiry) is assembled in the visitor's browser. Copy it and open LinkedIn to send it manually. The portfolio does not operate a live inquiry API, inbox or analytics tracker.
++1. Connect the already linked GitHub portfolio repository to the existing Vercel project.
++2. On Vercel, create a **private** Blob store and connect it to the project. Never use a public store for inquiry content. Configure separate preview and production data; test only with synthetic addresses.
++3. Set `BLOB_READ_WRITE_TOKEN` as a sensitive server-side variable via Vercel storage integration. Set independently generated `PORTFOLIO_SECRET` and `PORTFOLIO_OWNER_PASSWORD` (each at least 32 characters). Store these only in Vercel, not GitHub or frontend files. Keep `ENABLE_PORTFOLIO_BACKEND` off unless testing.
++4. Vercel Hobby is for personal, non-commercial use. Do not activate commercial lead collection until the owner selects an appropriate plan. Configure spend alerts and a budget; check Vercel firewall rate limits for the API paths before launch.
++5. On the approved environment enable the backend, redeploy, verify a synthetic inquiry is stored once, the same ticket cannot submit another message, anonymous inbox and analytics are blocked, and the owner can see the test records.
++6. Validate allowlisted CORS from GitHub, consent off/on, page/source analytics and successful submission count separately; confirm a failed submission does not show success. Test rate-limit rejection, mobile and keyboard form interactions. Remove synthetic records before production.
++7. Deploy the reviewed branch to production through GitHub main only after acceptance. Preserve all existing canonical URLs, sitemap, robots, and Google search verification.
++8. Keep prior backend/data private until migration/export and retention are verified; do not delete existing records or copy client data into a repository.
+ 
+-[Privacy policy](https://arshadalileghari.github.io/privacy-policy/) · [Terms and conditions](https://arshadalileghari.github.io/terms-and-conditions/)
++## Endpoints
++
++- POST /api/inquiries/challenge — short-lived, single-use spam check with persistent quotas.
++- POST /api/inquiries — validated requests in private Blob storage; deterministic duplicate protection.
++- POST /api/interest — consent-gated anonymous metrics. Delivered inquiries are counted only after successful storage.
++- GET /inbox and /metrics — owner-only HTTP Basic authentication over HTTPS, no caching/no indexing, escaped content. Username is `owner`, password is the independent server-side variable. No public registration.
++
++Inquiry and analytics records expire after 90 days. Temporary abuse-control records expire in 24 hours. The dashboard's local tests use a mock store; actual Vercel Blob permissions, atomic writes, quotas and deployment are **not verified**. The dashboard fails closed above 5,000 records rather than showing inaccurate partial data; implement incremental pagination/aggregation before higher traffic. Configure Vercel WAF before public activation to protect storage operations from high-volume requests. Optional analytics are off without consent, and inquiry delivery is independent of consent.
++
++Run `npm ci && npm test` to validate backend logic. No live records or secrets belong in this repository.
+diff --git a/api/portfolio.js b/api/portfolio.js
+new file mode 100644
+index 0000000..7b6919b
+--- /dev/null
++++ b/api/portfolio.js
+@@ -0,0 +1,21 @@
++import {createPortfolio} from '../server/portfolio.mjs';
++import {privateStore} from '../server/blob-store.mjs';
++export default async function handler(req,res){
++ const send=r=>{res.statusCode=r.status;for(const[k,v]of Object.entries(r.headers))res.setHeader(k,v);res.end(r.body)};
++ const unavailable=()=>send({status:503,body:'Backend not enabled or temporarily unavailable',headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
++ // A preview can never ingest real data until the owner explicitly configures it.
++ if(process.env.ENABLE_PORTFOLIO_BACKEND!=='true'||!process.env.BLOB_READ_WRITE_TOKEN)return unavailable();
++ try{
++  const op=req.query?.op;
++  if(typeof op!=='string')return unavailable();
++  const len=Number(req.headers['content-length']||0);
++  if(!Number.isFinite(len)||len>8192)return send({status:413,body:'Request too large',headers:{'Cache-Control':'no-store'}});
++  let body=req.body;
++  if(typeof body==='string'){if(Buffer.byteLength(body)>8192)return send({status:413,body:'Request too large',headers:{'Cache-Control':'no-store'}});try{body=JSON.parse(body)}catch{body=null}}
++  if(body&&Buffer.byteLength(JSON.stringify(body))>8192)return send({status:413,body:'Request too large',headers:{'Cache-Control':'no-store'}});
++  // Vercel supplies this forwarded address, not a client-selected X-Forwarded-For value.
++  const ip=String(req.headers['x-vercel-forwarded-for']||'').split(',')[0].trim();
++  const app=createPortfolio({store:privateStore(),secret:process.env.PORTFOLIO_SECRET,password:process.env.PORTFOLIO_OWNER_PASSWORD,previewOrigin:process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_URL?'https://'+process.env.VERCEL_URL:undefined});
++  send(await app({op,method:req.method,origin:req.headers.origin,ip,authorization:req.headers.authorization,credentials:!!req.headers.cookie&&(op!=='inbox'&&op!=='metrics'),consent:req.headers['x-portfolio-consent'],gpc:req.headers['sec-gpc'],contentType:req.headers['content-type'],preflightMethod:req.headers['access-control-request-method'],preflightHeaders:req.headers['access-control-request-headers'],body}));
++ }catch{unavailable()}
++}
+diff --git a/choices.js b/choices.js
+index d5855c5..b03214f 100644
+--- a/choices.js
++++ b/choices.js
+@@ -1,10 +1,232 @@
+ 'use strict';
+-// Remove the portfolio's retired first-party tracking cookies. No new cookies,
+-// tracking events, or requests are created by this script.
+ (() => {
+-  for(const key of ['aal_choice','aal_ref','aal_visit']) {
+-    try { document.cookie=key+'=; Max-Age=0; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':''); } catch {}
++  const $ = selector => document.querySelector(selector);
++  const all = selector => Array.from(document.querySelectorAll(selector));
++  const panel = $('#cookie-settings'), banner = $('#cookie-banner'), control = $('#measurement');
++  const status = $('#cookie-alert');
++  const story = $('article[data-project]');
++  const context=document.body.dataset;
++  // Append new public routes at the end to keep existing visit flags stable.
++  const paths=[
++    "/",
++    "/work/hautefire/",
++    "/work/ntsuites/",
++    "/work/zmobility/",
++    "/work/healthclinicmd/",
++    "/work/kiteworks/",
++    "/work/preime/",
++    "/services/web-app-development/",
++    "/services/mobile-app-development/",
++    "/services/ai-workflow-automation/",
++    "/services/crm-api-integration/",
++    "/services/dedicated-developers/",
++    "/services/technical-project-management/",
++    "/guides/prevent-duplicate-crm-records/",
++    "/guides/shopify-b2b-pricing-checklist/",
++    "/guides/multilingual-wordpress-release-checklist/",
++    "/privacy-policy/",
++    "/terms-and-conditions/"
++  ];
++  const path=location.pathname.replace(/\/index\.html$/, '/');
++  const pageIndex=paths.indexOf(path);
++  const landing=pageIndex>=0 && !!context.inquiry;
++  const essential = 'aal_choice', referral = 'aal_ref', activity = 'aal_visit';
++  const day = 86400;
++  let noticeTimer, forcedOff = false, blocked = false;
++  function get(key) {
++    try { return document.cookie.split(/;\s*/).find(x=>x.startsWith(key+'='))?.slice(key.length+1) || ''; }
++    catch { return ''; }
+   }
+-  for(const el of document.querySelectorAll('#cookie-banner,#cookie-settings,#cookie-alert,[data-settings]')) el.remove();
+-  document.documentElement.style.setProperty('--choice-space','0px');
++  function set(key, val, seconds) {
++    try {
++      document.cookie = key+'='+val+'; Max-Age='+seconds+'; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
++      return get(key)===val;
++    } catch {return false}
++  }
++  const gpc = () => navigator.globalPrivacyControl === true;
++  const allowed = () => !forcedOff && !gpc() && get(essential)==='v2.allow';
++  const known = () => ['v2.allow','v1.deny'].includes(get(essential));
++  function forgetAnalytics() {
++    for(const key of [referral,activity]) if (get(key)) set(key,'',0);
++  }
++  function announce(message) {
++    clearTimeout(noticeTimer);
++    status.hidden=false;
++    status.textContent=message;
++    noticeTimer=setTimeout(()=>{status.hidden=true;},3200);
++  }
++  function reserveSpace() {
++    const space=banner.hidden?0:banner.offsetHeight+32;
++    document.documentElement.style.setProperty('--choice-space',space+'px');
++  }
++  function render() {
++    if(!allowed()) forgetAnalytics();
++    banner.hidden=known() || gpc() || blocked;
++    control.disabled=gpc();
++    $('#privacy-signal').hidden=!gpc();
++    control.checked=allowed();
++    reserveSpace();
++  }
++  function save(yes) {
++    const permit = yes && !gpc();
++    const ok=set(essential,permit?'v2.allow':'v1.deny',180*day);
++    forcedOff=!ok;
++    blocked=!ok;
++    if(panel.open)panel.close();
++    render();
++    if(!ok) announce('Cookies are blocked. Analytics are off for this page.');
++    else {
++      announce(permit?'Analytics enabled':'Only essential cookies are on');
++      if(permit) begin();
++    }
++  }
++  for(const button of all('[data-settings]')) {
++    button.hidden=false;
++    button.addEventListener('click',()=>{
++      render();
++      panel.showModal();
++      panel.scrollTop=0;
++    });
++  }
++  $('.preference-close').addEventListener('click',()=>panel.close());
++  $('#save-choice').addEventListener('click',()=>save(control.checked));
++  for(const btn of all('[data-choice]')) btn.addEventListener('click',()=>save(btn.dataset.choice==='allow'));
++  if ('ResizeObserver' in window) new ResizeObserver(reserveSpace).observe(banner);
++  window.addEventListener('resize',reserveSpace);
++  // The analytics request contains only fixed categories. No raw query string, referring
++  // address, free text, account data or per-person identifier is sent.
++  const services=['web','mobile','automation','integrations','staff','management'];
++  const projects=['kiteworks','healthclinicmd','hautefire','ntsuites','preime','zmobility','guidecrm','guidestore','guideqa'];
++  const channels=['internal','direct','linkedin','upwork','google','bing','email','facebook','instagram','x','referral'];
++  const labels=['general',...services,'profile','post','outreach'];
++  const first = (value,choices,other='none') => choices.includes(value)?value:other;
++  function acquisition() {
++    const query=new URLSearchParams(location.search);
++    const param=key=>(query.get(key)||'').toLowerCase().slice(0,32);
++    const tag=param('utm_source'), theme=param('utm_campaign');
++    const category=first(({fullstack:'web','full-stack':'web',ios:'mobile',android:'mobile',ai:'automation',crm:'integrations'})[theme] || theme,labels,'general');
++    let source=first(tag,channels,'direct');
++    if(source==='direct' && document.referrer) {
++      try {
++        const from=new URL(document.referrer);
++        if(from.origin!==location.origin) {
++          const host=from.hostname;
++          const matches=name=>host===name||host.endsWith('.'+name);
++          source=channels.find(s=>matches(s+'.com'))||'referral';
++          if(matches('lnkd.in'))source='linkedin';
++          if(/(^|\.)google\.(?:[a-z]{2}|com?\.[a-z]{2})$/.test(host))source='google';
++          if(matches('t.co')||matches('twitter.com'))source='x';
++        }
++      } catch { /* referrer withheld */ }
++    }
++    return [source,category];
++  }
++  function send(kind, visit, service='none', project='none', pageEvent=false) {
++    if(!allowed())return;
++    const body=JSON.stringify(pageEvent?[kind,visit.source,path]:[kind,visit.source,visit.campaign,service,project]);
++    // Pages is static. Only the consented, enumerated count goes to the Worker.
++    const onPages=location.origin==='https://arshadalileghari.github.io';
++    const endpoint=onPages?'https://arshadalilegharigithubio.vercel.app/api/interest':'/api/interest';
++    fetch(endpoint,{
++      method:'POST',mode:onPages?'cors':'same-origin',credentials:'omit',redirect:'error',
++      keepalive:true,cache:'no-store',referrerPolicy:onPages?'no-referrer':'origin',
++      headers:{'Content-Type':'application/json','X-Portfolio-Consent':pageEvent?'analytics-v2':'analytics-v1'},body
++    }).then(r=>{
++      // Internal test links use the normal opt-in flow and a discarded write.
++      if(visit.source==='internal' && allowed() && kind==='page') {
++        announce(r.status===204?'Analytics verified. Test page visit excluded.':'Analytics check failed ('+r.status+').');
++      }
++    }).catch(()=>{
++      if(visit.source==='internal' && allowed())announce('Analytics check unavailable.');
++    });
++  }
++  // Keep one page flag per canonical route in the same 30-minute visit cookie.
++  // There is no unique identifier, path string, or form text in the cookie.
++  function writeVisit(v) {
++    return set(activity,[v.source,v.campaign,v.flags,v.service,v.project,v.seenPages].join('.'),1800);
++  }
++  function visit(entering=false) {
++    if(!landing || !allowed() || document.prerendering)return null;
++    const [src,label,flags,focus,project,bits]=get(activity).split('.');
++    const [source,campaign]=acquisition();
++    const [previous,earlier]=get(referral).split('.');
++    const seen=channels.includes(previous)&&labels.includes(earlier);
++    const tagged=source!=='direct'||campaign!=='general';
++    const changed=entering&&(tagged||src==='internal')&&(source!==src||campaign!==label);
++    if(!changed && channels.includes(src) && labels.includes(label) && /^\d{1,7}$/.test(flags||'') && Number(flags)<1048576){
++      const seenPages=/^\d{1,6}$/.test(bits||'')&&Number(bits)<(1<<paths.length)?Number(bits):0;
++      return pageVisit({source:src,campaign:label,flags:Number(flags),service:first(focus,services),project:first(project,projects),seenPages});
++    }
++    const v={source:!tagged&&seen?previous:source,campaign:!tagged&&seen?earlier:campaign,flags:0,service:'none',project:'none',seenPages:0};
++    if(v.source!=='internal' && (!seen || previous!==v.source || earlier!==v.campaign)) set(referral,v.source+'.'+v.campaign,30*day);
++    if(!writeVisit(v))return null;
++    send(seen?'return':'visit',v);
++    return pageVisit(v);
++  }
++  function pageVisit(v){
++    const mask=1<<pageIndex;
++    const fresh=!(v.seenPages&mask);
++    v.seenPages|=mask;
++    if(!writeVisit(v))return null;
++    if(fresh)send('page',v,'none','none',true);
++    return v;
++  }
++  // The request handler reads consent again immediately before it sends the form.
++  // Only a successful insert on the server is allowed to count a delivery.
++  window.portfolioAttribution=()=>{
++    if(!landing||!allowed()||document.prerendering)return;
++    const v=visit();
++    if(v && v.source!=='internal')return ['analytics-v2',path,v.source,v.campaign];
++  };
++  function measure(kind, key, related) {
++    if(!landing || !allowed()) return;
++    const v=visit();
++    if(!v)return;
++    if(['open','submit','linkedin'].includes(kind))send(kind,v,'none','none',true);
++    if(kind==='submit')return;
++    let bit;
++    if(kind==='service' && services.includes(key)){
++      bit=services.indexOf(key);
++      v.service=key;v.project='none';
++    }else if(kind==='case' && projects.includes(key)){
++      const i=projects.indexOf(key);
++      bit=i<4 ? 6+i : 15+(i-4);
++      v.project=key;v.service=first(related,services);
++    }else {
++      const index=['open','create','copy','linkedin'].indexOf(kind);
++      if(index<0)return;
++      bit=10+index;
++      if(services.includes(key))v.service=key;
++    }
++    const already=v.flags & (1<<bit);
++    v.flags|=1<<bit;
++    if(writeVisit(v)&&!already)send(kind,v,v.service,v.project);
++  }
++  function begin(){
++    if(!landing || !allowed() || document.prerendering)return;
++    visit(true);
++    const active=all('.service-list details').find(d=>d.open&&location.hash==='#'+d.id);
++    if(active)measure('service',active.dataset.service);
++    if(story)measure('case',story.dataset.project,story.dataset.service);
++    else if(context.guide)measure('case',context.guide,context.interest);
++    else if(context.interest)measure('service',context.interest);
++  }
++  if(landing){
++    document.addEventListener('portfolio-action',e=>measure(e.detail.kind,e.detail.key,e.detail.related));
++    document.addEventListener('click',event=>{
++      const link = event.target.closest('a[href]');
++      if(link?.hostname==='www.linkedin.com' && !event.defaultPrevented)measure('linkedin');
++    });
++  }
++  // Re-read the shared cookie on every action, including after another tab
++  // changes preferences. Never backfill actions taken before opting in.
++  function refresh(){
++    if(gpc()&&['v1.allow','v2.allow'].includes(get(essential)))set(essential,'v1.deny',180*day);
++    if(!panel.open || control.disabled!==gpc())render();
++  }
++  window.addEventListener('pageshow',e=>{refresh();if(e.persisted)begin()});
++  window.addEventListener('focus',refresh);
++  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
++  document.addEventListener('prerenderingchange',begin);
++  refresh();begin();
+ })();
+diff --git a/guides/multilingual-wordpress-release-checklist/index.html b/guides/multilingual-wordpress-release-checklist/index.html
+index b402299..8233c65 100644
+--- a/guides/multilingual-wordpress-release-checklist/index.html
++++ b/guides/multilingual-wordpress-release-checklist/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <title>Multilingual WordPress Release Checklist | Arshad Ali Leghari</title>
+@@ -29,9 +29,10 @@
+   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://arshadalileghari.github.io/#guides"},{"@type":"ListItem","position":3,"name":"A release checklist for multilingual WordPress sites","item":"https://arshadalileghari.github.io/guides/multilingual-wordpress-release-checklist/"}]}</script>
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="wordpress" data-interest="management" data-guide="guideqa" class="reading guide-page theme-lime">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -127,6 +128,7 @@
+       </div><footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -134,5 +136,51 @@
+           <a class="back-top" href="#top">Back to top</a></footer>
+     </div></section>
+   </main>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/guides/prevent-duplicate-crm-records/index.html b/guides/prevent-duplicate-crm-records/index.html
+index c8472e5..ab15903 100644
+--- a/guides/prevent-duplicate-crm-records/index.html
++++ b/guides/prevent-duplicate-crm-records/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <title>How to Prevent Duplicate CRM Records from Webhooks | Arshad</title>
+@@ -29,9 +29,10 @@
+   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://arshadalileghari.github.io/#guides"},{"@type":"ListItem","position":3,"name":"How to prevent duplicate CRM records from webhooks","item":"https://arshadalileghari.github.io/guides/prevent-duplicate-crm-records/"}]}</script>
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="integrations" data-interest="integrations" data-guide="guidecrm" class="reading guide-page theme-lilac">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -127,6 +128,7 @@
+       </div><footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -134,5 +136,51 @@
+           <a class="back-top" href="#top">Back to top</a></footer>
+     </div></section>
+   </main>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/guides/shopify-b2b-pricing-checklist/index.html b/guides/shopify-b2b-pricing-checklist/index.html
+index 7bb685a..b769365 100644
+--- a/guides/shopify-b2b-pricing-checklist/index.html
++++ b/guides/shopify-b2b-pricing-checklist/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <title>Shopify B2B Pricing Troubleshooting Checklist | Arshad</title>
+@@ -29,9 +29,10 @@
+   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://arshadalileghari.github.io/#guides"},{"@type":"ListItem","position":3,"name":"Why a Shopify B2B customer sees the wrong price","item":"https://arshadalileghari.github.io/guides/shopify-b2b-pricing-checklist/"}]}</script>
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="commerce" data-interest="web" data-guide="guidestore" class="reading guide-page theme-peach">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -129,6 +130,7 @@
+       </div><footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -136,5 +138,51 @@
+           <a class="back-top" href="#top">Back to top</a></footer>
+     </div></section>
+   </main>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/index.html b/index.html
+index 224bbf3..bbeaaa1 100644
+--- a/index.html
++++ b/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="theme-color" content="#f6f5f0">
+@@ -38,9 +38,10 @@
+   <script defer src="/playful.js?v=mega-anime-20261224"></script>
+   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Development services","itemListElement":[{"@type":"ListItem","position":1,"name":"Full-stack web development","url":"https://arshadalileghari.github.io/services/web-app-development/"},{"@type":"ListItem","position":2,"name":"iOS and Android development","url":"https://arshadalileghari.github.io/services/mobile-app-development/"},{"@type":"ListItem","position":3,"name":"AI agents and workflow automation","url":"https://arshadalileghari.github.io/services/ai-workflow-automation/"},{"@type":"ListItem","position":4,"name":"CRM and API integration","url":"https://arshadalileghari.github.io/services/crm-api-integration/"},{"@type":"ListItem","position":5,"name":"Dedicated developers for agencies","url":"https://arshadalileghari.github.io/services/dedicated-developers/"},{"@type":"ListItem","position":6,"name":"Technical project management","url":"https://arshadalileghari.github.io/services/technical-project-management/"}]}</script>
+   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Selected client work","itemListElement":[{"@type":"ListItem","position":1,"name":"NT Suites","url":"https://arshadalileghari.github.io/work/ntsuites/"},{"@type":"ListItem","position":2,"name":"ZMobility","url":"https://arshadalileghari.github.io/work/zmobility/"},{"@type":"ListItem","position":3,"name":"HealthClinicMD","url":"https://arshadalileghari.github.io/work/healthclinicmd/"},{"@type":"ListItem","position":4,"name":"HauteFire","url":"https://arshadalileghari.github.io/work/hautefire/"},{"@type":"ListItem","position":5,"name":"Kiteworks","url":"https://arshadalileghari.github.io/work/kiteworks/"},{"@type":"ListItem","position":6,"name":"Préime","url":"https://arshadalileghari.github.io/work/preime/"}]}</script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="general">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -367,14 +368,15 @@
+       <div class="shell">
+         <div class="field" aria-hidden="true"></div><svg class="contact-star" aria-hidden="true"><use href="#brand"/></svg>
+         <h2 id="contact-title" class="reveal">Let’s <em>talk.</em></h2>
+-        <p class="contact-copy reveal">Tell me what you’re building or where you’re stuck. Prepare a short brief, then send it to me on LinkedIn.</p>
++        <p class="contact-copy reveal">Tell me what you’re building or where you’re stuck. I’ll reply by email with the first step I recommend.</p>
+         <div class="contact-options reveal">
+-          <a class="button light" href="#contact" data-inquire>Create project brief</a>
++          <a class="button light" href="#contact" data-inquire>Send project details</a>
+           <a class="button outline" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#li"/></svg>Message on LinkedIn</a>
+         </div>
+         <footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -402,5 +404,51 @@
+       </div>
+     </div>
+   </dialog>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+diff --git a/inquiry.css b/inquiry.css
+index 8997a20..bb64c66 100644
+--- a/inquiry.css
++++ b/inquiry.css
+@@ -56,6 +56,3 @@ body.iq-open{overflow:hidden}
+  #inquiry summary{flex-wrap:wrap}
+ }
+ @media(prefers-reduced-motion:reduce){#inquiry,#inquiry *{animation:none!important;transition:none!important}}
+-
+-#inquiry #iq-draft{min-height:170px;margin-bottom:14px}
+-#inquiry .iq-edit{border:0;background:transparent;color:#96330f;text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:700;cursor:pointer}
+diff --git a/inquiry.js b/inquiry.js
+index f198bf7..a62b21e 100644
+--- a/inquiry.js
++++ b/inquiry.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ (() => {
+   if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
++  const endpoint = location.origin==='https://arshadalileghari.github.io'?'https://arshadalilegharigithubio.vercel.app/api/inquiries':'/api/inquiries';
+   const services = {
+     general: ['Help me choose', 'What do you need help with?', 'I have a project in mind and need help planning the first step.'],
+     web: ['Web app or dashboard','What do you want to build or fix?', 'Our team exports the same report every week. We need a dashboard that updates automatically.'],
+@@ -20,70 +21,170 @@
+   modal.id='inquiry';
+   modal.setAttribute('aria-labelledby','inquiry-title');
+   modal.innerHTML=`
+-    <div class="iq-panel">
+-      <button type="button" class="iq-close" aria-label="Close brief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+-      <div class="iq-overline"><i aria-hidden="true"></i> Arshad Ali Leghari</div>
+-      <form method="dialog" id="request-form" novalidate>
+-        <h2 id="inquiry-title" tabindex="-1">Your project <em>brief.</em></h2>
+-        <p class="iq-intro">Prepare a short message to copy into LinkedIn. Nothing is sent or stored by this website.</p>
++  <div class="iq-panel">
++    <button type="button" class="iq-close" aria-label="Close inquiry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
++    <div class="iq-overline"><i aria-hidden="true"></i> Arshad Ali Leghari</div>
++    <form method="dialog" id="request-form" novalidate>
++      <h2 id="inquiry-title" tabindex="-1">Start a <em>project.</em></h2>
++      <p class="iq-intro">Tell me what you need. I’ll reply by email with a first step and any questions about scope.</p>
++      <div class="iq-row">
++        <label>Your email<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@company.com" aria-describedby="iq-email-error"><span class="iq-err" id="iq-email-error" hidden></span></label>
+         <label>Project type<select name="service">${Object.entries(services).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')}</select></label>
+-        <label class="iq-message"><span id="iq-question"></span><textarea name="message" rows="3" minlength="10" maxlength="1500" required aria-describedby="iq-tip iq-message-error"></textarea></label>
+-        <div class="iq-meta"><span id="iq-tip">Leave out passwords and private client details.</span><span id="iq-count">0 / 1500</span></div>
+-        <div id="iq-message-error" class="iq-err" role="alert" hidden></div>
+-        <details class="iq-more"><summary>Budget and timing <span>(optional)</span></summary><div class="iq-row">
++      </div>
++      <label class="iq-message"><span id="iq-question"></span>
++        <textarea name="message" rows="3" minlength="10" maxlength="1500" required aria-describedby="iq-tip iq-message-error"></textarea></label>
++      <div class="iq-meta"><span id="iq-tip">Leave out passwords and private client details.</span><span id="iq-count">0 / 1500</span></div>
++      <div id="iq-message-error" class="iq-err" hidden></div>
++      <label class="iq-extra" aria-hidden="true">Leave this field empty<input tabindex="-1" type="text" name="website" autocomplete="off"></label>
++      <details class="iq-more">
++        <summary>Budget and timing <span>(optional)</span></summary>
++        <div class="iq-row">
+           <label>Budget in USD<select name="budget"><option value="">Select a range</option><option>Under $1,000</option><option>$1,000 to $5,000</option><option>$5,000 to $15,000</option><option>$15,000+</option><option>Need an estimate</option></select></label>
+           <label>When to start<select name="timing"><option value="">Select a timeframe</option><option>As soon as possible</option><option>This month</option><option>Next 3 months</option><option>Exploring options</option></select></label>
+-        </div></details>
+-        <button type="submit" class="iq-send">Create brief</button>
+-        <p class="iq-privacy">Your draft stays in this browser. <a href="/privacy-policy/#project-briefs" target="_blank" rel="noopener noreferrer">Privacy policy</a></p>
+-      </form>
+-      <section class="iq-done" hidden aria-labelledby="iq-confirm">
+-        <h2 id="iq-confirm" tabindex="-1">Brief <em>ready.</em></h2>
+-        <p class="iq-intro">Copy the draft, open LinkedIn and paste it into a message to me. You decide when to send it.</p>
+-        <label>Your message<textarea id="iq-draft" rows="7" aria-label="Your project brief"></textarea></label>
+-        <button type="button" class="iq-send" id="iq-copy">Copy brief</button>
+-        <p id="iq-copy-status" role="status" aria-live="polite" class="iq-privacy"></p>
+-        <p class="iq-privacy"><a href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">Open LinkedIn</a> · <button type="button" class="iq-edit" id="iq-edit">Edit details</button></p>
+-      </section>
+-      <div class="iq-alt">Prefer a direct message? <a href="https://www.linkedin.com/in/arshadalileghari/" rel="noopener noreferrer" target="_blank">Message me on LinkedIn</a></div>
+-    </div>`;
++        </div>
++      </details>
++      <p class="iq-fail" role="alert" hidden></p>
++      <button type="submit" class="iq-send">Send inquiry</button>
++      <p class="iq-privacy">Goes directly to my private inbox. <a href="/privacy-policy/#project-briefs" target="_blank" rel="noopener">Privacy policy</a></p>
++    </form>
++    <section class="iq-done" hidden aria-labelledby="iq-confirm">
++      <svg aria-hidden="true" viewBox="0 0 54 54"><circle cx="27" cy="27" r="26" fill="#dfefdf"/><path d="m16 27 7 7 15-16" fill="none" stroke="#185f42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
++      <h2 id="iq-confirm" tabindex="-1">Inquiry <em>received.</em></h2>
++      <p class="iq-intro">Thanks for sharing your project. I’ll follow up at <strong></strong> with next steps.</p>
++      <button type="button" class="iq-send">Back to the portfolio</button>
++    </section>
++    <div class="iq-alt">Prefer LinkedIn? <a href="https://www.linkedin.com/in/arshadalileghari/" rel="noopener noreferrer" target="_blank">Message me there</a></div>
++  </div>`;
+   document.body.append(modal);
+   const find=sel=>modal.querySelector(sel);
+-  const form=find('form'),ready=find('.iq-done'),draft=find('#iq-draft'),status=find('#iq-copy-status');
+-  const {service,message,budget,timing}=form.elements;
+-  function prompt(){ const [,q,p]=services[service.value];find('#iq-question').textContent=q;message.placeholder=p; }
+-  function error(reason=''){const box=find('#iq-message-error');box.textContent=reason;box.hidden=!reason;if(reason)message.setAttribute('aria-invalid','true');else message.removeAttribute('aria-invalid');}
++  const form=find('form'),sent=find('.iq-done'),send=find('button[type=submit]'),fail=find('.iq-fail');
++  const {service,email,message}=form.elements;
++  let pending=false,last='',token='';
++  const post=(url,body,signal)=>fetch(url,{method:'POST',credentials:'omit',mode:'cors',cache:'no-store',
++    redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
++  // Start the check while the visitor types. Never send fields with this request.
++  let preparation=null;
++  async function prepare(){
++    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6500);
++    const started=Date.now();
++    try{
++      const response=await post(endpoint+'/challenge',{},abort.signal);
++      if(!response.ok)return {status:response.status};
++      const {ticket,waitMs,ttlMs}=await response.json();
++      if(typeof ticket!=='string'||ticket.length!==36||!Number.isFinite(waitMs)||waitMs<0||waitMs>4000||
++        !Number.isFinite(ttlMs)||ttlMs<=waitMs+5000)return {};
++      return {ticket,ready:Date.now()+waitMs+100,expires:started+ttlMs-5000};
++    }catch{return {}}
++    finally{clearTimeout(timer)}
++  }
++  async function takeTicket(){
++    const queued=preparation;
++    preparation=null;
++    const item=queued&&await queued;
++    if(item?.status===429||item?.expires>Date.now())return item;
++    return prepare();
++  }
++  const metric=kind=>document.dispatchEvent(new CustomEvent('portfolio-action',{detail:{kind,key:({commerce:'web',wordpress:'management'})[service.value]||service.value}}));
++  function prompt(){
++    const [,q,p]=services[service.value];find('#iq-question').textContent=q;message.placeholder=p;
++  }
++  function error(field,reason=''){
++    const box=find('#iq-'+field.name+'-error');box.textContent=reason;box.hidden=!reason;
++    if(reason) field.setAttribute('aria-invalid','true');else field.removeAttribute('aria-invalid');
++  }
+   function present(key){
+-    if(modal.open)return;
+-    if(key||!message.value){service.value=key?resolve(key):initial;prompt();}
+-    modal.showModal();document.body.classList.add('iq-open');
+-    document.dispatchEvent(new CustomEvent('art-state',{detail:{blocked:true}}));
+-    modal.scrollTop=0;find('#inquiry-title').focus({preventScroll:true});
++    if(!modal.open){
++      if(!pending&&sent.hidden){
++        if(key||(!email.value&&!message.value))service.value=key?resolve(key):initial;
++        prompt();
++      }
++      modal.showModal();document.body.classList.add('iq-open');
++      document.dispatchEvent(new CustomEvent('art-state',{detail:{blocked:true}}));
++      modal.scrollTop=0;
++      find(sent.hidden?'#inquiry-title':'#iq-confirm').focus({preventScroll:true});
++      if(!pending&&sent.hidden)metric('open');
++    }
+   }
+   modal.addEventListener('close',()=>{
+     document.body.classList.remove('iq-open');
+     if(location.hash==='#inquiry')history.replaceState(history.state,'',location.pathname+location.search);
+-    error();status.textContent='';ready.hidden=true;form.hidden=false;
+-    modal.setAttribute('aria-labelledby','inquiry-title');
++    if(!pending){
++      error(email);error(message);
++      fail.hidden=true;send.textContent='Send inquiry';
++    }
+     document.dispatchEvent(new CustomEvent('art-state',{detail:{blocked:!!document.querySelector('dialog[open]')}}));
++    if(!sent.hidden) {
++      sent.hidden=true;form.hidden=false;find('strong').textContent='';modal.setAttribute('aria-labelledby','inquiry-title');
++    }
+   });
+-  find('.iq-close').onclick=()=>modal.close();
+-  modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
++  find('.iq-close').onclick=find('.iq-done button').onclick=()=>modal.close();
++  modal.addEventListener('click',e=>{if(e.target===modal&&!pending)modal.close()});
+   service.addEventListener('change',prompt);
+-  form.addEventListener('input',()=>{error();find('#iq-count').textContent=message.value.length+' / 1500';});
+-  form.addEventListener('submit',e=>{
+-    e.preventDefault();const content=message.value.trim();
+-    if(content.length<10||content.length>1500){error('Please describe your project in 10 to 1,500 characters.');message.focus();return;}
+-    draft.value=['Hi Arshad, I’m looking for help with '+services[service.value][0].toLowerCase()+'.',content,budget.value?'Budget: '+budget.value:'',timing.value?'Timeline: '+timing.value:'','Would you be open to discussing the scope and next steps?'].filter(Boolean).join('\n\n');
+-    form.hidden=true;ready.hidden=false;status.textContent='';modal.setAttribute('aria-labelledby','iq-confirm');modal.scrollTop=0;find('#iq-confirm').focus({preventScroll:true});
++  form.addEventListener('input',e=>{
++    if(!pending&&!preparation&&e.target.name!=='website')preparation=prepare();
++    if(e.target===email||e.target===message)error(e.target);
++    find('#iq-count').textContent=message.value.length+' / 1500';
++    fail.hidden=true;
+   });
+-  draft.addEventListener('input',()=>{status.textContent='';});
+-  find('#iq-copy').addEventListener('click',async()=>{
+-    try{await navigator.clipboard.writeText(draft.value);status.textContent='Copied. Open LinkedIn and paste your message.';}
+-    catch{draft.focus();draft.select();status.textContent='Your text is selected. Copy it on your device, then paste it into LinkedIn.';}
++  form.addEventListener('submit',async e=>{
++    e.preventDefault();
++    if(pending)return;
++    if(!email.value.trim().toLowerCase().endsWith('.invalid'))metric('submit');
++    const badMail=!email.validity.valid||!email.value.trim().match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
++    const text=message.value.trim();
++    const links=/\b(?:https?:\/\/|www\.)\S+/gi;
++    const badText=text.length<10||text.length>1500?'Please add at least 10 characters about your project.':
++      (text.match(links)||[]).length>4?'Please keep your message to four links or fewer.':
++      !/[\p{L}\p{N}]/u.test(text.replace(links,'')) || /^(.)\1+$/u.test(text.replace(/\s/g,''))?'Add a short description of the work you need.':'';
++    error(email,badMail?'Enter a valid email for my reply.':'');
++    error(message,badText);
++    if(badMail||badText){(badMail?email:message).focus();return}
++    const data=Object.fromEntries(new FormData(form));
++    data.email=data.email.trim();data.message=data.message.trim();
++    const body=JSON.stringify(data);
++    pending=true;fail.hidden=true;
++    for(const el of form.elements)el.disabled=true;
++    send.textContent='Sending…';form.setAttribute('aria-busy','true');
++    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),24000);
++    let reason='I couldn’t confirm delivery. Your details are still here. Retry or message me on LinkedIn.';
++    try{
++      if(last!==body){token=crypto.randomUUID();last=body}
++      for(let attempt=0;attempt<2;attempt++){
++        const check=await takeTicket();
++        if(check.status===429)reason='Please try again in ten minutes or message me on LinkedIn.';
++        if(!check.ticket)throw Error('check unavailable');
++        if(check.ready>Date.now())await new Promise(done=>setTimeout(done,check.ready-Date.now()));
++        const payload={...data,id:token,ticket:check.ticket};
++        // Delivery is independent of analytics consent or script availability.
++        try {
++          const tag=window.portfolioAttribution?.();
++          if(tag && !data.email.toLowerCase().endsWith('.invalid'))payload.attribution=tag;
++        }catch{ /* optional counters must not interrupt a project request */ }
++        const res=await post(endpoint,payload,controller.signal);
++        const result=await res.json();
++        if(res.ok&&result.received===true)break;
++        // Retry only after an explicit rejection before storage, never on a lost receipt.
++        if(!attempt&&res.status===409&&result.error==='challenge')continue;
++        if(res.status===429)reason='Please try again in an hour or reach me on LinkedIn.';
++        else if(result.error==='email')reason='Please check your email address and try again.';
++        else if(result.error==='description')reason='Describe the project in your own words and include up to four links.';
++        else if(res.status===400||res.status===422)reason='Check your details and try again. LinkedIn is also available below.';
++        throw Error('unconfirmed');
++      }
++      form.hidden=true;sent.hidden=false;find('strong').textContent=data.email;
++      modal.setAttribute('aria-labelledby','iq-confirm');
++      last='';token='';form.reset();find('.iq-more').open=false;find('#iq-count').textContent='0 / 1500';
++      modal.scrollTop=0;
++      if(modal.open)find('#iq-confirm').focus({preventScroll:true});
++    }catch{
++      fail.textContent=reason;fail.hidden=false;
++      if(modal.open)fail.scrollIntoView({block:'nearest'});
++    }finally{
++      clearTimeout(timer);pending=false;form.removeAttribute('aria-busy');
++      for(const el of form.elements)el.disabled=false;
++      send.textContent=fail.hidden?'Send inquiry':'Try again';
++    }
+   });
+-  find('#iq-edit').onclick=()=>{ready.hidden=true;form.hidden=false;modal.setAttribute('aria-labelledby','inquiry-title');modal.scrollTop=0;message.focus({preventScroll:true});};
+-  prompt();
+   const targets='[data-brief],[data-inquire],a[href^="/#brief/"],a[href="#contact"],a[href="/#contact"]';
+   document.querySelectorAll(targets).forEach(el=>el.setAttribute('aria-haspopup','dialog'));
+   document.addEventListener('click',e=>{
+diff --git a/package-lock.json b/package-lock.json
+new file mode 100644
+index 0000000..c1aa98f
+--- /dev/null
++++ b/package-lock.json
+@@ -0,0 +1,283 @@
++{
++  "name": "portfolio-vercel-backend",
++  "version": "1.0.0",
++  "lockfileVersion": 3,
++  "requires": true,
++  "packages": {
++    "": {
++      "name": "portfolio-vercel-backend",
++      "version": "1.0.0",
++      "license": "ISC",
++      "dependencies": {
++        "@vercel/blob": "^3.0.1"
++      }
++    },
++    "node_modules/@vercel/blob": {
++      "version": "3.0.1",
++      "resolved": "https://registry.npmjs.org/@vercel/blob/-/blob-3.0.1.tgz",
++      "integrity": "sha512-UbVK+kefM/ViozGFO1KKEDmICC/6o/LNTYdS+yIbf3sM/S39Z54idEmqt7wgd58qXaIhbABha8T5b0y8hsSjyA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@vercel/oidc": "^6.0.4"
++      },
++      "engines": {
++        "node": ">=22.0.0"
++      }
++    },
++    "node_modules/@vercel/cli-config": {
++      "version": "0.6.4",
++      "resolved": "https://registry.npmjs.org/@vercel/cli-config/-/cli-config-0.6.4.tgz",
++      "integrity": "sha512-uzzTXQs08K3hrLRXQyk1d2D/5vc8+X4huEpi+p1q4kOka815Cruj2cuaQYeRqTOoxGSU6Vyzl7qTgEWq160g/Q==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "xdg-app-paths": "5.1.0",
++        "zod": "^4.6.6"
++      }
++    },
++    "node_modules/@vercel/cli-exec": {
++      "version": "2.0.4",
++      "resolved": "https://registry.npmjs.org/@vercel/cli-exec/-/cli-exec-2.0.4.tgz",
++      "integrity": "sha512-Fxduw9HQo3egHqXGwLKhHLFJDFpAyAqaCRVMo8X5iCqgeMvX6YUYVhXz9pelvGlnFi/izO0x8Bh8NyvBt3/qDw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "execa": "5.1.1"
++      },
++      "engines": {
++        "node": ">= 22"
++      }
++    },
++    "node_modules/@vercel/oidc": {
++      "version": "6.0.8",
++      "resolved": "https://registry.npmjs.org/@vercel/oidc/-/oidc-6.0.8.tgz",
++      "integrity": "sha512-bP/o0Uv2viZ8hy9sz+aRDszVC49Jr9Z1gGfpBuRLCJSmXVHuXa2GOE1R+zgHjw9NTEd0KwFm6GPK7KXEdWitCg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@vercel/cli-config": "0.6.4",
++        "@vercel/cli-exec": "2.0.4"
++      },
++      "engines": {
++        "node": ">= 22"
++      }
++    },
++    "node_modules/cross-spawn": {
++      "version": "7.1.2",
++      "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
++      "integrity": "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==",
++      "license": "MIT",
++      "dependencies": {
++        "path-key": "^3.1.0",
++        "shebang-command": "^2.0.0",
++        "which": "^2.0.1"
++      },
++      "engines": {
++        "node": ">= 8"
++      }
++    },
++    "node_modules/execa": {
++      "version": "5.1.1",
++      "resolved": "https://registry.npmjs.org/execa/-/execa-5.1.1.tgz",
++      "integrity": "sha512-8uSpZZocAZRBAPIEINJj3Lo9HyGitllczc27Eh5YYojjMFMn8yHMDMaUHE2Jqfq05D/wucwI4JGURyXt1vchyg==",
++      "license": "MIT",
++      "dependencies": {
++        "cross-spawn": "^7.0.3",
++        "get-stream": "^6.0.0",
++        "human-signals": "^2.1.0",
++        "is-stream": "^2.0.0",
++        "merge-stream": "^2.0.0",
++        "npm-run-path": "^4.0.1",
++        "onetime": "^5.1.2",
++        "signal-exit": "^3.0.3",
++        "strip-final-newline": "^2.0.0"
++      },
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/sindresorhus/execa?sponsor=1"
++      }
++    },
++    "node_modules/get-stream": {
++      "version": "6.0.1",
++      "resolved": "https://registry.npmjs.org/get-stream/-/get-stream-6.0.1.tgz",
++      "integrity": "sha512-ts6Wi+2j3jQjqi70w5AlN8DFnkSwC+MqmxEzdEALB2qXZYV3X/b1CTfgPLGJNMeAWxdPfU8FO1ms3NUfaHCPYg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/human-signals": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/human-signals/-/human-signals-2.1.0.tgz",
++      "integrity": "sha512-B4FFZ6q/T2jhhksgkbEW3HBvWIfDW85snkQgawt07S7J5QXTk6BkNV+0yAeZrM5QpMAdYlocGoljn0sJ/WQkFw==",
++      "license": "Apache-2.0",
++      "engines": {
++        "node": ">=10.17.0"
++      }
++    },
++    "node_modules/is-stream": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/is-stream/-/is-stream-2.0.1.tgz",
++      "integrity": "sha512-hFoiJiTl63nn+kstHGBtewWSKnQLpyb155KHheA1l39uvtO9nWIop1p3udqPcUd/xbF1VLMO4n7OI6p7RbngDg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/isexe": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz",
++      "integrity": "sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==",
++      "license": "ISC"
++    },
++    "node_modules/merge-stream": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/merge-stream/-/merge-stream-2.0.0.tgz",
++      "integrity": "sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==",
++      "license": "MIT"
++    },
++    "node_modules/mimic-fn": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/mimic-fn/-/mimic-fn-2.1.0.tgz",
++      "integrity": "sha512-OqbOk5oEQeAZ8WXWydlu9HJjz9WVdEIvamMCcXmuqUYjTknH/sqsWvhQ3vgwKFRR1HpjvNBKQ37nbJgYzGqGcg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=6"
++      }
++    },
++    "node_modules/npm-run-path": {
++      "version": "4.0.1",
++      "resolved": "https://registry.npmjs.org/npm-run-path/-/npm-run-path-4.0.1.tgz",
++      "integrity": "sha512-S48WzZW777zhNIrn7gxOlISNAqi9ZC/uQFnRdbeIHhZhCA6UqpkOT8T1G7BvfdgP4Er8gF4sUbaS0i7QvIfCWw==",
++      "license": "MIT",
++      "dependencies": {
++        "path-key": "^3.0.0"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/onetime": {
++      "version": "5.1.2",
++      "resolved": "https://registry.npmjs.org/onetime/-/onetime-5.1.2.tgz",
++      "integrity": "sha512-kbpaSSGJTWdAY5KPVeMOKXSrPtr8C8C7wodJbcsd51jRnmD+GZu8Y0VoU6Dm5Z4vWr0Ig/1NKuWRKf7j5aaYSg==",
++      "license": "MIT",
++      "dependencies": {
++        "mimic-fn": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=6"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/os-paths": {
++      "version": "4.4.0",
++      "resolved": "https://registry.npmjs.org/os-paths/-/os-paths-4.4.0.tgz",
++      "integrity": "sha512-wrAwOeXp1RRMFfQY8Sy7VaGVmPocaLwSFOYCGKSyo8qmJ+/yaafCl5BCA1IQZWqFSRBrKDYFeR9d/VyQzfH/jg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">= 6.0"
++      }
++    },
++    "node_modules/path-key": {
++      "version": "3.1.1",
++      "resolved": "https://registry.npmjs.org/path-key/-/path-key-3.1.1.tgz",
++      "integrity": "sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/shebang-command": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz",
++      "integrity": "sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA==",
++      "license": "MIT",
++      "dependencies": {
++        "shebang-regex": "^3.0.0"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/shebang-regex": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/shebang-regex/-/shebang-regex-3.0.0.tgz",
++      "integrity": "sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/signal-exit": {
++      "version": "3.0.7",
++      "resolved": "https://registry.npmjs.org/signal-exit/-/signal-exit-3.0.7.tgz",
++      "integrity": "sha512-wnD2ZE+l+SPC/uoS0vXeE9L1+0wuaMqKlfz9AMUo38JsyLSBWSFcHR1Rri62LZc12vLr1gb3jl7iwQhgwpAbGQ==",
++      "license": "ISC"
++    },
++    "node_modules/strip-final-newline": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/strip-final-newline/-/strip-final-newline-2.0.0.tgz",
++      "integrity": "sha512-BrpvfNAE3dcvq7ll3xVumzjKjZQ5tI1sEUIKr3Uoks0XUl45St3FlatVqef9prk4jRDzhW6WZg+3bk93y6pLjA==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=6"
++      }
++    },
++    "node_modules/which": {
++      "version": "2.0.2",
++      "resolved": "https://registry.npmjs.org/which/-/which-2.0.2.tgz",
++      "integrity": "sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==",
++      "license": "ISC",
++      "dependencies": {
++        "isexe": "^2.0.0"
++      },
++      "bin": {
++        "node-which": "bin/node-which"
++      },
++      "engines": {
++        "node": ">= 8"
++      }
++    },
++    "node_modules/xdg-app-paths": {
++      "version": "5.1.0",
++      "resolved": "https://registry.npmjs.org/xdg-app-paths/-/xdg-app-paths-5.1.0.tgz",
++      "integrity": "sha512-RAQ3WkPf4KTU1A8RtFx3gWywzVKe00tfOPFfl2NDGqbIFENQO4kqAJp7mhQjNj/33W5x5hiWWUdyfPq/5SU3QA==",
++      "license": "MIT",
++      "dependencies": {
++        "xdg-portable": "^7.0.0"
++      },
++      "engines": {
++        "node": ">=6"
++      }
++    },
++    "node_modules/xdg-portable": {
++      "version": "7.3.0",
++      "resolved": "https://registry.npmjs.org/xdg-portable/-/xdg-portable-7.3.0.tgz",
++      "integrity": "sha512-sqMMuL1rc0FmMBOzCpd0yuy9trqF2yTTVe+E9ogwCSWQCdDEtQUwrZPT6AxqtsFGRNxycgncbP/xmOOSPw5ZUw==",
++      "license": "MIT",
++      "dependencies": {
++        "os-paths": "^4.0.1"
++      },
++      "engines": {
++        "node": ">= 6.0"
++      }
++    },
++    "node_modules/zod": {
++      "version": "4.6.7",
++      "resolved": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz",
++      "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==",
++      "license": "MIT",
++      "funding": {
++        "url": "https://github.com/sponsors/colinhacks"
++      }
++    }
++  }
++}
+diff --git a/package.json b/package.json
+new file mode 100644
+index 0000000..19b2f24
+--- /dev/null
++++ b/package.json
+@@ -0,0 +1,26 @@
++{
++  "name": "portfolio-vercel-backend",
++  "version": "1.0.0",
++  "description": "Portfolio static frontend and private Vercel backend",
++  "main": "assembly.js",
++  "scripts": {
++    "test": "node --test tests/*.test.mjs",
++    "start": "node --test tests/*.test.mjs"
++  },
++  "repository": {
++    "type": "git",
++    "url": "git+https://github.com/ArshadAliLeghari/ArshadAliLeghari.github.io.git"
++  },
++  "keywords": [],
++  "author": "",
++  "license": "ISC",
++  "type": "module",
++  "bugs": {
++    "url": "https://github.com/ArshadAliLeghari/ArshadAliLeghari.github.io/issues"
++  },
++  "homepage": "https://github.com/ArshadAliLeghari/ArshadAliLeghari.github.io#readme",
++  "dependencies": {
++    "@vercel/blob": "^3.0.1"
++  },
++  "private": true
++}
+diff --git a/privacy-policy/index.html b/privacy-policy/index.html
+index 53cdc20..ceee427 100644
+--- a/privacy-policy/index.html
++++ b/privacy-policy/index.html
+@@ -2,15 +2,15 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="theme-color" content="#f6f5f0">
+   <title>Privacy Policy | Arshad Ali Leghari</title>
+-  <meta name="description" content="See how this GitHub Pages portfolio handles browser-only project briefs, LinkedIn messages and privacy requests.">
++  <meta name="description" content="See how this portfolio uses optional analytics and cookies, how I handle project inquiries, and how to change your preferences.">
+   <link rel="canonical" href="https://arshadalileghari.github.io/privacy-policy/">
+   <meta property="og:title" content="Privacy Policy — Arshad Ali Leghari">
+-  <meta property="og:description" content="How Arshad Ali Leghari’s GitHub Pages portfolio handles browser-only project briefs, LinkedIn messages and privacy requests.">
++  <meta property="og:description" content="How Arshad Ali Leghari’s portfolio handles cookies, analytics, project inquiries and LinkedIn messages, and how to make a privacy request.">
+   <meta property="og:url" content="https://arshadalileghari.github.io/privacy-policy/">
+   <meta property="og:type" content="website">
+   <meta property="og:image" content="https://arshadalileghari.github.io/assets/social/privacy-v1.jpg">
+@@ -29,9 +29,10 @@
+   <link rel="stylesheet" href="/site.css?v=f0658ef3d376">
+   <link rel="stylesheet" href="/legal.css?v=d7b165505bfa">
+   <script defer src="/navigation.js?v=a62474109770"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="general" class="legal">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -74,8 +75,8 @@
+         <span>On this page</span>
+         <div>
+             <a href="#visiting">Visiting the site</a>
+-            <a href="#cookies">Cookies and tracking</a>
+-            <a href="#project-briefs">Project briefs</a>
++            <a href="#cookies">Cookies and analytics</a>
++            <a href="#project-briefs">Project inquiries</a>
+             <a href="#messages">LinkedIn messages</a>
+             <a href="#handling">Use and retention</a>
+             <a href="#choices">Your privacy choices</a>
+@@ -86,17 +87,26 @@
+         <p class="intro">I’m Arshad Ali Leghari. I run this portfolio from Karachi, Pakistan, and I’m responsible for how I use personal information in connection with this site.</p>
+           <section id="visiting" aria-labelledby="visiting-title">
+             <h2 id="visiting-title">Visiting the site</h2>
+-            <p>You can read the case studies and play the showreel without an account. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub</a> hosts this portfolio on GitHub Pages. GitHub may log visitors’ IP addresses for delivery and security, in accordance with its own privacy statement.</p>
+-            <p>This website does not send traffic data to my own analytics service, use advertising pixels or record visitor sessions. GitHub may process technical information for its hosting service.</p>
++            <p>You can read the case studies and play the showreel without an account. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub</a> hosts this portfolio on GitHub Pages. GitHub logs visitors’ IP addresses for security, including when visitors decline optional analytics.</p>
++            <p>If you accept analytics, your browser sends a small set of categories to my private counter hosted by <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel</a>. These analytics requests contain only categories and the public page path, such as <strong>/work/ntsuites/</strong>. They exclude cookies, full referring addresses, query strings, and form text.</p>
++            <p>These providers may process technical details such as your IP address, browser type, request path and time for delivery and security. I don’t use advertising pixels, third-party analytics or session recordings.</p>
+           </section>
+           <section id="cookies" aria-labelledby="cookies-title">
+-            <h2 id="cookies-title">Cookies and tracking</h2>
+-            <p>The portfolio no longer uses its own analytics or tracking cookies. On a visit, it removes the old portfolio preference and tracking cookies where the browser permits. GitHub and linked services handle their own technical data and cookies.</p>
++            <h2 id="cookies-title">Cookies and analytics</h2>
++            <p><strong>Your choice.</strong> When you save a preference, the first-party cookie <strong>aal_choice</strong> remembers it for 180 days. Optional analytics are off until you accept. Declining leaves every feature available. I also keep analytics off when your browser signals Global Privacy Control.</p>
++            <p><strong>Optional cookies.</strong> With your permission, <strong>aal_ref</strong> remembers a broad source and campaign category, such as LinkedIn and mobile apps, for 30 days. It helps count returning visits. The <strong>aal_visit</strong> cookie remembers which portfolio pages, services and case studies this browser visited and which actions have already been counted. It expires after 30 minutes without a measured action.</p>
++            <p><strong>What I count.</strong> With your permission, I count each page once per visit, including the privacy and terms pages. Refreshing a page during the same visit does not add a visit. Traffic sources include Google, LinkedIn, other referrals and direct visits. I use recognized campaign tags or the referring site to choose a category. A direct return can keep a previous source for 30 days. A new source or campaign can start a new visit.</p>
++            <p><strong>Clicks and deliveries.</strong> I count form opens, clicks on Send inquiry, and LinkedIn clicks separately. Clicking Send can count even if a field needs correction. With analytics on, the form also sends the public page path and source and campaign categories. I count a delivery only when a new request reaches my inbox. An automatic retry does not add another delivery.</p>
++            <p><strong>What stays separate.</strong> I retain anonymous event categories and report daily totals by page and source, and totals by service, campaign and case study. The counters contain no visitor IDs, email addresses, raw IP addresses or inquiry text. I don’t attach your traffic source or page history to your inbox entry. Anonymous analytics records expire after 90 days. You can send an inquiry even if you decline analytics.</p>
++            <p><strong>Retention.</strong> I keep totals for the current week and the preceding 12 weeks. Older totals are removed the next time a new count is recorded. Withdrawing consent stops future counting and removes the two optional cookies from this browser. It doesn’t change previous totals.</p>
++            <p>Use <button type="button" class="cookie-link" data-settings aria-haspopup="dialog" hidden>Cookie settings</button><noscript>your browser settings</noscript> here or in the footer to change your choice. You can also delete cookies in your browser. Your preference applies to this browser on this site.</p>
+           </section>
+           <section id="project-briefs" aria-labelledby="project-briefs-title">
+-            <h2 id="project-briefs-title">Project briefs</h2>
+-            <p><strong>Create brief</strong> assembles the project description, selected service and optional budget and timing into a draft in your browser. This website does not submit those details to any server or store them in a database. <strong>Copy brief</strong> puts the draft on your clipboard; <strong>Open LinkedIn</strong> opens my profile. You decide whether to paste and send it.</p>
+-            <p>Previously submitted requests from the retired contact service are retained privately, not on GitHub Pages, and used only to respond or meet applicable recordkeeping obligations. You can contact me on LinkedIn with any questions or deletion requests.</p>
++            <h2 id="project-briefs-title">Project inquiries</h2>
++            <p>If you choose <strong>Send inquiry</strong>, this site sends your email address, project type and message, plus any budget and timing you choose, to my private inbox on Vercel private storage. I use them to respond and discuss your project. Sending an inquiry works without analytics cookies and does not subscribe you to marketing.</p>
++            <p>Unsent text stays on this page. Once submitted, your inquiry remains in the inbox for up to 90 days of active use. Inquiry records automatically expire 90 days after submission. I may keep separate correspondence as described below.</p>
++            <p>When you start filling in the form, your browser requests a one-use spam check that expires after 20 minutes. It sends no form fields during that check. To limit abuse, the service counts requests using short-lived codes derived from a network address or, on submission, a reply email. The optional analytics counter also uses temporary network limits. Rate windows expire within an hour; temporary security records expire within 24 hours.</p>
++            <p>Only I can access the private inbox and analytics dashboard.</p>
+           </section>
+           <section id="messages" aria-labelledby="messages-title">
+             <h2 id="messages-title">LinkedIn messages</h2>
+@@ -125,6 +135,7 @@
+     <footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/" aria-current="page">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -132,5 +143,51 @@
+           <a class="back-top" href="#top">Back to top</a>
+         </footer>
+   </div>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+diff --git a/server/blob-store.mjs b/server/blob-store.mjs
+new file mode 100644
+index 0000000..59cb702
+--- /dev/null
++++ b/server/blob-store.mjs
+@@ -0,0 +1,35 @@
++import {get,put,list,BlobPreconditionFailedError,BlobNotFoundError} from '@vercel/blob';
++export function privateStore(){
++ const read=async path=>{
++  try{
++   const b=await get(path,{access:'private',useCache:false});
++   if(!b)return null;
++   if(b.statusCode!==200)throw Error('Unexpected blob status');
++   return {value:JSON.parse(await new Response(b.stream).text()),etag:b.blob.etag};
++  }catch(e){if(e instanceof BlobNotFoundError)return null;throw e}
++ };
++ return {
++  read,
++  async write(path,value,{etag,ttl}){
++   try{
++    await put(path,JSON.stringify(value),{access:'private',contentType:'application/json',addRandomSuffix:false,ttlDays:ttl,...(etag?{ifMatch:etag}:{allowOverwrite:false})});
++    return true;
++   }catch(e){
++    if(e instanceof BlobPreconditionFailedError || /already exists/i.test(e.message))return false;
++    throw e;
++   }
++  },
++  async list(prefix){
++   let cursor,results=[];
++   do{
++    const page=await list({prefix,cursor,limit:100});
++    // Bound private report work per request. Fail rather than silently report incomplete totals.
++    if(results.length+page.blobs.length>5000)throw Error('Report requires pagination');
++    for(const blob of page.blobs){const data=await read(blob.pathname);if(data)results.push(data)}
++    cursor=page.hasMore?page.cursor:undefined;
++    if(page.hasMore&&!cursor)throw Error('Pagination incomplete');
++   }while(cursor);
++   return results;
++  }
++ };
++}
+diff --git a/server/portfolio.mjs b/server/portfolio.mjs
+new file mode 100644
+index 0000000..6a7b419
+--- /dev/null
++++ b/server/portfolio.mjs
+@@ -0,0 +1,112 @@
++import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
++const allowedOrigins = new Set(['https://arshadalileghari.github.io','https://arshadalilegharigithubio.vercel.app']);
++const services = new Set(['general','web','integrations','mobile','automation','commerce','wordpress','management','staff']);
++const sources = new Set(['internal','direct','linkedin','upwork','google','bing','email','facebook','instagram','x','referral']);
++const campaigns = new Set(['general','web','mobile','automation','integrations','staff','management','profile','post','outreach']);
++const projects = new Set(['none','kiteworks','healthclinicmd','hautefire','ntsuites','preime','zmobility','guidecrm','guidestore','guideqa']);
++const paths = new Set(['/','/work/hautefire/','/work/ntsuites/','/work/zmobility/','/work/healthclinicmd/','/work/kiteworks/','/work/preime/','/services/web-app-development/','/services/mobile-app-development/','/services/ai-workflow-automation/','/services/crm-api-integration/','/services/dedicated-developers/','/services/technical-project-management/','/guides/prevent-duplicate-crm-records/','/guides/shopify-b2b-pricing-checklist/','/guides/multilingual-wordpress-release-checklist/','/privacy-policy/','/terms-and-conditions/']);
++const budgets = new Set(['','Under $1,000','$1,000 to $5,000','$5,000 to $15,000','$15,000+','Need an estimate']);
++const timings = new Set(['','As soon as possible','This month','Next 3 months','Exploring options']);
++const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
++const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
++const eq=(a,b)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y)};
++const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'};
++const response=(status,body,extra={})=>({status,body,headers:{...headers,...extra}});
++const json=(status,body,extra)=>response(status,JSON.stringify(body),{'Content-Type':'application/json; charset=utf-8',...extra});
++function validated(body){
++ if(!body||Array.isArray(body)||typeof body!=='object'||Object.keys(body).some(k=>!['id','ticket','email','service','message','website','budget','timing','attribution'].includes(k)))return null;
++ const {id,ticket,email,service,message,website='',budget='',timing=''}=body;
++ if(typeof id!=='string'||!uuid.test(id)||typeof ticket!=='string'||!uuid.test(ticket)||typeof email!=='string'||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())||!services.has(service)||typeof message!=='string'||message.trim().length<10||message.trim().length>1500||website!==''||!budgets.has(budget)||!timings.has(timing))return null;
++ if((message.match(/\b(?:https?:\/\/|www\.)\S+/gi)||[]).length>4||!/[\p{L}\p{N}]/u.test(message)||/^(.)\1+$/u.test(message.replace(/\s/g,'')))return null;
++ const attr=body.attribution;
++ if(attr!==undefined&&(!Array.isArray(attr)||attr.length!==4||attr[0]!=='analytics-v2'||!paths.has(attr[1])||!sources.has(attr[2])||!campaigns.has(attr[3])))return null;
++ return {id,ticket,email:email.trim().toLowerCase(),service,message:message.trim(),budget,timing,attr};
++}
++function metric(body,consent){
++ if(!Array.isArray(body))return null;
++ if(consent==='analytics-v2'&&body.length===3&&['page','open','submit','linkedin'].includes(body[0])&&sources.has(body[1])&&paths.has(body[2]))return {kind:body[0],source:body[1],page:body[2]};
++ if(consent==='analytics-v1'&&body.length===5&&['visit','return','service','case','open','create','copy','linkedin'].includes(body[0])&&sources.has(body[1])&&campaigns.has(body[2])&&(body[3]==='none'||services.has(body[3]))&&projects.has(body[4]))return {kind:body[0],source:body[1],campaign:body[2],service:body[3],project:body[4]};
++ return null;
++}
++export function createPortfolio({store,secret,password,previewOrigin,now=()=>Date.now()}){
++ const origins=new Set(allowedOrigins);
++ if(previewOrigin&&/^https:\/\/[a-z0-9.-]+\.vercel\.app$/.test(previewOrigin))origins.add(previewOrigin);
++ if(!secret||secret.length<32||!password||password.length<32)throw Error('Backend credentials not configured');
++ const hash=(s)=>createHmac('sha256',secret).update(s).digest('hex');
++ const bucket=(ms)=>Math.floor(now()/ms);
++ // Persistent compare-and-swap increments; concurrency cannot overrun the cap.
++ async function quota(name,key,cap,ms){
++  const path='limits/'+name+'/'+bucket(ms)+'/'+hash(key)+'.json';
++  for(let i=0;i<6;i++){
++   const old=await store.read(path);
++   if((old?.value.count||0)>=cap)return false;
++   if(await store.write(path,{count:(old?.value.count||0)+1},{etag:old?.etag,ttl:1}))return true;
++  }
++  return false;
++ }
++ // One unique deterministic record per inquiry; no third-party transmission.
++ async function record(name,key,value,ttl=90){return store.write(name+'/'+key+'.json',value,{ttl})}
++ async function dashboard(op,auth){
++  const expected='Basic '+Buffer.from('owner:'+password).toString('base64');
++  if(typeof auth!=='string'||!eq(auth,expected))return response(401,'Authentication required',{'WWW-Authenticate':'Basic realm="Portfolio owner", charset="UTF-8"','Content-Type':'text/plain; charset=utf-8'});
++  const entries=await store.list(op==='inbox'?'inquiries/':'metrics/');
++  const rows=[];
++  if(op==='inbox'){
++   for(const {value:v} of entries.sort((a,b)=>b.value.at-a.value.at))rows.push('<tr>'+[new Date(v.at).toISOString(),v.email,v.service,v.message,v.budget,v.timing].map(s=>'<td>'+safe(s)+'</td>').join('')+'</tr>');
++  }else{
++   const counts=new Map();
++   for(const {value:v} of entries){const key=[new Date(v.at).toISOString().slice(0,10),v.kind,v.source,v.page||v.campaign||'',v.service||'',v.project||''];const line=JSON.stringify(key);counts.set(line,(counts.get(line)||0)+1)}
++   // Successful delivery attribution is only stored separately from the inbox details.
++   for(const [line,count] of [...counts.entries()].sort((a,b)=>b[0].localeCompare(a[0])))rows.push('<tr>'+[...JSON.parse(line),count].map(s=>'<td>'+safe(s)+'</td>').join('')+'</tr>');
++  }
++  const cols=op==='inbox'?['Received (UTC)','Reply email','Service','Project details','Budget','Timing']:['Date (UTC)','Event','Source','Page / campaign','Service','Project','Count'];
++  return response(200,'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Private '+op+'</title><style>body{font:16px system-ui;margin:2rem;color:#152c32}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccd5d7;padding:.65rem;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}a{color:#165c68}main{overflow:auto}</style><h1>Private '+op+'</h1><nav><a href="/inbox">Inbox</a> · <a href="/metrics">Analytics</a></nav><p>'+entries.length+' retained records</p><main><table><thead><tr>'+cols.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></main></html>',{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"});
++ }
++ return async ({op,method,origin,ip,authorization,consent,gpc,contentType,credentials,preflightMethod,preflightHeaders,body})=>{
++  if(op==='inbox'||op==='metrics'){if(method!=='GET')return response(405,'Method not allowed');return dashboard(op,authorization)}
++  if(!['challenge','inquiry','analytics'].includes(op))return json(404,{error:'not found'});
++  if(!origins.has(origin)||credentials||authorization)return json(403,{error:'origin'});
++  const cors={'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, X-Portfolio-Consent'};
++  const out=(status,data,more={})=>json(status,data,{...cors,...more});
++  if(method==='OPTIONS'){
++   if(preflightMethod!=='POST'||(preflightHeaders||'').split(',').some(h=>h.trim()&&!['content-type','x-portfolio-consent'].includes(h.trim().toLowerCase())))return out(403,{error:'preflight'});
++   return response(204,'',cors)
++  }
++  if(method!=='POST'||!contentType?.toLowerCase().startsWith('application/json'))return out(415,{error:'json'});
++  if(!ip||typeof ip!=='string')return out(503,{error:'network'});
++  const retry=()=>out(429,{error:'limit'},{'Retry-After':'600'});
++  if(op==='challenge'){
++   if(!body||Array.isArray(body)||Object.keys(body).length)return out(400,{error:'body'});
++   if(!await quota('challenge',ip,8,600000)||!await quota('challenge-site','site',100,600000))return retry();
++   const ticket=randomUUID();
++   if(!await record('tickets',ticket,{at:now(),network:hash(ip)},1))return out(503,{error:'write'});
++   return out(200,{ticket,waitMs:1200,ttlMs:20*60000});
++  }
++  if(op==='analytics'){
++   if(gpc==='1')return response(204,'',cors);
++   const m=metric(body,consent);
++   if(!m)return out(400,{error:'analytics'});
++   if(m.source==='internal')return response(204,'',cors);
++   if(!await quota('metrics',ip,60,3600000)||!await quota('metrics-site','site',600,3600000))return retry();
++   if(!await record('metrics',randomUUID(),{at:now(),...m},90))return out(503,{error:'write'});
++   return response(204,'',cors);
++  }
++  const v=validated(body);
++  if(!v)return out(422,{error:'validation'});
++  const fingerprint=hash(JSON.stringify([v.email,v.service,v.message,v.budget,v.timing]));
++  const existing=await store.read('inquiries/'+fingerprint+'.json');
++  if(existing)return out(200,{received:true});
++  const ticket=await store.read('tickets/'+v.ticket+'.json');
++  if(!ticket||ticket.value.network!==hash(ip)||now()-ticket.value.at<1200||now()-ticket.value.at>20*60000)return out(409,{error:'challenge'});
++  if(!await record('used',v.ticket,{at:now()},1))return out(409,{error:'challenge'});
++  if(!await quota('inquiries',ip,8,600000)||!await quota('inquiries-hour',ip,12,3600000)||!await quota('reply',v.email,6,3600000)||!await quota('inquiries-site','site',15,600000)||!await quota('inquiries-site-hour','site',50,3600000))return retry();
++  const saved=await record('inquiries',fingerprint,{at:now(),email:v.email,service:v.service,message:v.message,budget:v.budget,timing:v.timing},90);
++  if(!saved){
++   if(await store.read('inquiries/'+fingerprint+'.json'))return out(200,{received:true});
++   return out(503,{error:'retry'});
++  }
++  // This event is created only after a successful new inquiry write. Never includes personal fields.
++  if(gpc!=='1'&&v.attr&&v.attr[2]!=='internal')await record('metrics','delivery-'+v.id,{at:now(),kind:'delivered',source:v.attr[2],page:v.attr[1],campaign:v.attr[3]},90).catch(()=>{});
++  return out(200,{received:true});
++ }
++}
+diff --git a/services/ai-workflow-automation/index.html b/services/ai-workflow-automation/index.html
+index d399fdf..5bb6c47 100644
+--- a/services/ai-workflow-automation/index.html
++++ b/services/ai-workflow-automation/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <title>AI Agents, MCP and Workflow Automation | Arshad Ali Leghari</title>
+@@ -29,9 +29,10 @@
+   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Services","item":"https://arshadalileghari.github.io/#services"},{"@type":"ListItem","position":3,"name":"AI agents and workflow automation","item":"https://arshadalileghari.github.io/services/ai-workflow-automation/"}]}</script>
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="automation" data-interest="automation" class="reading service-page theme-lime">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -111,6 +112,7 @@
+       </div><footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -118,5 +120,51 @@
+           <a class="back-top" href="#top">Back to top</a></footer>
+     </div></section>
+   </main>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/services/crm-api-integration/index.html b/services/crm-api-integration/index.html
+index 0c2c4ad..7b1f89b 100644
+--- a/services/crm-api-integration/index.html
++++ b/services/crm-api-integration/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <title>CRM Integration, APIs and Webhooks | Arshad Ali Leghari</title>
+@@ -29,9 +29,10 @@
+   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Services","item":"https://arshadalileghari.github.io/#services"},{"@type":"ListItem","position":3,"name":"CRM and API integration","item":"https://arshadalileghari.github.io/services/crm-api-integration/"}]}</script>
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="integrations" data-interest="integrations" class="reading service-page theme-blue">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -111,6 +112,7 @@
+       </div><footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -118,5 +120,51 @@
+           <a class="back-top" href="#top">Back to top</a></footer>
+     </div></section>
+   </main>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/services/dedicated-developers/index.html b/services/dedicated-developers/index.html
+index ebea3a0..dfcfd20 100644
+--- a/services/dedicated-developers/index.html
++++ b/services/dedicated-developers/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <title>Dedicated Web and Mobile Developers for Agencies | Arshad</title>
+@@ -29,9 +29,10 @@
+   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Services","item":"https://arshadalileghari.github.io/#services"},{"@type":"ListItem","position":3,"name":"Dedicated developers for agencies","item":"https://arshadalileghari.github.io/services/dedicated-developers/"}]}</script>
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="staff" data-interest="staff" class="reading service-page theme-lime">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -111,6 +112,7 @@
+       </div><footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -118,5 +120,51 @@
+           <a class="back-top" href="#top">Back to top</a></footer>
+     </div></section>
+   </main>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/services/mobile-app-development/index.html b/services/mobile-app-development/index.html
+index cd2aec9..22a4045 100644
+--- a/services/mobile-app-development/index.html
++++ b/services/mobile-app-development/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <title>iOS &amp; Android App Development and Release Support | Arshad</title>
+@@ -29,9 +29,10 @@
+   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Services","item":"https://arshadalileghari.github.io/#services"},{"@type":"ListItem","position":3,"name":"iOS and Android development","item":"https://arshadalileghari.github.io/services/mobile-app-development/"}]}</script>
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="mobile" data-interest="mobile" class="reading service-page theme-peach">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -111,6 +112,7 @@
+       </div><footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -118,5 +120,51 @@
+           <a class="back-top" href="#top">Back to top</a></footer>
+     </div></section>
+   </main>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/services/technical-project-management/index.html b/services/technical-project-management/index.html
+index f91a6fd..41df9dd 100644
+--- a/services/technical-project-management/index.html
++++ b/services/technical-project-management/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <title>Technical Project Management and Release QA | Arshad</title>
+@@ -29,9 +29,10 @@
+   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Services","item":"https://arshadalileghari.github.io/#services"},{"@type":"ListItem","position":3,"name":"Technical project management","item":"https://arshadalileghari.github.io/services/technical-project-management/"}]}</script>
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="management" data-interest="management" class="reading service-page theme-peach">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -111,6 +112,7 @@
+       </div><footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -118,5 +120,51 @@
+           <a class="back-top" href="#top">Back to top</a></footer>
+     </div></section>
+   </main>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/services/web-app-development/index.html b/services/web-app-development/index.html
+index b9d8a3e..903e021 100644
+--- a/services/web-app-development/index.html
++++ b/services/web-app-development/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <title>Full-Stack Web App Development | Arshad Ali Leghari</title>
+@@ -29,9 +29,10 @@
+   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Services","item":"https://arshadalileghari.github.io/#services"},{"@type":"ListItem","position":3,"name":"Full-stack web development","item":"https://arshadalileghari.github.io/services/web-app-development/"}]}</script>
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="web" data-interest="web" class="reading service-page theme-lilac">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -111,6 +112,7 @@
+       </div><footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -118,5 +120,51 @@
+           <a class="back-top" href="#top">Back to top</a></footer>
+     </div></section>
+   </main>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/terms-and-conditions/index.html b/terms-and-conditions/index.html
+index a3c5683..62636ab 100644
+--- a/terms-and-conditions/index.html
++++ b/terms-and-conditions/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="theme-color" content="#f6f5f0">
+@@ -29,9 +29,10 @@
+   <link rel="stylesheet" href="/site.css?v=f0658ef3d376">
+   <link rel="stylesheet" href="/legal.css?v=d7b165505bfa">
+   <script defer src="/navigation.js?v=a62474109770"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="general" class="legal">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -75,17 +76,17 @@
+         <div>
+             <a href="#site-use">Using this portfolio</a>
+             <a href="#case-studies">Case studies and artwork</a>
+-            <a href="#briefs">Preparing a project brief</a>
++            <a href="#briefs">Sending an inquiry</a>
+             <a href="#projects">Project agreements</a>
+             <a href="#external">External links</a>
+             <a href="#availability">Availability and updates</a>
+         </div>
+       </nav>
+       <article aria-label="Terms and Conditions">
+-        <p class="intro">These terms cover how you can use my portfolio, its case studies and the browser-only project brief. I’m Arshad Ali Leghari, and I operate this site.</p>
++        <p class="intro">These terms cover how you can use my portfolio, its case studies and the project inquiry form. I’m Arshad Ali Leghari, and I operate this site.</p>
+           <section id="site-use" aria-labelledby="site-use-title">
+             <h2 id="site-use-title">Using this portfolio</h2>
+-            <p>You’re welcome to explore my work, share links to these pages and prepare a project brief to send through LinkedIn.</p>
++            <p>You’re welcome to explore my work, share links to these pages and use the contact form to ask about a project.</p>
+             <p>Use the site lawfully. Please don’t interfere with other visitors’ access, bypass access controls, try to access private information or misrepresent yourself as me or one of the organizations featured here.</p>
+           </section>
+           <section id="case-studies" aria-labelledby="case-studies-title">
+@@ -94,13 +95,13 @@
+             <p>The names, logos and trademarks shown here belong to their respective owners. Featuring a project does not imply an endorsement. Please ask the relevant rights holder before reusing text, designs, code or artwork beyond what applicable law or an existing license permits.</p>
+           </section>
+           <section id="briefs" aria-labelledby="briefs-title">
+-            <h2 id="briefs-title">Preparing a project brief</h2>
+-            <p>When you choose Create brief, the draft is assembled in your browser. Copy it into a LinkedIn message if you want to contact me. Nothing is submitted automatically. Include only information you have permission to share. Leave out credentials, payment details and confidential records.</p>
+-            <p>The <a href="/privacy-policy/#project-briefs">Privacy Policy</a> explains what happens when you prepare a brief.</p>
++            <h2 id="briefs-title">Sending an inquiry</h2>
++            <p>When you choose Send inquiry, the details you enter go to my private inbox so I can reply by email. You can also message me separately through LinkedIn. Include only information you have permission to share. Leave out credentials, payment details and confidential records.</p>
++            <p>The <a href="/privacy-policy/#project-briefs">Privacy Policy</a> explains what happens when you send an inquiry.</p>
+           </section>
+           <section id="projects" aria-labelledby="projects-title">
+             <h2 id="projects-title">Project agreements</h2>
+-            <p>Sending a message starts a conversation. Preparing a project brief does not book time, authorize work or create a payment obligation.</p>
++            <p>Sending a message starts a conversation. Sending an inquiry does not book time, authorize work or create a payment obligation.</p>
+             <p>Before a project begins, the parties agree separately on the scope, fees, milestones, timeline and rights to the deliverables. That agreement governs the project. Past work on this site is an example, and results depend on each project’s requirements.</p>
+           </section>
+           <section id="external" aria-labelledby="external-title">
+@@ -119,6 +120,7 @@
+     <footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/" aria-current="page">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -126,5 +128,51 @@
+           <a class="back-top" href="#top">Back to top</a>
+         </footer>
+   </div>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+diff --git a/tests/portfolio.test.mjs b/tests/portfolio.test.mjs
+new file mode 100644
+index 0000000..9fc3fbf
+--- /dev/null
++++ b/tests/portfolio.test.mjs
+@@ -0,0 +1,31 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {randomUUID} from 'node:crypto';
++import {createPortfolio} from '../server/portfolio.mjs';
++function fixture(){
++ const rows=new Map(); let t=Date.now(),counter=0;
++ const store={
++  async read(k){return rows.get(k)||null},
++  async write(k,value,{etag,ttl}){const old=rows.get(k);if(etag?old?.etag!==etag:old)return false;rows.set(k,{value,etag:String(++counter),ttl});return true},
++  async list(prefix){return [...rows].filter(([k])=>k.startsWith(prefix)).map(([,v])=>v)}
++ };
++ const app=createPortfolio({store,secret:'s'.repeat(48),password:'p'.repeat(48),now:()=>t});
++ const call=(op,body={},extra={})=>app({op,method:'POST',origin:'https://arshadalileghari.github.io',ip:'203.0.113.10',contentType:'application/json',body,...extra});
++ const challenge=async()=>{const r=await call('challenge');assert.equal(r.status,200);t+=1300;return JSON.parse(r.body).ticket};
++ const inquiry=async(extra={})=>({id:randomUUID(),ticket:await challenge(),email:'test@example.invalid',service:'integrations',message:'Sync the CRM with the inventory every hour.',website:'',budget:'',timing:'',...extra});
++ return {rows,call,challenge,inquiry,advance:n=>t+=n};
++}
++test('invalid origin, credentialed request and malformed preflight rejected',async()=>{const f=fixture();assert.equal((await f.call('challenge',{}, {origin:'https://example.com'})).status,403);assert.equal((await f.call('challenge',{},{credentials:true})).status,403);assert.equal((await f.call('challenge',{},{method:'OPTIONS',preflightMethod:'POST',preflightHeaders:'X-Anything'})).status,403)});
++test('valid CORS preflight',async()=>{const f=fixture();assert.equal((await f.call('analytics',{},{method:'OPTIONS',preflightMethod:'POST',preflightHeaders:'Content-Type,X-Portfolio-Consent'})).status,204)});
++test('private pages require auth',async()=>{const f=fixture();for(const op of ['inbox','metrics'])assert.equal((await f.call(op,{},{method:'GET'})).status,401)});
++test('valid inquiry independent of analytics consent',async()=>{const f=fixture();let v=await f.inquiry();assert.equal(JSON.parse((await f.call('inquiry',v)).body).received,true);assert.equal([...f.rows.keys()].filter(k=>k.startsWith('inquiries/')).length,1);assert.equal([...f.rows.keys()].filter(k=>k.startsWith('metrics/')).length,0)});
++test('successful consented delivery counted once, repeated inquiry deduplicated',async()=>{const f=fixture();let v=await f.inquiry({attribution:['analytics-v2','/','linkedin','post']});assert.equal((await f.call('inquiry',v)).status,200);assert.equal((await f.call('inquiry',v)).status,200);let v2=await f.inquiry({attribution:v.attribution});assert.equal((await f.call('inquiry',v2)).status,200);assert.equal([...f.rows.keys()].filter(k=>k.startsWith('metrics/')).length,1);assert.equal([...f.rows.keys()].filter(k=>k.startsWith('inquiries/')).length,1)});
++test('honeypot and abusive form content rejected',async()=>{const f=fixture();let v=await f.inquiry({website:'spam'});assert.equal((await f.call('inquiry',v)).status,422);assert.equal((await f.call('inquiry',{...v,website:'',message:'xxxxxxxxxxxx'})).status,422)});
++test('replayed ticket cannot create second inquiry',async()=>{const f=fixture();let v=await f.inquiry();assert.equal((await f.call('inquiry',v)).status,200);assert.equal((await f.call('inquiry',{...v,id:randomUUID(),message:'This is a different message for the CRM.'})).status,409)});
++test('expired or cross-network ticket rejected',async()=>{const f=fixture();let v=await f.inquiry();assert.equal((await f.call('inquiry',v,{ip:'203.0.113.11'})).status,409);f.advance(21*60000);assert.equal((await f.call('inquiry',v)).status,409)});
++test('analytics must use valid consent flag and enumerated values',async()=>{const f=fixture();assert.equal((await f.call('analytics',['page','linkedin','/'])).status,400);assert.equal((await f.call('analytics',['page','linkedin','/private'],{consent:'analytics-v2'})).status,400);assert.equal((await f.call('analytics',['page','linkedin','/'],{consent:'analytics-v2'})).status,204)});
++test('internal analytics excluded',async()=>{const f=fixture();assert.equal((await f.call('analytics',['page','internal','/'],{consent:'analytics-v2'})).status,204);assert.equal(f.rows.size,0)});
++test('network quota survives concurrent challenges',async()=>{const f=fixture();const r=await Promise.all(Array.from({length:12},()=>f.call('challenge')));assert.ok(r.filter(x=>x.status===200).length<=8);assert.ok(r.some(x=>x.status===429))});
++test('inbox escapes HTML and private content is not accessible anonymously',async()=>{const f=fixture();let v=await f.inquiry({message:'<script>alert("test")</script> a valid project'});await f.call('inquiry',v);const auth='Basic '+Buffer.from('owner:'+'p'.repeat(48)).toString('base64');const r=await f.call('inbox',{},{method:'GET',authorization:auth});assert.equal(r.status,200);assert.match(r.body,/&lt;script&gt;/);assert.doesNotMatch(r.body,/<script>/);assert.equal(r.headers['Cache-Control'],'no-store')});
++test('global privacy control avoids analytics writes',async()=>{const f=fixture();assert.equal((await f.call('analytics',['page','linkedin','/'],{consent:'analytics-v2',gpc:'1'})).status,204);assert.equal(f.rows.size,0)});
++test('backend adapter fails closed until activated',async()=>{const {default:handler}=await import('../api/portfolio.js');const result={headers:{},setHeader(k,v){this.headers[k]=v},end(body){this.body=body}};await handler({query:{op:'inbox'},headers:{},method:'GET'},result);assert.equal(result.statusCode,503);assert.match(result.headers['X-Robots-Tag'],/noindex/)});
+diff --git a/vercel.json b/vercel.json
+new file mode 100644
+index 0000000..dfc3233
+--- /dev/null
++++ b/vercel.json
+@@ -0,0 +1,10 @@
++{
++  "framework": null,
++  "rewrites": [
++    {"source": "/api/inquiries/challenge", "destination": "/api/portfolio?op=challenge"},
++    {"source": "/api/inquiries", "destination": "/api/portfolio?op=inquiry"},
++    {"source": "/api/interest", "destination": "/api/portfolio?op=analytics"},
++    {"source": "/inbox", "destination": "/api/portfolio?op=inbox"},
++    {"source": "/metrics", "destination": "/api/portfolio?op=metrics"}
++  ]
++}
+diff --git a/work/hautefire/index.html b/work/hautefire/index.html
+index df9bde1..240c3cf 100644
+--- a/work/hautefire/index.html
++++ b/work/hautefire/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="theme-color" content="#f6f5f0">
+@@ -33,9 +33,10 @@
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/cases.js?v=4c5e64fa5859"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="hautefire" class="case-page">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -145,6 +146,7 @@
+         <footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -157,5 +159,51 @@
+     <div class="viewer-tools"><span>HauteFire</span><button type="button" id="zoom" aria-pressed="false">Zoom in</button><button type="button" id="dismiss" autofocus>Close <svg aria-hidden="true"><use href="#plus"/></svg></button></div>
+     <div class="viewer-scroll" tabindex="0" aria-label="Scrollable product image"><img width="1168" height="453" loading="lazy" decoding="async" src="/assets/proof-hautefire.webp" alt="HauteFire’s iPhone screens for tracking a collection, leveling up, rankings and achievements"></div>
+   </dialog>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/work/healthclinicmd/index.html b/work/healthclinicmd/index.html
+index d5f7077..4a49d78 100644
+--- a/work/healthclinicmd/index.html
++++ b/work/healthclinicmd/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="theme-color" content="#f6f5f0">
+@@ -33,9 +33,10 @@
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/cases.js?v=4c5e64fa5859"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="healthclinicmd" class="case-page">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -145,6 +146,7 @@
+         <footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -157,5 +159,51 @@
+     <div class="viewer-tools"><span>HealthClinicMD</span><button type="button" id="zoom" aria-pressed="false">Zoom in</button><button type="button" id="dismiss" autofocus>Close <svg aria-hidden="true"><use href="#plus"/></svg></button></div>
+     <div class="viewer-scroll" tabindex="0" aria-label="Scrollable product image"><img width="1312" height="753" loading="lazy" decoding="async" src="/assets/proof-healthclinicmd.webp" alt="HealthClinicMD homepage showing the Patient Portal link, consultation button and the start of the consultation form"></div>
+   </dialog>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/work/kiteworks/index.html b/work/kiteworks/index.html
+index b53c3cb..b110b6f 100644
+--- a/work/kiteworks/index.html
++++ b/work/kiteworks/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="theme-color" content="#f6f5f0">
+@@ -33,9 +33,10 @@
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/cases.js?v=4c5e64fa5859"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="kiteworks" class="case-page">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -145,6 +146,7 @@
+         <footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -157,5 +159,51 @@
+     <div class="viewer-tools"><span>Kiteworks</span><button type="button" id="zoom" aria-pressed="false">Zoom in</button><button type="button" id="dismiss" autofocus>Close <svg aria-hidden="true"><use href="#plus"/></svg></button></div>
+     <div class="viewer-scroll" tabindex="0" aria-label="Scrollable product image"><img width="1400" height="805" loading="lazy" decoding="async" src="/assets/proof-kiteworks.webp" alt="Kiteworks public website showing the dark homepage, language selector, main navigation and demo link"></div>
+   </dialog>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/work/ntsuites/index.html b/work/ntsuites/index.html
+index db305b1..eba6711 100644
+--- a/work/ntsuites/index.html
++++ b/work/ntsuites/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="theme-color" content="#f6f5f0">
+@@ -33,9 +33,10 @@
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/cases.js?v=4c5e64fa5859"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="ntsuites" class="case-page">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -145,6 +146,7 @@
+         <footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -157,5 +159,51 @@
+     <div class="viewer-tools"><span>NT Suites</span><button type="button" id="zoom" aria-pressed="false">Zoom in</button><button type="button" id="dismiss" autofocus>Close <svg aria-hidden="true"><use href="#plus"/></svg></button></div>
+     <div class="viewer-scroll" tabindex="0" aria-label="Scrollable product image"><img width="1290" height="875" loading="lazy" decoding="async" src="/assets/proof-ntsuites.webp" alt="Southlake floor plan with numbered suites in different colors for available, upcoming and occupied spaces"></div>
+   </dialog>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/work/preime/index.html b/work/preime/index.html
+index c96ee8b..57c4797 100644
+--- a/work/preime/index.html
++++ b/work/preime/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="theme-color" content="#f6f5f0">
+@@ -33,9 +33,10 @@
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/cases.js?v=4c5e64fa5859"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="preime" class="case-page">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -145,6 +146,7 @@
+         <footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -157,5 +159,51 @@
+     <div class="viewer-tools"><span>Préime</span><button type="button" id="zoom" aria-pressed="false">Zoom in</button><button type="button" id="dismiss" autofocus>Close <svg aria-hidden="true"><use href="#plus"/></svg></button></div>
+     <div class="viewer-scroll" tabindex="0" aria-label="Scrollable product image"><img width="1300" height="692" loading="lazy" decoding="async" src="/assets/proof-preime.webp" alt="Préime UltraB product page showing the product photo, professional sign-in and request-an-account options"></div>
+   </dialog>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+diff --git a/work/zmobility/index.html b/work/zmobility/index.html
+index 528ce65..be6dfe7 100644
+--- a/work/zmobility/index.html
++++ b/work/zmobility/index.html
+@@ -2,7 +2,7 @@
+ <html lang="en">
+ <head>
+   <meta charset="utf-8">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://arshadalilegharigithubio.vercel.app/api/; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+   <meta name="theme-color" content="#f6f5f0">
+@@ -33,9 +33,10 @@
+   <script defer src="/navigation.js?v=a62474109770"></script>
+   <script defer src="/cases.js?v=4c5e64fa5859"></script>
+   <script defer src="/playful.js?v=dcce03c88a2e"></script>
+-  <link rel="stylesheet" href="/inquiry.css?v=github-only-20261226">
+-  <script defer src="/choices.js?v=github-only-20261226"></script>
+-  <script defer src="/inquiry.js?v=github-only-20261226"></script>
++  <link rel="stylesheet" href="/choices.css?v=1009bb4443f9">
++  <link rel="stylesheet" href="/inquiry.css?v=3bb1bb2496a7">
++  <script defer src="/choices.js?v=vercel-backend-preview-20261226"></script>
++  <script defer src="/inquiry.js?v=vercel-backend-preview-20261226"></script>
+ </head>
+ <body data-inquiry="zmobility" class="case-page">
+   <a href="#main" class="skip">Skip to content</a>
+@@ -168,6 +169,7 @@
+         <footer class="site-footer">
+           <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+           <nav aria-label="Footer">
++            <button type="button" data-settings aria-haspopup="dialog" hidden>Cookie settings</button>
+             <a href="/privacy-policy/">Privacy Policy</a>
+             <a href="/terms-and-conditions/">Terms and Conditions</a>
+             <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+@@ -180,5 +182,51 @@
+     <div class="viewer-tools"><span>ZMobility</span><button type="button" id="zoom" aria-pressed="false">Zoom in</button><button type="button" id="dismiss" autofocus>Close <svg aria-hidden="true"><use href="#plus"/></svg></button></div>
+     <div class="viewer-scroll" tabindex="0" aria-label="Scrollable product image"><img width="668" height="445" loading="lazy" decoding="async" src="/assets/proof-zmobility.webp" alt="ZMobility’s public product preview showing a hospital bed, transport chair and mobility scooter in its rental inventory"></div>
+   </dialog>
++<aside id="cookie-banner" aria-labelledby="cookie-title" aria-describedby="cookie-info" hidden>
++  <div class="cookie-text">
++    <div class="cookie-heading">
++      <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
++        <path d="M28.7 15.2A13 13 0 1 1 16.8 3c-.5 3.6 1.7 6.3 5.5 6.2-.1 3.2 2.6 6.2 6.4 6Z"/>
++        <path d="M23.5 3.2v2.2m-1.1-1.1h2.2m3.7 4v1.4m-.7-.7H29"/>
++        <g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.6"/><circle cx="17" cy="16" r="1.4"/><circle cx="11.8" cy="21" r="1.7"/><circle cx="21.1" cy="22.2" r="1.5"/></g>
++      </svg>
++      <h2 id="cookie-title">Cookie choices</h2>
++      <a href="/privacy-policy/#cookies" class="cookie-link">Privacy Policy</a>
++    </div>
++    <p id="cookie-info">A cookie saves your choice. Optional analytics count visits, clicks and delivered inquiries by page and source.</p>
++  </div>
++  <div class="cookie-actions">
++    <button type="button" class="cookie-link" data-settings aria-haspopup="dialog">Manage</button>
++    <button type="button" class="cookie-choice" data-choice="deny">Decline</button>
++    <button type="button" class="cookie-choice" data-choice="allow">Accept</button>
++  </div>
++</aside>
++<dialog id="cookie-settings" aria-labelledby="preferences-heading">
++  <div class="preference-content">
++    <button type="button" class="preference-close" aria-label="Close cookie settings" autofocus>
++      <svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="m4 4 12 12M16 4 4 16"/></svg>
++    </button>
++    <h2 id="preferences-heading">Cookie <em>settings</em></h2>
++    <p>Change your choice anytime in the footer.</p>
++    <div class="preference-item">
++      <div class="preference-row"><strong>Essential</strong><span>Always on</span></div>
++      <p>Remembers your choice for 180 days. Hosting services may also use cookies for security and site operation.</p>
++    </div>
++    <div class="preference-item">
++      <label class="preference-row" for="measurement"><strong>Analytics</strong>
++        <input id="measurement" type="checkbox" role="switch" aria-describedby="analytics-info">
++      </label>
++      <p id="analytics-info">Counts page visits, form opens, Send and LinkedIn clicks, and delivered inquiries by traffic source. Cookies remember the source for 30 days and pages visited for 30 minutes. Analytics exclude your email and message.</p>
++      <p id="privacy-signal" hidden>Global Privacy Control is on in this browser. Analytics are off.</p>
++      <a href="/privacy-policy/#cookies" target="_blank" rel="noopener noreferrer" class="cookie-link" aria-label="Read the Privacy Policy (new tab)">Read the Privacy Policy</a>
++    </div>
++    <div class="preference-buttons">
++      <button type="button" class="cookie-choice" data-choice="deny">Decline analytics</button>
++      <button type="button" class="cookie-choice" id="save-choice">Save preferences</button>
++    </div>
++  </div>
++</dialog>
++<div id="cookie-alert" role="status" aria-live="polite" hidden></div>
++
+ </body>
+ </html>
+\ No newline at end of file
+-- 
+2.56.1
+
