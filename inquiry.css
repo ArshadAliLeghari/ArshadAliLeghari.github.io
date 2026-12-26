@@ -56,3 +56,6 @@ body.iq-open{overflow:hidden}
  #inquiry summary{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){#inquiry,#inquiry *{animation:none!important;transition:none!important}}
+
+#inquiry #iq-draft{min-height:170px;margin-bottom:14px}
+#inquiry .iq-edit{border:0;background:transparent;color:#96330f;text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:700;cursor:pointer}
