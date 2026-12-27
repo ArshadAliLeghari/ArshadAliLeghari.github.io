@@ -19,9 +19,11 @@
     { label:'Services', overview:'/#services', intro:'What I can build', copy:'Development and delivery for agencies and founders.', groups:[
       ['Product development',[
         ['/services/web-app-development/','Web app development','Full-stack applications'],
+        ['/services/saas-project-takeover/','SaaS project takeover','Repair a stalled release'],
         ['/services/mobile-app-development/','Mobile app development','iOS and Android']]],
       ['Automation & integrations',[
         ['/services/ai-workflow-automation/','AI workflow automation','Agents and business workflows'],
+        ['/services/officernd-integration/','OfficeRnD integration','Availability maps and directories'],
         ['/services/crm-api-integration/','CRM & API integration','Reliable data synchronization']]],
       ['Delivery partnership',[
         ['/services/dedicated-developers/','Dedicated developers','Flexible technical capacity'],
@@ -89,7 +91,7 @@
  .mega-mobile-links .mega-link{padding:9px 12px;min-height:44px}
  .mega-mobile-links .mega-kicker{margin-bottom:4px}
 }
-@media(max-width:360px){.mega-ready .nav-end{gap:4px}.mega-ready .nav-end .talk{display:none}.mega-ready .nav-shell{gap:8px}}
+@media(max-width:360px){.mega-ready .nav-end{gap:4px}.mega-ready .nav-end .talk{display:inline-flex;font-size:.8rem;padding-inline:.6rem}.mega-ready .nav-shell{gap:8px}}
 @media(prefers-reduced-motion:reduce){.mega-ready .mega-panel,.mega-ready #mobile-nav{animation:none!important}.mega-chevron{transition:none}}
 `;
     document.head.append(style);
@@ -103,7 +105,7 @@
       document.head.append(motion);
     }
     desktop.innerHTML = tree.map((g,i) => `<div class="mega-group"><button type="button" class="mega-trigger${groupActive(g)?' is-active':''}" aria-expanded="false" aria-controls="mega-panel-${i}">${g.label}<span class="mega-chevron" aria-hidden="true"></span></button><div class="mega-panel" id="mega-panel-${i}" hidden><div class="mega-inner"><div class="mega-intro"><span class="mega-kicker">Explore / 0${i+1}</span><strong>${g.intro}</strong><p>${g.copy}</p><a class="mega-overview" href="${g.overview}">View overview <span aria-hidden="true">↗</span></a></div><div class="mega-columns">${groupsMarkup(g)}</div></div></div></div>`).join('');
-    menu.innerHTML = '<a class="mega-mobile-home" href="/">Home</a>'+tree.map(g => `<details class="mega-mobile-group"><summary${groupActive(g)?' class="is-active"':''}>${g.label}<span class="mega-chevron" aria-hidden="true"></span></summary><div class="mega-mobile-links"><a class="mega-overview" href="${g.overview}">View overview ↗</a>${groupsMarkup(g)}</div></details>`).join('')+'<a href="/#contact">Contact</a><a class="social" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>';
+    menu.innerHTML = '<a class="mega-mobile-home" href="/">Home</a>'+tree.map(g => `<details class="mega-mobile-group"><summary${groupActive(g)?' class="is-active"':''}>${g.label}<span class="mega-chevron" aria-hidden="true"></span></summary><div class="mega-mobile-links"><a class="mega-overview" href="${g.overview}">View overview ↗</a>${groupsMarkup(g)}</div></details>`).join('')+'<a href="/#contact">Contact options</a><a class="social" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>';
     const triggers = [...desktop.querySelectorAll('.mega-trigger')];
     const panels = [...desktop.querySelectorAll('.mega-panel')];
     function closeDesktop(except) {
