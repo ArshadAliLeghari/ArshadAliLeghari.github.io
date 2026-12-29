@@ -1,0 +1,30 @@
+/* Reading library, in the same type and ink as the portfolio. */
+.library-title{display:grid;grid-template-columns:1.35fr 1fr;gap:4vw;align-items:end;padding:clamp(2rem,4.9vw,6rem) 0 clamp(2rem,3.5vw,4rem)}
+.library-title h1{font-size:clamp(3.4rem,6.7vw,8.1rem);line-height:.98;margin:0;letter-spacing:-.073em}
+.library-title h1 em{display:block;margin-top:.06em}
+.library-title p{font-size:clamp(1.09rem,1.5vw,1.55rem);line-height:1.45;max-width:35ch;letter-spacing:-.024em;color:#484541}
+.library-title .text-link{margin-top:1.05rem;text-decoration:underline;text-underline-offset:.25em}
+.library-filters{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;padding-block:1.45rem 2.15rem;border-top:1px solid var(--rule)}
+.library-filters button,.worksheet{border:1px solid #19181680;border-radius:50px;font-weight:700;font-size:.98rem;letter-spacing:-.019em;min-height:44px;padding:.55rem 1.15rem;line-height:1.25;transition:background .18s,color .18s}
+.library-filters button[aria-pressed=true],.worksheet{background:var(--ink);color:var(--paper)}
+.library-filters button:hover,.worksheet:hover{background:var(--tint);color:var(--ink)}
+#library-count{margin-left:auto}
+.guide-hub .guide-list{row-gap:clamp(2.6rem,4.6vw,5.5rem);padding-bottom:var(--section);align-items:start}
+.guide-hub .guide-tile p{font-size:clamp(1.02rem,1.21vw,1.27rem);line-height:1.5;letter-spacing:-.01em;color:#4a4640;margin-top:.85em;max-width:42ch}
+.guide-hub .guide-byline h3{font-size:clamp(1.4rem,1.94vw,2.25rem);line-height:1.15}
+.guide-hub .guide-tile .chapter{letter-spacing:.022em}
+.guide-hub .guide-tile:is(:focus-visible,:hover) h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em}
+.guide-hub .guide-tile{min-width:0}
+.library-title :focus-visible,.library-filters :focus-visible,.guide-page :where(.source-note,.worksheet):focus-visible{outline-color:var(--rust)}
+.library-filters button{cursor:pointer}
+.guide-page .worksheet{display:inline-flex;margin-top:1.2rem;align-items:center;padding:.8em 1.3em}
+.worksheet::after{content:'↓';margin-left:.8em}
+.guide-page .simulator[data-example=compare] dd{font-size:clamp(1.12rem,2vw,2.2rem)}
+.source-note{margin-top:2.75rem;border-top:1px solid var(--rule);padding-top:1.65rem}
+.source-note h2{font-size:clamp(1.25rem,1.7vw,1.85rem);letter-spacing:-.035em}
+.source-note ul{list-style:none;padding:0;margin:.8em 0 0}
+.source-note a{display:inline-block;padding:.48em 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;font-size:1.04rem;line-height:1.55;color:#484541}
+.source-note a:hover{color:var(--rust)}
+@media(max-width:1050px){.guide-hub .guide-list{grid-template-columns:repeat(2,minmax(0,1fr))}.library-filters button{font-size:.92rem;padding-inline:1rem}}
+@media(max-width:760px){.guide-hub .guide-list{grid-template-columns:1fr}.library-title{display:block}.library-title p{margin-top:1.3rem}.library-title h1{font-size:clamp(2.8rem,11.5vw,5.5rem)}.library-filters{padding-block:1.1rem 1.65rem;gap:.46rem}.library-filters button{padding-inline:.9rem}.guide-hub .guide-byline h3{font-size:clamp(1.5rem,5.7vw,2.2rem)}#library-count{margin-left:0;padding-inline:.4rem}.guide-page .simulator[data-example=compare] .sim-stats{grid-template-columns:1fr;gap:.8rem}.guide-page [data-example=compare] .sim-stats>div{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}.guide-page [data-example=compare] .sim-stats dd{margin:0;text-align:right}}
+.library-subtitle{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
