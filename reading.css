@@ -218,3 +218,13 @@
  .work-filters button{font-size:clamp(.93rem,4vw,1rem);padding:.46em .48em}
 }
 @media(max-width:359px){.work-filters button{padding-inline:.33em;font-size:.90625rem}}
+
+/* Direct reading routes on the home page, services and case studies. */
+.guides .index-link{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-top:clamp(2rem,3.5vw,4rem);padding:1.3em 0;border-block:1px solid var(--rule);font-weight:700;font-size:clamp(1.15rem,1.5vw,1.55rem);letter-spacing:-.032em}
+.guides .index-link svg,.related-guide svg{display:inline-block;transition:transform .25s var(--ease)}
+.guides .index-link:hover,.related-guide:hover{color:var(--rust)}
+.guides .index-link:hover svg,.related-guide:hover svg{transform:rotate(-45deg)}
+.related-guide{display:flex;align-items:center;gap:1rem 2.4rem;flex-wrap:wrap;padding-block:clamp(1.5rem,3.1vw,3.2rem);border-top:1px solid var(--rule);line-height:1.3}
+.related-guide strong{flex:1 1 22ch;font-size:clamp(1.25rem,2vw,2.15rem);letter-spacing:-.04em}
+.related-guide svg{width:1.6rem;height:1.6rem;color:var(--rust)}
+@media(max-width:650px){.related-guide .chapter{width:100%}.related-guide{gap:.8rem}.related-guide strong{flex:1 1 0}}

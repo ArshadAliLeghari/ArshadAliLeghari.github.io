@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How to Measure AI Search Traffic and Leads | Arshad Ali Leghari</title>
+  <meta name="description" content="Use Google Search Console, referral data and actual inquiries to separate AI search visibility from qualified leads. Compare three sample reports.">
+  <link rel="canonical" href="https://arshadalileghari.github.io/guides/measure-ai-search-traffic-and-leads/">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to Measure AI Search Traffic and Leads | Arshad Ali Leghari">
+  <meta property="og:description" content="Use Google Search Console, referral data and actual inquiries to separate AI search visibility from qualified leads. Compare three sample reports.">
+  <meta property="og:url" content="https://arshadalileghari.github.io/guides/measure-ai-search-traffic-and-leads/">
+  <meta property="og:image" content="https://arshadalileghari.github.io/assets/social/portfolio-v1.jpg">
+  <meta property="og:image:alt" content="Arshad Ali Leghari. Web, mobile and AI automation portfolio.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://arshadalileghari.github.io/assets/social/portfolio-v1.jpg">
+  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="preload" as="font" href="/fonts/bold.woff" crossorigin>
+  <link rel="preload" as="font" href="/fonts/italic.woff" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=f0658ef3d376">
+  <link rel="stylesheet" href="/playful.css?v=4b9f03b0ee4c">
+  <link rel="stylesheet" href="/reading.css?v=e76106b65204">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How can I tell if AI search is bringing me clients?","description":"Use Google Search Console, referral data and actual inquiries to separate AI search visibility from qualified leads. Compare three sample reports.","author":{"@type":"Person","@id":"https://arshadalileghari.github.io/#arshad","name":"Arshad Ali Leghari","url":"https://arshadalileghari.github.io/"},"mainEntityOfPage":"https://arshadalileghari.github.io/guides/measure-ai-search-traffic-and-leads/","articleSection":"Search","inLanguage":"en","url":"https://arshadalileghari.github.io/guides/measure-ai-search-traffic-and-leads/","datePublished":"2026-12-29","dateModified":"2026-12-29","citation":["https://developers.google.com/search/blog/2026/12/search-generative-ai-insights","https://developers.google.com/search/docs/fundamentals/ai-optimization-guide","https://developers.openai.com/api/docs/bots"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://arshadalileghari.github.io/guides/"},{"@type":"ListItem","position":3,"name":"How can I tell if AI search is bringing me clients?","item":"https://arshadalileghari.github.io/guides/measure-ai-search-traffic-and-leads/"}]}</script>
+  <script defer src="/navigation.js?v=f0ba389b4474"></script>
+  <script defer src="/playful.js?v=dcce03c88a2e"></script>
+  <link rel="stylesheet" href="/inquiry.css?v=7c728090a056">
+  <script defer src="/choices.js?v=github-only-20261226"></script>
+  <script defer src="/inquiry.js?v=3d84adbd0aff"></script>
+  <link rel="stylesheet" href="/guide-library.css?v=4367e973d6cb">
+  <script defer src="/guide-library.js?v=6f7ba675f104"></script>
+</head>
+<body data-inquiry="web" data-interest="web" class="reading guide-page theme-blue">
+  <a href="#main" class="skip">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="library" aria-hidden="true">
+    <symbol id="brand" viewBox="0 0 48 33"><path fill="currentColor" d="M0 32 17.3 1h9L9 32zm13 0L29.9 1l4.6 8.4L22.4 32zm13.8 0 10.1-18.4L47.2 32z"/></symbol>
+    <symbol id="li" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M2.3 0h19.4A2.3 2.3 0 0 1 24 2.3v19.4a2.3 2.3 0 0 1-2.3 2.3H2.3A2.3 2.3 0 0 1 0 21.7V2.3A2.3 2.3 0 0 1 2.3 0zM3.6 9H7v11.4H3.6zm1.7-5.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm4 5.6h3.3v1.5h.1a3.9 3.9 0 0 1 3.5-1.9c3.7 0 4.4 2.4 4.4 5.5v6.3H17v-5.6c0-1.4 0-3.1-2-3.1-2.1 0-2.2 1.5-2.2 3v5.7H9.3z"/></symbol>
+    <symbol id="spark" viewBox="0 0 100 100"><path d="M50 0v100M0 50h100M14.6 14.6l70.8 70.8m0-70.8L14.6 85.4" stroke="currentColor" stroke-width="13"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></g></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.1"/><rect x="14" y="3" width="7" height="7" rx="1.1"/><rect x="3" y="14" width="7" height="7" rx="1.1"/><rect x="14" y="14" width="7" height="7" rx="1.1"/></g></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M2 5h20M2 12h20M2 19h20"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.6q0-1.5 1.4-.8l12.1 7.4q1.3.8 0 1.6L8.4 20.2q-1.4.7-1.4-.8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M5.6 4h4.5v16H5.6zm8.3 0h4.5v16h-4.5z"/></symbol>
+    <symbol id="rotate" viewBox="0 0 28 24"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.2V5l5-2.8 5 2.8v4.2M9 5l5 2.8L19 5M14 8v6"/><path d="M5 9c-6 2.9-3.5 8.5 8.7 8.5C26 17.5 29 12 23 9M10 14.4l3.7 3.1-3.7 3"/></g></symbol>
+  </svg>
+  <div id="top"></div>
+  <div id="motion-progress" aria-hidden="true"><span></span></div>
+  <header class="masthead">
+    <div class="nav-shell">
+      <a href="/#top" class="brand" aria-label="Arshad Ali Leghari home"><svg aria-hidden="true"><use href="#brand"/></svg><b>Arshad Ali Leghari</b></a>
+      <nav class="desktop-nav" aria-label="Main"><a href="/#work">Work</a><a href="/#services">Services</a><a href="/guides/" aria-current="location">Guides</a><a href="/#about">About</a></nav>
+      <div class="nav-end">
+        <a class="social" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer" aria-label="Arshad on LinkedIn (new tab)"><svg aria-hidden="true"><use href="#li"/></svg><span>LinkedIn</span></a>
+        <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20want%20to%20separate%20search%20traffic%20from%20real%20inquiries.%20Could%20you%20help%20me%20map%20the%20measurement%20steps%20on%20my%20site%3F" class="button talk" target="_blank" rel="noopener noreferrer">WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
+        <button type="button" class="menu-button" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
+      </div>
+    </div>
+    <nav id="mobile-nav" aria-label="Mobile" hidden>
+      <a href="/#work">Work</a><a href="/#services">Services</a><a href="/guides/" aria-current="location">Guides</a><a href="/#about">About</a><a href="#contact">Contact</a>
+      <a class="social" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/arshadalileghari/"><svg aria-hidden="true"><use href="#li"/></svg>LinkedIn</a>
+    </nav>
+  </header>
+  <main id="main">
+    <article>
+  <div class="shell">
+    <nav class="trail chapter" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a><span>/</span>Search</nav>
+    <div class="reading-lead">
+      <div class="first-lines">
+        <h1>Is AI search bringing you <em>paying clients?</em></h1>
+        <p>Track three things separately. Did someone see a link, did they visit your page, and did they start a real business conversation? Only the last one gives sales a person to follow up with.</p>
+        <div class="reading-actions"><a class="button ink-link" href="#example">Try the example<svg aria-hidden="true"><use href="#go"/></svg></a><a class="text-link" href="#checks">Test checklist<svg aria-hidden="true"><use href="#go"/></svg></a></div>
+      </div>
+      <div class="cover"><svg class="diagram" viewBox="0 0 460 280" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" focusable="false" aria-hidden="true">
+ <g class="twinkle"><path d="M47 25v36M29 43h36M34 30l26 26m0-26L34 56" stroke-width="4.5"/></g>
+ <g class="layer"><path d="M82 59h237v161H82z" fill="currentColor"/><rect x="76" y="53" width="237" height="161" rx="8" fill="#fffef7"/><path d="M97 76h72M97 97h112"/><path fill="#d9cffc" d="M100 160h28v32h-28zM145 136h28v56h-28zM190 114h28v78h-28z"/></g>
+ <g transform="rotate(-8 298 146)"><g class="layer"><path d="m319 161 68 71" stroke-width="26"/><path d="m319 161 68 71" stroke="#ff7649" stroke-width="18"/><circle cx="282" cy="113" r="74" fill="#fffef7"/><circle cx="282" cy="113" r="61" fill="#cee8ff"/><path d="m239 135 26-24 21 7 32-38m-22 1 22-1 1 22" stroke-width="5" class="draw" pathLength="1"/></g></g>
+ <g class="twinkle"><path d="M414 153v26m-13-13h26m-22-9 18 18m0-18-18 18"/></g><circle cx="68" cy="238" r="4" fill="currentColor"/></svg></div>
+    </div>
+  </div>
+  <div class="shell manuscript">
+    <aside><nav class="contents" aria-label="On this page"><span class="chapter">On this page</span><a href="#part-1"><span>01</span>What Google can tell you</a><a href="#example"><span>02</span>Read a sample lead report</a><a href="#part-2"><span>03</span>Where ChatGPT fits</a><a href="#part-3"><span>04</span>Count a conversation once</a><a href="#part-4"><span>05</span>Pick one change for the next comparison</a><a href="#checks"><span>06</span>Test checklist</a></nav></aside>
+    <div class="prose">
+      <p class="signature-line">By <a href="/#about">Arshad Ali Leghari</a> · <time datetime="2026-12-29">Dec 29, 2026</time></p>
+      <section id="part-1" class="article-part"><h2>What Google can tell you</h2><p>On December 1, 2026, Google announced clicks and click-through rates for its generative AI performance reports. If your Search Console property has the report, select a date range and check which pages receive clicks from Google’s AI search features. Keep Discover separate when comparing results.</p><p>Google also announced a gradual rollout of query groups. A group can help you spot a recurring question, but an impression share is about how often a link appeared. It cannot tell you what an individual visitor bought. If your report is missing, record “unavailable” instead of zero.</p><p>A useful starting point is one service page and one question it answers. Suppose your agency has a guide to fixing missing contact forms. Track that page separately from the homepage for two equal periods. A branded homepage search and a person looking for a form repair are different opportunities.</p></section>
+<section id="example" class="article-part"><span class="chapter">Interactive example · Sample data</span>
+<h2>Read a sample lead report</h2><p>Switch between three fictional weeks. A qualified opportunity here requires a matching need, a decision maker and an agreed next step.</p>
+<div class="simulator" data-example="compare" data-states="[[&quot;12&quot;,&quot;4&quot;,&quot;0&quot;,&quot;Four clicks opened a chat. No messages arrived, so there is no conversation to qualify.&quot;],[&quot;12&quot;,&quot;4&quot;,&quot;1&quot;,&quot;Two messages concerned the same project. One qualified opportunity from 12 attributed visits is about 8.3%.&quot;],[&quot;12&quot;,&quot;4&quot;,&quot;Unknown&quot;,&quot;One buyer agreed to a call but their source is unknown. Record the opportunity separately until you have evidence of attribution.&quot;]]">
+  <div class="sim-choices" role="group" aria-label="Read a sample lead report" hidden><button type="button" aria-pressed="true">Clicks only</button><button type="button" aria-pressed="false">One project</button><button type="button" aria-pressed="false">Source missing</button></div>
+  <dl class="sim-stats"><div><dt>Visits</dt><dd>12</dd></div><div><dt>Chat clicks</dt><dd>4</dd></div><div><dt>Qualified</dt><dd>0</dd></div></dl>
+  <p class="sim-result" role="status" aria-atomic="true">Four clicks opened a chat. No messages arrived, so there is no conversation to qualify.</p>
+  <button type="button" class="reset" hidden>Reset example</button>
+</div><noscript><p><strong>One project.</strong> Two messages concerned the same project. One qualified opportunity from 12 attributed visits is about 8.3%.</p><p><strong>Source missing.</strong> One buyer agreed to a call but their source is unknown. Record the opportunity separately until you have evidence of attribution.</p></noscript></section>
+<section id="part-2" class="article-part"><h2>Where ChatGPT fits</h2><p>Search Console reports on Google surfaces. For a ChatGPT referral, look for a recorded source on the landing visit in your approved analytics setup, if you have one. Keep unidentified visits separate. A copied link or a browser that withholds the referrer may leave no usable source.</p><p>If the site has no analytics, a simple alternative is to ask the person which page brought them in. Record their answer separately from measured referrals. You can learn that an article helped a sale without inventing a click trail.</p><p>OpenAI documents OAI-SearchBot for search discovery. Check whether your public guides are accessible to the crawlers you intend to allow. A prompt that mentions your brand is one observation. It does not tell you how many other people saw that answer.</p></section>
+<section id="part-3" class="article-part"><h2>Count a conversation once</h2><p>Take a fictional week with 12 measured referral visits. Four visitors click a message button. Two messages arrive, both from the same buyer about one project. The buyer confirms a matching problem, can approve the work and agrees to a review call.</p><p>That is one qualified opportunity. For this example, one divided by 12 is about 8.3% of visits. I would label the sample size beside the rate and avoid forecasting next month from one conversation. If the buyer’s source were unknown, I would keep the opportunity and remove the channel attribution.</p><p>For a form, distinguish a submit click from successful delivery to the receiving system. For WhatsApp or LinkedIn, the website can open a conversation without the visitor sending anything. Count a message when it arrives and a win only when the engagement is confirmed.</p></section>
+<section id="part-4" class="article-part"><h2>Pick one change for the next comparison</h2><p>If people see the page but rarely click, read the opening answer. Give them a reason to continue, such as a test they can run with a sample order. Google’s guidance calls for helpful, accessible pages. Special AI markup is unnecessary.</p><p>If the page gets visits and no serious inquiries, open it on a phone. Can a buyer see a similar project and find the next step? A specific invitation such as “Tell me which form stopped reaching sales” gives them an easier first message than an open-ended request for a project brief.</p><p>Write down the date and the change. Compare the next period using the same source definition and page. If you changed the offer, traffic source and page together, you will have a hard time explaining what helped.</p></section>
+<section id="checks" class="article-part"><h2>Test checklist</h2><div class="paper-list">
+<div class="paper-head"><h3>Checks to run</h3><span class="chapter tally" aria-live="polite" hidden>0 / 5</span></div>
+<div class="meter" aria-hidden="true" hidden><span></span></div>
+<label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Choose one landing page and two equal reporting periods.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Record the source and date range for each metric. Mark missing data as unknown.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Separate link appearances, visits, message clicks and received inquiries.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Combine repeated messages about the same project and confirm a next step.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Change one page element and record the date for the next comparison.</label>
+</div></section>
+      <section class="contextual"><span class="chapter">Related work</span>
+      <p>On Kiteworks I coordinated multilingual releases and checked the route from a translated page to a Contact Sales form. That last step matters regardless of where the visit began. The numbers here are teaching examples, separate from Kiteworks’ reporting.</p><a class="text-link" href="/work/kiteworks/">See the Kiteworks release case study<svg aria-hidden="true"><use href="#go"/></svg></a></section>
+      <section class="source-note"><h2>Sources and further reading</h2><ul><li><a href="https://developers.google.com/search/blog/2026/12/search-generative-ai-insights">Google · December 2026 Search Console reporting update</a></li><li><a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide">Google · Optimizing a site for generative AI search</a></li><li><a href="https://developers.openai.com/api/docs/bots">OpenAI · Search crawlers and user agents</a></li></ul></section>
+    </div>
+  </div>
+  <nav class="read-next shell" aria-label="Related reading"><a href="/services/web-app-development/"><span class="chapter">Service</span><strong>Build a dashboard your team can reconcile</strong><svg aria-hidden="true"><use href="#go"/></svg></a><a href="/guides/multilingual-wordpress-release-checklist/"><span class="chapter">Guide</span><strong>Test the route from a translated page to a sales form</strong><svg aria-hidden="true"><use href="#go"/></svg></a></nav>
+</article>
+    <section id="contact" class="contact" aria-labelledby="invite-title">
+    <div class="shell">
+      <div class="field" aria-hidden="true"></div><svg class="contact-star" aria-hidden="true"><use href="#brand"/></svg>
+      <h2 id="invite-title">Let’s <em>talk.</em></h2><p>Which step is hardest to verify right now, the visit, the message or its source? Start with a public page and the decision you want to make.</p>
+      <div class="contact-options">
+          <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20want%20to%20separate%20search%20traffic%20from%20real%20inquiries.%20Could%20you%20help%20me%20map%20the%20measurement%20steps%20on%20my%20site%3F" class="button light" target="_blank" rel="noopener noreferrer">Chat on WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
+          <a class="button outline" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">Message on LinkedIn<svg aria-hidden="true"><use href="#go"/></svg></a>
+        </div>
+        <a class="brief-choice" href="#contact" data-brief="web">Draft a project brief first</a><footer class="site-footer">
+          <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+          <nav aria-label="Footer">
+            <a href="/privacy-policy/">Privacy Policy</a>
+            <a href="/terms-and-conditions/">Terms and Conditions</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+          </nav>
+          <a class="back-top" href="#top">Back to top</a></footer>
+    </div></section>
+  </main>
+</body>
+</html>

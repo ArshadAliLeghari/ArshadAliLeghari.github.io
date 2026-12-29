@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lovable App Launch Checklist for Paying Customers | Arshad</title>
+  <meta name="description" content="A practical launch review for a Lovable MVP. Test two accounts, Stripe payment recovery and release rollback before you invite paying users.">
+  <link rel="canonical" href="https://arshadalileghari.github.io/guides/lovable-app-production-readiness-checklist/">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Lovable App Launch Checklist for Paying Customers | Arshad">
+  <meta property="og:description" content="A practical launch review for a Lovable MVP. Test two accounts, Stripe payment recovery and release rollback before you invite paying users.">
+  <meta property="og:url" content="https://arshadalileghari.github.io/guides/lovable-app-production-readiness-checklist/">
+  <meta property="og:image" content="https://arshadalileghari.github.io/assets/social/portfolio-v1.jpg">
+  <meta property="og:image:alt" content="Arshad Ali Leghari. Web, mobile and AI automation portfolio.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://arshadalileghari.github.io/assets/social/portfolio-v1.jpg">
+  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="preload" as="font" href="/fonts/bold.woff" crossorigin>
+  <link rel="preload" as="font" href="/fonts/italic.woff" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=f0658ef3d376">
+  <link rel="stylesheet" href="/playful.css?v=4b9f03b0ee4c">
+  <link rel="stylesheet" href="/reading.css?v=e76106b65204">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Is my Lovable app ready for paying customers?","description":"A practical launch review for a Lovable MVP. Test two accounts, Stripe payment recovery and release rollback before you invite paying users.","author":{"@type":"Person","@id":"https://arshadalileghari.github.io/#arshad","name":"Arshad Ali Leghari","url":"https://arshadalileghari.github.io/"},"mainEntityOfPage":"https://arshadalileghari.github.io/guides/lovable-app-production-readiness-checklist/","articleSection":"SaaS","inLanguage":"en","url":"https://arshadalileghari.github.io/guides/lovable-app-production-readiness-checklist/","datePublished":"2026-12-29","dateModified":"2026-12-29","citation":["https://docs.lovable.dev/features/security","https://supabase.com/docs/guides/deployment/going-into-prod","https://docs.stripe.com/checkout/fulfillment","https://docs.stripe.com/testing"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://arshadalileghari.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Is my Lovable app ready for paying customers?","item":"https://arshadalileghari.github.io/guides/lovable-app-production-readiness-checklist/"}]}</script>
+  <script defer src="/navigation.js?v=f0ba389b4474"></script>
+  <script defer src="/playful.js?v=dcce03c88a2e"></script>
+  <link rel="stylesheet" href="/inquiry.css?v=7c728090a056">
+  <script defer src="/choices.js?v=github-only-20261226"></script>
+  <script defer src="/inquiry.js?v=3d84adbd0aff"></script>
+  <link rel="stylesheet" href="/guide-library.css?v=4367e973d6cb">
+  <script defer src="/guide-library.js?v=6f7ba675f104"></script>
+</head>
+<body data-inquiry="takeover" data-interest="takeover" class="reading guide-page theme-lilac">
+  <a href="#main" class="skip">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="library" aria-hidden="true">
+    <symbol id="brand" viewBox="0 0 48 33"><path fill="currentColor" d="M0 32 17.3 1h9L9 32zm13 0L29.9 1l4.6 8.4L22.4 32zm13.8 0 10.1-18.4L47.2 32z"/></symbol>
+    <symbol id="li" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M2.3 0h19.4A2.3 2.3 0 0 1 24 2.3v19.4a2.3 2.3 0 0 1-2.3 2.3H2.3A2.3 2.3 0 0 1 0 21.7V2.3A2.3 2.3 0 0 1 2.3 0zM3.6 9H7v11.4H3.6zm1.7-5.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm4 5.6h3.3v1.5h.1a3.9 3.9 0 0 1 3.5-1.9c3.7 0 4.4 2.4 4.4 5.5v6.3H17v-5.6c0-1.4 0-3.1-2-3.1-2.1 0-2.2 1.5-2.2 3v5.7H9.3z"/></symbol>
+    <symbol id="spark" viewBox="0 0 100 100"><path d="M50 0v100M0 50h100M14.6 14.6l70.8 70.8m0-70.8L14.6 85.4" stroke="currentColor" stroke-width="13"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></g></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.1"/><rect x="14" y="3" width="7" height="7" rx="1.1"/><rect x="3" y="14" width="7" height="7" rx="1.1"/><rect x="14" y="14" width="7" height="7" rx="1.1"/></g></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M2 5h20M2 12h20M2 19h20"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.6q0-1.5 1.4-.8l12.1 7.4q1.3.8 0 1.6L8.4 20.2q-1.4.7-1.4-.8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M5.6 4h4.5v16H5.6zm8.3 0h4.5v16h-4.5z"/></symbol>
+    <symbol id="rotate" viewBox="0 0 28 24"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.2V5l5-2.8 5 2.8v4.2M9 5l5 2.8L19 5M14 8v6"/><path d="M5 9c-6 2.9-3.5 8.5 8.7 8.5C26 17.5 29 12 23 9M10 14.4l3.7 3.1-3.7 3"/></g></symbol>
+  </svg>
+  <div id="top"></div>
+  <div id="motion-progress" aria-hidden="true"><span></span></div>
+  <header class="masthead">
+    <div class="nav-shell">
+      <a href="/#top" class="brand" aria-label="Arshad Ali Leghari home"><svg aria-hidden="true"><use href="#brand"/></svg><b>Arshad Ali Leghari</b></a>
+      <nav class="desktop-nav" aria-label="Main"><a href="/#work">Work</a><a href="/#services">Services</a><a href="/guides/" aria-current="location">Guides</a><a href="/#about">About</a></nav>
+      <div class="nav-end">
+        <a class="social" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer" aria-label="Arshad on LinkedIn (new tab)"><svg aria-hidden="true"><use href="#li"/></svg><span>LinkedIn</span></a>
+        <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20have%20a%20Lovable%20MVP.%20Can%20you%20help%20me%20review%20one%20paid%20workflow%20and%20its%20recovery%20path%20before%20launch%3F" class="button talk" target="_blank" rel="noopener noreferrer">WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
+        <button type="button" class="menu-button" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
+      </div>
+    </div>
+    <nav id="mobile-nav" aria-label="Mobile" hidden>
+      <a href="/#work">Work</a><a href="/#services">Services</a><a href="/guides/" aria-current="location">Guides</a><a href="/#about">About</a><a href="#contact">Contact</a>
+      <a class="social" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/arshadalileghari/"><svg aria-hidden="true"><use href="#li"/></svg>LinkedIn</a>
+    </nav>
+  </header>
+  <main id="main">
+    <article>
+  <div class="shell">
+    <nav class="trail chapter" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a><span>/</span>SaaS</nav>
+    <div class="reading-lead">
+      <div class="first-lines">
+        <h1>Is my Lovable app ready for <em>paying customers?</em></h1>
+        <p>Start with two test customers, one paid feature and a failed handoff. A useful launch decision depends on what each customer can see, what a payment unlocks and who can fix a mistake.</p>
+        <div class="reading-actions"><a class="button ink-link" href="#example">Try the example<svg aria-hidden="true"><use href="#go"/></svg></a><a class="text-link" href="#checks">Test checklist<svg aria-hidden="true"><use href="#go"/></svg></a></div>
+      </div>
+      <div class="cover"><svg class="diagram" viewBox="0 0 460 280" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" focusable="false" aria-hidden="true">
+ <g class="twinkle"><path d="M47 25v36M29 43h36M34 30l26 26m0-26L34 56" stroke-width="4.5"/></g>
+ <g class="layer"><rect x="90" y="56" width="277" height="178" rx="12" fill="currentColor"/><rect x="83" y="49" width="277" height="178" rx="12" fill="#fffef7"/><path d="M83 81h277M102 65h2m12 0h2m12 0h2" stroke-width="4"/><path fill="#c7e4fd" d="M108 105h89v93h-89z"/><path d="M127 155l16 17 34-40" stroke-width="6" class="draw" pathLength="1"/><path d="M222 114h104m-104 21h63"/><rect x="222" y="162" width="109" height="35" rx="17" fill="#ddee9e"/></g>
+ <g transform="translate(299 135) rotate(-13)"><g class="pop"><path d="M0 0v91l22-19 15 33 22-11-16-31 31-4Z" fill="#ff7649"/></g></g>
+ <g class="twinkle"><path d="M414 153v26m-13-13h26m-22-9 18 18m0-18-18 18"/></g><circle cx="68" cy="238" r="4" fill="currentColor"/></svg></div>
+    </div>
+  </div>
+  <div class="shell manuscript">
+    <aside><nav class="contents" aria-label="On this page"><span class="chapter">On this page</span><a href="#part-1"><span>01</span>Write one promise a buyer can test</a><a href="#example"><span>02</span>Would you open the pilot?</a><a href="#part-2"><span>03</span>Check what the application enforces</a><a href="#part-3"><span>04</span>Close the checkout tab</a><a href="#part-4"><span>05</span>Ask for a handover you can use</a><a href="#checks"><span>06</span>Test checklist</a></nav></aside>
+    <div class="prose">
+      <p class="signature-line">By <a href="/#about">Arshad Ali Leghari</a> · <time datetime="2026-12-29">Dec 29, 2026</time></p>
+      <section id="part-1" class="article-part"><h2>Write one promise a buyer can test</h2><p>Imagine a small invoicing app built with Lovable. The paid plan lets a business export its invoices. The demo shows one owner buying the plan and downloading a file. I’d add a second business and write down exactly what that purchase should change.</p><p>On a staging copy, create two ordinary test accounts with different fictional invoices. Pay for the first workspace using a payment sandbox. The first owner should see only that workspace’s invoices in the export. The second should keep its previous plan and data.</p><p>Use the same account types a buyer receives. A demo run by the project administrator can hide missing permissions. Record the build, plan, account role and expected outcome so someone else can repeat the test.</p></section>
+<section id="example" class="article-part"><span class="chapter">Interactive example · Sample data</span>
+<h2>Would you open the pilot?</h2><p>In this sample app, only workspace A purchased exports. Compare the two accounts and choose which result is safe to move past.</p>
+<div class="simulator" data-example="compare" data-states="[[&quot;Paid&quot;,&quot;A only&quot;,&quot;Locked&quot;,&quot;This test passed. Repeat it from a fresh session and check recovery before inviting customers.&quot;],[&quot;Paid&quot;,&quot;A and B&quot;,&quot;Locked&quot;,&quot;Pause the pilot. The first export includes a second company’s data. Review the export query and access rules.&quot;],[&quot;Paid&quot;,&quot;Locked&quot;,&quot;Locked&quot;,&quot;Pause paid signups. Reconcile the checkout with the workspace and make the upgrade recoverable without a second charge.&quot;],[&quot;Pending&quot;,&quot;Locked&quot;,&quot;Locked&quot;,&quot;The lock is expected under this policy. Show a pending state and confirm the account changes when payment clears.&quot;]]">
+  <div class="sim-choices" role="group" aria-label="Would you open the pilot?" hidden><button type="button" aria-pressed="true">Happy path</button><button type="button" aria-pressed="false">Wrong data</button><button type="button" aria-pressed="false">Closed tab</button><button type="button" aria-pressed="false">Pending</button></div>
+  <dl class="sim-stats"><div><dt>Payment</dt><dd>Paid</dd></div><div><dt>A export</dt><dd>A only</dd></div><div><dt>B export</dt><dd>Locked</dd></div></dl>
+  <p class="sim-result" role="status" aria-atomic="true">This test passed. Repeat it from a fresh session and check recovery before inviting customers.</p>
+  <button type="button" class="reset" hidden>Reset example</button>
+</div><noscript><p><strong>Wrong data.</strong> Pause the pilot. The first export includes a second company’s data. Review the export query and access rules.</p><p><strong>Closed tab.</strong> Pause paid signups. Reconcile the checkout with the workspace and make the upgrade recoverable without a second charge.</p><p><strong>Pending.</strong> The lock is expected under this policy. Show a pending state and confirm the account changes when payment clears.</p></noscript></section>
+<section id="part-2" class="article-part"><h2>Check what the application enforces</h2><p>Review the security checks in Lovable and resolve findings that affect the release. A clean report still leaves a business question. Should a colleague invited to view invoices also be able to export them? Put that answer in the acceptance criteria.</p><p>For a Supabase-backed app, review the access policies protecting each table the feature uses. Keep private service credentials on the server. The backend must verify the workspace and the action each time it prepares an export.</p><p>Include generated files in the review. A correct on-screen list is only half the test if a background job builds the download from another query. Open the resulting test file and compare the invoice IDs with the staging records.</p></section>
+<section id="part-3" class="article-part"><h2>Close the checkout tab</h2><p>Stripe explains why the checkout landing page alone is unreliable for fulfillment. A customer may pay and then lose connectivity. In a sandbox, complete a payment and interrupt the return to your app. Sign in again from a fresh session.</p><p>The server should be able to verify the payment, associate it with the intended workspace and apply the correct entitlement. Deliver the same test event twice. You should still have one upgrade, one set of credits and one relevant receipt.</p><p>Now simulate a delayed payment. The app should explain what is pending and give the buyer a way to check back. Avoid sending them through a second checkout just because your database is catching up.</p></section>
+<section id="part-4" class="article-part"><h2>Ask for a handover you can use</h2><p>Before paying for a rewrite, ask a developer to demonstrate one complete release on staging. They should be able to identify the deployed version, explain a database change and restore the last working behavior. Reverting the interface alone may leave a changed database behind.</p><p>I’d ask the owner to name the person who can access hosting, billing, error reports and backups. Give support a test receipt and see whether they can explain the plan change without asking for a password.</p><p>A wrong customer’s invoices in an export or a lost paid upgrade should stop the pilot. A spacing issue on a settings page can usually wait. This is how I’d separate launch blockers from a list of improvements that could grow forever.</p></section>
+<section id="checks" class="article-part"><h2>Test checklist</h2><div class="paper-list">
+<div class="paper-head"><h3>Checks to run</h3><span class="chapter tally" aria-live="polite" hidden>0 / 5</span></div>
+<div class="meter" aria-hidden="true" hidden><span></span></div>
+<label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Use two fictional workspaces with distinct invoice IDs and ordinary account roles.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Confirm that screen data and downloaded files belong to the correct workspace.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Close checkout after a test payment, sign in again and verify the purchased feature.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Deliver a duplicate test event and check that credits are applied once.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Demonstrate recovery on staging and assign a person to handle payment questions.</label>
+</div></section>
+      <section class="contextual"><span class="chapter">Related work</span>
+      <p>At ZMobility I helped modernize an existing Airtable-backed PHP product. Our team built or redesigned more than 30 widgets. That work is an example of changing an existing product in place. The invoicing app above is fictional.</p><a class="text-link" href="/work/zmobility/">Explore the ZMobility dashboard work<svg aria-hidden="true"><use href="#go"/></svg></a></section>
+      <section class="source-note"><h2>Sources and further reading</h2><ul><li><a href="https://docs.lovable.dev/features/security">Lovable · Built-in checks and developer responsibilities</a></li><li><a href="https://supabase.com/docs/guides/deployment/going-into-prod">Supabase · Production checklist</a></li><li><a href="https://docs.stripe.com/checkout/fulfillment">Stripe · Reliable checkout fulfillment</a></li><li><a href="https://docs.stripe.com/testing">Stripe · Test payments in a sandbox</a></li></ul></section>
+    </div>
+  </div>
+  <nav class="read-next shell" aria-label="Related reading"><a href="/services/saas-project-takeover/"><span class="chapter">Service</span><strong>Plan a review of an existing SaaS app</strong><svg aria-hidden="true"><use href="#go"/></svg></a><a href="/guides/prevent-duplicate-crm-records/"><span class="chapter">Guide</span><strong>How to handle duplicate webhook deliveries</strong><svg aria-hidden="true"><use href="#go"/></svg></a></nav>
+</article>
+    <section id="contact" class="contact" aria-labelledby="invite-title">
+    <div class="shell">
+      <div class="field" aria-hidden="true"></div><svg class="contact-star" aria-hidden="true"><use href="#brand"/></svg>
+      <h2 id="invite-title">Let’s <em>talk.</em></h2><p>Which paid feature needs a second look? Describe what the buyer should get after checkout. Keep access keys and real customer data private.</p>
+      <div class="contact-options">
+          <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20have%20a%20Lovable%20MVP.%20Can%20you%20help%20me%20review%20one%20paid%20workflow%20and%20its%20recovery%20path%20before%20launch%3F" class="button light" target="_blank" rel="noopener noreferrer">Chat on WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
+          <a class="button outline" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">Message on LinkedIn<svg aria-hidden="true"><use href="#go"/></svg></a>
+        </div>
+        <a class="brief-choice" href="#contact" data-brief="takeover">Draft a project brief first</a><footer class="site-footer">
+          <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+          <nav aria-label="Footer">
+            <a href="/privacy-policy/">Privacy Policy</a>
+            <a href="/terms-and-conditions/">Terms and Conditions</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+          </nav>
+          <a class="back-top" href="#top">Back to top</a></footer>
+    </div></section>
+  </main>
+</body>
+</html>

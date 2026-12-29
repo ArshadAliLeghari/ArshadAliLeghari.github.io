@@ -28,12 +28,17 @@
       ['Delivery partnership',[
         ['/services/dedicated-developers/','Dedicated developers','Flexible technical capacity'],
         ['/services/technical-project-management/','Technical project management','Planning, QA and release']]]]},
-    { label:'Guides', overview:'/#guides', intro:'Practical field notes', copy:'Technical guidance drawn from delivery work.', groups:[
-      ['Integrations',[
-        ['/guides/prevent-duplicate-crm-records/','Prevent duplicate CRM records','Webhooks and replay safety']]],
-      ['Commerce & CMS',[
-        ['/guides/shopify-b2b-pricing-checklist/','Shopify B2B pricing checklist','Pricing and customer access'],
-        ['/guides/multilingual-wordpress-release-checklist/','Multilingual WordPress release checklist','Release QA']]]]},
+    { label:'Guides', overview:'/guides/', intro:'Practical guides', copy:'Explore all topics, interactive examples and checklists.', groups:[
+      ['Automation & SaaS',[
+        ['/guides/n8n-webhook-test-works-production-fails/','n8n webhook troubleshooting','From a form to the CRM'],
+        ['/guides/lovable-app-production-readiness-checklist/','Lovable launch checklist','Before your first paid pilot'],
+        ['/guides/prevent-duplicate-crm-records/','Duplicate CRM records','Webhooks and replay safety']]],
+      ['E-commerce',[
+        ['/guides/shopify-products-missing-from-chatgpt/','Shopify in ChatGPT','Catalog and checkout'],
+        ['/guides/shopify-b2b-pricing-checklist/','Shopify B2B pricing','Buyer access and catalogs']]],
+      ['Search & publishing',[
+        ['/guides/measure-ai-search-traffic-and-leads/','Measure AI search leads','From citations to conversations'],
+        ['/guides/multilingual-wordpress-release-checklist/','WordPress releases','Test multilingual pages']]]]},
     { label:'About', overview:'/#about', intro:'Meet Arshad', copy:'Experience, contact details and site information.', groups:[
       ['Profile',[
         ['/#about','About me','Background and experience'],
@@ -45,7 +50,7 @@
   const header = one('.masthead'), menu = one('#mobile-nav'), toggle = one('.menu-button'), desktop = one('.desktop-nav');
   const small = matchMedia('(max-width:960px)');
   const currentPath = location.pathname.replace(/index\.html$/, '');
-  const groupActive = g => g.groups.some(([,links]) => links.some(([url]) => !url.includes('#') && url === currentPath));
+  const groupActive = g => (g.overview === '/guides/' && currentPath.startsWith(g.overview)) || g.groups.some(([,links]) => links.some(([url]) => !url.includes('#') && url === currentPath));
   const linkMarkup = ([url,label,description]) => `<a class="mega-link" href="${url}"${url === currentPath ? ' aria-current="page"' : ''}><span>${label}</span><small>${description}</small></a>`;
   const groupsMarkup = g => g.groups.map(([label,links]) => `<div class="mega-column"><span class="mega-kicker">${label}</span><ul>${links.map(link => '<li>'+linkMarkup(link)+'</li>').join('')}</ul></div>`).join('');
   if (header && desktop && menu && toggle) {
@@ -104,8 +109,8 @@
       motion.async = true;
       document.head.append(motion);
     }
-    desktop.innerHTML = tree.map((g,i) => `<div class="mega-group"><button type="button" class="mega-trigger${groupActive(g)?' is-active':''}" aria-expanded="false" aria-controls="mega-panel-${i}">${g.label}<span class="mega-chevron" aria-hidden="true"></span></button><div class="mega-panel" id="mega-panel-${i}" hidden><div class="mega-inner"><div class="mega-intro"><span class="mega-kicker">Explore / 0${i+1}</span><strong>${g.intro}</strong><p>${g.copy}</p><a class="mega-overview" href="${g.overview}">View overview <span aria-hidden="true">↗</span></a></div><div class="mega-columns">${groupsMarkup(g)}</div></div></div></div>`).join('');
-    menu.innerHTML = '<a class="mega-mobile-home" href="/">Home</a>'+tree.map(g => `<details class="mega-mobile-group"><summary${groupActive(g)?' class="is-active"':''}>${g.label}<span class="mega-chevron" aria-hidden="true"></span></summary><div class="mega-mobile-links"><a class="mega-overview" href="${g.overview}">View overview ↗</a>${groupsMarkup(g)}</div></details>`).join('')+'<a href="/#contact">Contact options</a><a class="social" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>';
+    desktop.innerHTML = tree.map((g,i) => `<div class="mega-group"><button type="button" class="mega-trigger${groupActive(g)?' is-active':''}" aria-expanded="false" aria-controls="mega-panel-${i}">${g.label}<span class="mega-chevron" aria-hidden="true"></span></button><div class="mega-panel" id="mega-panel-${i}" hidden><div class="mega-inner"><div class="mega-intro"><span class="mega-kicker">Explore / 0${i+1}</span><strong>${g.intro}</strong><p>${g.copy}</p><a class="mega-overview" href="${g.overview}">${g.overview==='/guides/'?'Browse all guides':'View overview'} <span aria-hidden="true">↗</span></a></div><div class="mega-columns">${groupsMarkup(g)}</div></div></div></div>`).join('');
+    menu.innerHTML = '<a class="mega-mobile-home" href="/">Home</a>'+tree.map(g => `<details class="mega-mobile-group"><summary${groupActive(g)?' class="is-active"':''}>${g.label}<span class="mega-chevron" aria-hidden="true"></span></summary><div class="mega-mobile-links"><a class="mega-overview" href="${g.overview}">${g.overview==='/guides/'?'Browse all guides':'View overview'} ↗</a>${groupsMarkup(g)}</div></details>`).join('')+'<a href="/#contact">Contact options</a><a class="social" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>';
     const triggers = [...desktop.querySelectorAll('.mega-trigger')];
     const panels = [...desktop.querySelectorAll('.mega-panel')];
     function closeDesktop(except) {
