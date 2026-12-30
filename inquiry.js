@@ -33,7 +33,7 @@
       <div class="iq-overline"><i aria-hidden="true"></i> Arshad Ali Leghari</div>
       <form method="dialog" id="request-form" novalidate>
         <h2 id="inquiry-title" tabindex="-1">Your project <em>brief.</em></h2>
-        <p class="iq-intro">Write a message to copy into WhatsApp or LinkedIn. Your draft stays in this browser.</p>
+        <p class="iq-intro">Tell me what’s stuck and what should happen instead. I’ll suggest a first step and how to test it.</p>
         <label>Project type<select name="service">${Object.entries(services).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')}</select></label>
         <label class="iq-message"><span id="iq-question"></span><textarea name="message" rows="3" maxlength="1500" required aria-describedby="iq-tip iq-message-error"></textarea></label>
         <div class="iq-meta"><span id="iq-tip">Leave out passwords and private client details.</span><span id="iq-count">0 / 1500</span></div>
@@ -42,12 +42,12 @@
           <label>Budget in USD<select name="budget"><option value="">Select a range</option><option>Under $1,000</option><option>$1,000 to $5,000</option><option>$5,000 to $15,000</option><option>$15,000+</option><option>Need an estimate</option></select></label>
           <label>When to start<select name="timing"><option value="">Select a timeframe</option><option>As soon as possible</option><option>This month</option><option>Next 3 months</option><option>Exploring options</option></select></label>
         </div></details>
-        <button type="submit" class="iq-send">Create brief</button>
-        <p class="iq-privacy">Your draft stays in this browser. <a href="/privacy-policy/#project-briefs" target="_blank" rel="noopener noreferrer">Privacy policy</a></p>
+        <button type="submit" class="iq-send">Preview my message</button>
+        <p class="iq-privacy">Nothing is sent here. Copy your draft into WhatsApp or LinkedIn. <a href="/privacy-policy/#project-briefs" target="_blank" rel="noopener noreferrer">Privacy policy</a></p>
       </form>
       <section class="iq-done" hidden aria-labelledby="iq-confirm">
         <h2 id="iq-confirm" tabindex="-1">Brief <em>ready.</em></h2>
-        <p class="iq-intro">Copy your brief, open a chat and paste it. You’ll send the message yourself.</p>
+        <p class="iq-intro">Edit the text if needed. Copy it, then open WhatsApp or LinkedIn and paste it into your message.</p>
         <label>Your message<textarea id="iq-draft" rows="7" aria-label="Your project brief"></textarea></label>
         <button type="button" class="iq-send" id="iq-copy">Copy brief</button>
         <p id="iq-copy-status" role="status" aria-live="polite" class="iq-privacy"></p>
@@ -61,14 +61,32 @@
   const {service,message,budget,timing}=form.elements;
   function prompt(){ const [,q,p]=services[service.value];find('#iq-question').textContent=q;message.placeholder=p; }
   function error(reason=''){const box=find('#iq-message-error');box.textContent=reason;box.hidden=!reason;if(reason)message.setAttribute('aria-invalid','true');else message.removeAttribute('aria-invalid');}
+  const drafts = new Map();
+  function preview(text,fromGuide=false){
+    draft.value=text;
+    find('#iq-edit').hidden=fromGuide;
+    form.hidden=true;ready.hidden=false;status.textContent='';
+    modal.setAttribute('aria-labelledby','iq-confirm');
+    modal.scrollTop=0;find('#iq-confirm').focus({preventScroll:true});
+  }
   function present(key){
     if(modal.open)return;
-    if(key||!message.value){service.value=key?resolve(key):initial;prompt();}
+    const chosen=key?resolve(key):initial;
+    if(service.value!==chosen){
+      const saved=drafts.get(chosen);
+      service.value=chosen;
+      message.value=saved?.message||'';
+      budget.value=saved?.budget||'';
+      timing.value=saved?.timing||'';
+    }
+    prompt();
+    find('#iq-count').textContent=message.value.length+' / 1500';
     modal.showModal();document.body.classList.add('iq-open');
     document.dispatchEvent(new CustomEvent('art-state',{detail:{blocked:true}}));
     modal.scrollTop=0;find('#inquiry-title').focus({preventScroll:true});
   }
   modal.addEventListener('close',()=>{
+    drafts.set(service.value,{message:message.value,budget:budget.value,timing:timing.value});
     document.body.classList.remove('iq-open');
     if(location.hash==='#inquiry')history.replaceState(history.state,'',location.pathname+location.search);
     error();status.textContent='';ready.hidden=true;form.hidden=false;
@@ -82,16 +100,81 @@
   form.addEventListener('submit',e=>{
     e.preventDefault();const content=message.value.trim();
     if(!content.length||content.length>1500){error('Please enter a short description of your project.');message.focus();return;}
-    draft.value=['Hi Arshad, I’m looking for help with '+topics[service.value]+'.',content,budget.value?'Budget — '+budget.value:'',timing.value?'Start — '+timing.value:'','What would you suggest for a first milestone?'].filter(Boolean).join('\n\n');
-    form.hidden=true;ready.hidden=false;status.textContent='';modal.setAttribute('aria-labelledby','iq-confirm');modal.scrollTop=0;find('#iq-confirm').focus({preventScroll:true});
+    const name = document.querySelector('.case-intro .project-name')?.textContent.split('/')[0].trim();
+    const intro = name ? 'Hi Arshad, I saw your '+name+' case study. ' : 'Hi Arshad, ';
+    preview([intro+'I’m looking for help with '+topics[service.value]+'.',content,budget.value?'Budget — '+budget.value:'',timing.value?'Start — '+timing.value:'','What would you suggest for a first milestone?'].filter(Boolean).join('\n\n'));
   });
   draft.addEventListener('input',()=>{status.textContent='';});
   find('#iq-copy').addEventListener('click',async()=>{
+    if(!draft.value.trim()){status.textContent='Add a message first.';draft.focus();return;}
     try{await navigator.clipboard.writeText(draft.value);status.textContent='Copied. Paste into WhatsApp or LinkedIn to send.';}
     catch{draft.focus();draft.select();status.textContent='Your text is selected. Copy it on your device, then paste it into your chat.';}
   });
   find('#iq-edit').onclick=()=>{ready.hidden=true;form.hidden=false;modal.setAttribute('aria-labelledby','inquiry-title');modal.scrollTop=0;message.focus({preventScroll:true});};
   prompt();
+  // Offer a next step where someone is deciding whether the work fits.
+  // Keep the external product link in the live-product section.
+  const project = document.body.dataset.inquiry;
+  const caseActions = {
+    hautefire: 'Plan a mobile release', ntsuites: 'Plan an availability map',
+    zmobility: 'Plan a dashboard', healthclinicmd: 'Plan a CRM workflow',
+    kiteworks: 'Plan a multilingual release', preime: 'Plan a Shopify update'
+  };
+  const external = document.querySelector('.case-page .lead-links a.external');
+  if (external && own(caseActions,project) &&
+      [...document.querySelectorAll('.live-links a')].some(a=>a.href===external.href)) {
+    const action = document.createElement('a');
+    action.href = '#contact';
+    action.dataset.brief = project;
+    action.className = 'button plan-case';
+    action.textContent = caseActions[project];
+    external.replaceWith(action);
+  }
+  const test = document.querySelector('.service-page #checks');
+  if (test) {
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.className = 'scope-link';
+    action.dataset.brief = initial;
+    action.textContent = 'Draft a project brief';
+    test.append(action);
+  }
+
+  // Build a local, editable question only when requested. Never put
+  // checklist state, budgets or typed text into an outbound link.
+  const list = document.querySelector('.guide-page #checks .paper-list');
+  if (list) {
+    const checks = [...list.querySelectorAll('input[type="checkbox"]')];
+    const heading = document.querySelector('main h1').textContent.trim();
+    const box = document.createElement('div');
+    box.className = 'scope-offer';
+    const copy = document.createElement('p');
+    const action = document.createElement('button');
+    action.className = 'scope-link';
+    action.type = 'button';
+    action.setAttribute('aria-haspopup','dialog');
+    box.append(copy,action);
+    list.closest('#checks').append(box);
+    const remaining = () => checks.filter(c=>!c.checked);
+    function updateOffer(){
+      const n = remaining().length;
+      copy.textContent = n
+        ? 'Want help running these checks? Start with the unchecked items and edit the message before you share it.'
+        : 'Want a second look at your results? Draft a question for me to review.';
+      action.textContent = n ? 'Draft a question with '+n+' '+(n===1?'check':'checks') : 'Draft a review request';
+    }
+    list.addEventListener('change',updateOffer);
+    window.addEventListener('pageshow',updateOffer);
+    updateOffer();
+    action.addEventListener('click',()=>{
+      const items = remaining().map(c=>c.closest('label').textContent.replace(/\s+/g,' ').trim());
+      const ask = items.length
+        ? 'Could you help me with '+(items.length===1?'this check?':'these checks?')+'\n\n'+items.map(t=>'• '+t).join('\n')
+        : 'Could you review my results and suggest anything else I should test?';
+      present(initial);
+      preview('Hi Arshad, I read your guide “'+heading+'”\n\n'+ask, true);
+    });
+  }
   const targets='[data-brief],[data-inquire],a[href^="/#brief/"]';
   document.querySelectorAll(targets).forEach(el=>el.setAttribute('aria-haspopup','dialog'));
   document.addEventListener('click',e=>{
