@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shopify Payment Taken but No Order: Abandoned Checkout Fix | Arshad Ali Leghari</title>
+  <meta name="description" content="A customer paid through a third-party gateway, but Shopify shows an abandoned checkout. Learn how to verify the transaction, recover the order safely and prevent repeats.">
+  <link rel="canonical" href="https://arshadalileghari.github.io/guides/shopify-paid-checkout-abandoned-after-payment/">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Shopify Payment Taken but No Order: Abandoned Checkout Fix | Arshad Ali Leghari">
+  <meta property="og:description" content="A customer paid through a third-party gateway, but Shopify shows an abandoned checkout. Learn how to verify the transaction, recover the order safely and prevent repeats.">
+  <meta property="og:url" content="https://arshadalileghari.github.io/guides/shopify-paid-checkout-abandoned-after-payment/">
+  <meta property="og:image" content="https://arshadalileghari.github.io/assets/social/portfolio-v1.jpg">
+  <meta property="og:image:alt" content="Arshad Ali Leghari. Web, mobile and AI automation portfolio.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://arshadalileghari.github.io/assets/social/portfolio-v1.jpg">
+  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="preload" as="font" href="/fonts/bold.woff" crossorigin>
+  <link rel="preload" as="font" href="/fonts/italic.woff" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=f0658ef3d376">
+  <link rel="stylesheet" href="/playful.css?v=4b9f03b0ee4c">
+  <link rel="stylesheet" href="/reading.css?v=e76106b65204">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is a paid Shopify checkout still abandoned?","description":"A customer paid through a third-party gateway, but Shopify shows an abandoned checkout. Learn how to verify the transaction, recover the order safely and prevent repeats.","author":{"@type":"Person","@id":"https://arshadalileghari.github.io/#arshad","name":"Arshad Ali Leghari","url":"https://arshadalileghari.github.io/"},"mainEntityOfPage":"https://arshadalileghari.github.io/guides/shopify-paid-checkout-abandoned-after-payment/","articleSection":"E-commerce","inLanguage":"en","url":"https://arshadalileghari.github.io/guides/shopify-paid-checkout-abandoned-after-payment/","datePublished":"2026-12-30","dateModified":"2026-12-30","citation":["https://help.shopify.com/en/manual/checkout-settings/troubleshooting-checkout-payments","https://help.shopify.com/en/manual/promoting-marketing/create-marketing/abandoned-checkouts","https://shopify.dev/docs/api/payments-apps/latest/mutations/paymentSessionResolve","https://shopify.dev/docs/apps/build/payments/considerations","https://community.shopify.com/t/order-not-appear-in-shopify-orders-but-appear-in-abandoned-checkout-integrated-third-party-payment-gateway/726901","https://www.reddit.com/r/ShopifyeCommerce/comments/1ydn05j/showing_my_store_cant_accept_my_payments_right_now/"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://arshadalileghari.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Why is a paid Shopify checkout still abandoned?","item":"https://arshadalileghari.github.io/guides/shopify-paid-checkout-abandoned-after-payment/"}]}</script>
+  <script defer src="/navigation.js?v=f0ba389b4474"></script>
+  <script defer src="/playful.js?v=dcce03c88a2e"></script>
+  <link rel="stylesheet" href="/inquiry.css?v=7c728090a056">
+  <script defer src="/choices.js?v=github-only-20261226"></script>
+  <script defer src="/inquiry.js?v=3d84adbd0aff"></script>
+  <link rel="stylesheet" href="/guide-library.css?v=4367e973d6cb">
+  <script defer src="/guide-library.js?v=6f7ba675f104"></script>
+</head>
+<body data-inquiry="commerce" data-interest="commerce" class="reading guide-page theme-blue">
+  <a href="#main" class="skip">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="library" aria-hidden="true">
+    <symbol id="brand" viewBox="0 0 48 33"><path fill="currentColor" d="M0 32 17.3 1h9L9 32zm13 0L29.9 1l4.6 8.4L22.4 32zm13.8 0 10.1-18.4L47.2 32z"/></symbol>
+    <symbol id="li" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M2.3 0h19.4A2.3 2.3 0 0 1 24 2.3v19.4a2.3 2.3 0 0 1-2.3 2.3H2.3A2.3 2.3 0 0 1 0 21.7V2.3A2.3 2.3 0 0 1 2.3 0zM3.6 9H7v11.4H3.6zm1.7-5.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm4 5.6h3.3v1.5h.1a3.9 3.9 0 0 1 3.5-1.9c3.7 0 4.4 2.4 4.4 5.5v6.3H17v-5.6c0-1.4 0-3.1-2-3.1-2.1 0-2.2 1.5-2.2 3v5.7H9.3z"/></symbol>
+    <symbol id="spark" viewBox="0 0 100 100"><path d="M50 0v100M0 50h100M14.6 14.6l70.8 70.8m0-70.8L14.6 85.4" stroke="currentColor" stroke-width="13"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></g></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.1"/><rect x="14" y="3" width="7" height="7" rx="1.1"/><rect x="3" y="14" width="7" height="7" rx="1.1"/><rect x="14" y="14" width="7" height="7" rx="1.1"/></g></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M2 5h20M2 12h20M2 19h20"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.6q0-1.5 1.4-.8l12.1 7.4q1.3.8 0 1.6L8.4 20.2q-1.4.7-1.4-.8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M5.6 4h4.5v16H5.6zm8.3 0h4.5v16h-4.5z"/></symbol>
+    <symbol id="rotate" viewBox="0 0 28 24"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.2V5l5-2.8 5 2.8v4.2M9 5l5 2.8L19 5M14 8v6"/><path d="M5 9c-6 2.9-3.5 8.5 8.7 8.5C26 17.5 29 12 23 9M10 14.4l3.7 3.1-3.7 3"/></g></symbol>
+  </svg>
+  <div id="top"></div>
+  <div id="motion-progress" aria-hidden="true"><span></span></div>
+  <header class="masthead">
+    <div class="nav-shell">
+      <a href="/#top" class="brand" aria-label="Arshad Ali Leghari home"><svg aria-hidden="true"><use href="#brand"/></svg><b>Arshad Ali Leghari</b></a>
+      <nav class="desktop-nav" aria-label="Main"><a href="/#work">Work</a><a href="/#services">Services</a><a href="/guides/" aria-current="location">Guides</a><a href="/#about">About</a></nav>
+      <div class="nav-end">
+        <a class="social" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer" aria-label="Arshad on LinkedIn (new tab)"><svg aria-hidden="true"><use href="#li"/></svg><span>LinkedIn</span></a>
+        <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20need%20help%20reconciling%20a%20Shopify%20payment%20with%20a%20missing%20order.%20Can%20we%20discuss%20the%20provider%20and%20checkout%20steps%3F" class="button talk" target="_blank" rel="noopener noreferrer">WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
+        <button type="button" class="menu-button" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
+      </div>
+    </div>
+    <nav id="mobile-nav" aria-label="Mobile" hidden>
+      <a href="/#work">Work</a><a href="/#services">Services</a><a href="/guides/" aria-current="location">Guides</a><a href="/#about">About</a><a href="#contact">Contact</a>
+      <a class="social" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/arshadalileghari/"><svg aria-hidden="true"><use href="#li"/></svg>LinkedIn</a>
+    </nav>
+  </header>
+  <main id="main">
+    <article>
+  <div class="shell">
+    <nav class="trail chapter" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a><span>/</span>E-commerce</nav>
+    <div class="reading-lead">
+      <div class="first-lines">
+        <h1>Shopify payment taken, <em>but no order?</em></h1>
+        <p>A customer can complete payment at an external gateway while Shopify never receives the confirmation needed to finish the checkout. Before requesting another payment or fulfilling anything, reconcile the gateway transaction with Shopify’s order and checkout records.</p>
+        <div class="reading-actions"><a class="button ink-link" href="#example">Try the example<svg aria-hidden="true"><use href="#go"/></svg></a><a class="text-link" href="#checks">Test checklist<svg aria-hidden="true"><use href="#go"/></svg></a></div>
+      </div>
+      <div class="cover"><svg class="diagram" viewBox="0 0 460 280" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" focusable="false" aria-hidden="true">
+ <g class="twinkle"><path d="M47 25v36M29 43h36M34 30l26 26m0-26L34 56" stroke-width="4.5"/></g>
+ <g class="layer"><rect x="63" y="74" width="120" height="150" rx="9" fill="currentColor"/><rect x="57" y="68" width="120" height="150" rx="9" fill="#fffef7"/><path d="M78 92h52M78 113h75M78 134h75"/><rect x="78" y="160" width="76" height="32" rx="16" fill="#ff7649"/><path d="M103 176h26m-8-8 8 8-8 8"/></g>
+ <path d="M179 145h35q13 0 13-13V88q0-13 13-13h46m-10-10 10 10-10 10M227 135v60q0 13 13 13h46m-10-10 10 10-10 10" class="draw" pathLength="1"/><circle cx="226" cy="144" r="8" fill="currentColor"/>
+ <g class="layer"><rect x="302" y="44" width="96" height="64" rx="10" fill="#fffefa"/><path d="M318 65h45m-45 21h60"/><rect x="302" y="172" width="96" height="68" rx="10" fill="#fffefa"/><path d="M318 194h64m-64 22h36"/></g><g class="pop"><circle cx="388" cy="48" r="24" fill="#dcf478"/><path d="M376 47l9 9 15-16"/></g>
+ <g class="twinkle"><path d="M414 153v26m-13-13h26m-22-9 18 18m0-18-18 18"/></g><circle cx="68" cy="238" r="4" fill="currentColor"/></svg></div>
+    </div>
+  </div>
+  <div class="shell manuscript">
+    <aside><nav class="contents" aria-label="On this page"><span class="chapter">On this page</span><a href="#part-1"><span>01</span>Find the first missing record</a><a href="#example"><span>02</span>Compare three payment states</a><a href="#part-2"><span>03</span>Separate the browser return from the payment confirmation</a><a href="#part-3"><span>04</span>Recover a confirmed captured payment without charging twice</a><a href="#part-4"><span>05</span>Make the next incident easier to diagnose</a><a href="#checks"><span>06</span>Test checklist</a></nav></aside>
+    <div class="prose">
+      <p class="signature-line">By <a href="/#about">Arshad Ali Leghari</a> · <time datetime="2026-12-30">Dec 30, 2026</time></p>
+      <section id="part-1" class="article-part"><h2>Find the first missing record</h2><p>Start in Shopify Orders. Search by payment reference if available, customer, amount and time, including pending and partial payments. If there is no matching order, open Orders &gt; Abandoned checkouts and inspect the payment events in the checkout timeline. Compare them with the gateway’s transaction details: reference, amount, currency, capture status and timestamp.</p><p>A successful-looking payment screen, card authorization, or customer bank screenshot does not by itself prove that you captured the funds. The provider’s verified record matters. A checkout can remain incomplete when a redirect-based provider does not deliver its confirmation. Shopify also notes that an incomplete checkout may take more than ten minutes to appear in Abandoned checkouts.</p><p>On December 2, 2026, a merchant in Shopify Community reported that a Malaysian e-wallet or QR payment deducted funds, but no order appeared. The report is an example of the symptom, not proof of a universal provider defect. A separate December 5 merchant report describes a different failure, missing checkout payment options; this is why I diagnose the recorded payment and order state rather than assume one cause.</p></section>
+<section id="example" class="article-part"><span class="chapter">Interactive example · Sample data</span>
+<h2>Compare three payment states</h2><p>These are fictional checkout examples. Choose the gateway result, then decide how the store should respond.</p>
+<div class="simulator" data-example="compare" data-states="[[&quot;Captured&quot;,&quot;None&quot;,&quot;Reconcile&quot;,&quot;Match the payment to its abandoned checkout and investigate delivery before a paid draft order is recovered.&quot;],[&quot;Pending&quot;,&quot;Pending or none&quot;,&quot;Wait&quot;,&quot;Do not mark as paid or fulfill while the payment outcome is unresolved.&quot;],[&quot;Captured&quot;,&quot;Paid&quot;,&quot;Match only&quot;,&quot;Confirm the external reference and keep one order; a replay must not create or fulfill it again.&quot;]]">
+  <div class="sim-choices" role="group" aria-label="Compare three payment states" hidden><button type="button" aria-pressed="true">Captured, missing order</button><button type="button" aria-pressed="false">Pending</button><button type="button" aria-pressed="false">Paid order exists</button></div>
+  <dl class="sim-stats"><div><dt>Gateway</dt><dd>Captured</dd></div><div><dt>Shopify order</dt><dd>None</dd></div><div><dt>Decision</dt><dd>Reconcile</dd></div></dl>
+  <p class="sim-result" role="status" aria-atomic="true">Match the payment to its abandoned checkout and investigate delivery before a paid draft order is recovered.</p>
+  <button type="button" class="reset" hidden>Reset example</button>
+</div><noscript><p><strong>Pending.</strong> Do not mark as paid or fulfill while the payment outcome is unresolved.</p><p><strong>Paid order exists.</strong> Confirm the external reference and keep one order; a replay must not create or fulfill it again.</p></noscript></section>
+<section id="part-2" class="article-part"><h2>Separate the browser return from the payment confirmation</h2><p>A return URL brings the customer back after paying. It is not sufficient evidence that the provider has reported the result to Shopify. Shopify documents that external-provider orders are created once it receives the payment-session confirmation, which may indicate a resolved or pending payment. Pending does not mean captured or paid.</p><p>If you use an installed, approved payment app, do not invent a callback URL on your storefront or add a generic script to create orders. Check the provider’s official configuration, whether sandbox or production mode is selected, activation status, and the failed delivery or session logs with the provider. The Payments Apps API requires restricted access; the provider controls its integration. Share the sanitized transaction reference and timestamps through its secure support process, not API keys or customer card details.</p><p>For a permitted custom integration, trace the same payment-session reference through the provider’s supported confirmation flow. Verify request authentication, inspect returned errors, and use the appropriate retry and idempotency policy. Shopify’s paymentSessionResolve documentation explains that repeating a successful resolution for the same session is handled without changing the original details. That does not make arbitrary order creation safe.</p></section>
+<section id="part-3" class="article-part"><h2>Recover a confirmed captured payment without charging twice</h2><p>When the provider shows pending or only authorized, wait for the final status or follow the provider’s cancellation and capture process. Do not mark it paid or ship it. If it is failed or refunded, verify the actual status before arranging any replacement payment.</p><p>If payment is confirmed captured and the provider cannot complete the original checkout, Shopify documents recreating the checkout as a draft order and marking it as paid. First check for an existing order and ask the provider whether a delayed confirmation could still create one. Preserve product variants, quantities, discounts, shipping, taxes and currency. Record the external payment reference with the recovered order, and reconcile it with your finance team before fulfillment.</p><p>Do not invoke another card charge or send a new invoice for funds already received. Review abandoned-checkout recovery automation for affected purchases; prevent payment reminders going to customers who already paid while reconciliation is underway. Coordinate any temporary pause with the merchant.</p></section>
+<section id="part-4" class="article-part"><h2>Make the next incident easier to diagnose</h2><p>I would start with a read-only reconciliation report listing successful captured gateway transactions that have no matched Shopify order. Each unmatched transaction should be visible to an operator with its stable ID, amount, currency, event time, and the next action. A matched paid order should stay matched when the same event is received twice.</p><p>In a test environment, compare a normal checkout, a pending payment, a delayed confirmation, a duplicate confirmation and an unsuccessful payment. Add a test where the buyer closes their browser after payment. For the approved provider’s actual workflow, the expected result is one correctly recorded order and no duplicate fulfillment or second charge. If there is no confirmed payment, the order must not be treated as paid.</p><p>If you cannot reproduce the failure because the gateway controls payment sessions, the first milestone is a traceable incident report and provider escalation, not a guessed code fix. For recurring missing records, agree who owns the reconciliation and how a delayed confirmation is handled before automating recovery.</p></section>
+<section id="checks" class="article-part"><h2>Test checklist</h2><div class="paper-list">
+<div class="paper-head"><h3>Checks to run</h3><span class="chapter tally" aria-live="polite" hidden>0 / 8</span></div>
+<div class="meter" aria-hidden="true" hidden><span></span></div>
+<label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Search all Shopify orders, including pending and partially paid records.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Match provider reference, amount, currency, customer and checkout timeline.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Distinguish a card authorization from an actual captured payment.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Check provider activation, production mode and confirmation logs.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Verify provider-supported retry or recovery before creating a draft order.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Suppress recovery reminders for confirmed-paid cases during reconciliation.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Check delayed and duplicate notifications in a safe test environment.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Reconcile recovered order, gateway transaction and fulfillment once.</label>
+</div></section>
+      <section class="contextual"><span class="chapter">Related work</span>
+      <p>For a related example of storefront and regional selling constraints, see my public Préime Shopify case study. The missing-order examples above are fictional, not incidents from that project.</p><a class="text-link" href="/work/preime/">Préime Shopify storefront case study<svg aria-hidden="true"><use href="#go"/></svg></a></section>
+      <section class="source-note"><h2>Sources and further reading</h2><ul><li><a href="https://help.shopify.com/en/manual/checkout-settings/troubleshooting-checkout-payments">Shopify Help Center: troubleshooting checkout payment issues</a></li><li><a href="https://help.shopify.com/en/manual/promoting-marketing/create-marketing/abandoned-checkouts">Shopify Help Center: abandoned checkout recovery and external gateways</a></li><li><a href="https://shopify.dev/docs/api/payments-apps/latest/mutations/paymentSessionResolve">Shopify developer reference: paymentSessionResolve</a></li><li><a href="https://shopify.dev/docs/apps/build/payments/considerations">Shopify developer documentation: payment app implementation requirements</a></li><li><a href="https://community.shopify.com/t/order-not-appear-in-shopify-orders-but-appear-in-abandoned-checkout-integrated-third-party-payment-gateway/726901">Shopify Community: order absent after external payment (Dec 2, 2026)</a></li><li><a href="https://www.reddit.com/r/ShopifyeCommerce/comments/1ydn05j/showing_my_store_cant_accept_my_payments_right_now/">Merchant report: missing checkout payment options (Dec 5, 2026)</a></li></ul></section>
+    </div>
+  </div>
+  <nav class="read-next shell" aria-label="Related reading"><a href="/services/crm-api-integration/"><span class="chapter">Service</span><strong>CRM and API integration</strong><svg aria-hidden="true"><use href="#go"/></svg></a><a href="/guides/prevent-duplicate-crm-records/"><span class="chapter">Guide</span><strong>Prevent duplicate CRM records from webhooks</strong><svg aria-hidden="true"><use href="#go"/></svg></a></nav>
+</article>
+    <section id="contact" class="contact" aria-labelledby="invite-title">
+    <div class="shell">
+      <div class="field" aria-hidden="true"></div><svg class="contact-star" aria-hidden="true"><use href="#brand"/></svg>
+      <h2 id="invite-title">Let’s <em>talk.</em></h2><p>Do you have a captured transaction with no corresponding Shopify order? Tell me your provider, what Shopify recorded, and which step failed, without sending customer details or credentials.</p>
+      <div class="contact-options">
+          <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20need%20help%20reconciling%20a%20Shopify%20payment%20with%20a%20missing%20order.%20Can%20we%20discuss%20the%20provider%20and%20checkout%20steps%3F" class="button light" target="_blank" rel="noopener noreferrer">Chat on WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
+          <a class="button outline" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">Message on LinkedIn<svg aria-hidden="true"><use href="#go"/></svg></a>
+        </div>
+        <a class="brief-choice" href="#contact" data-brief="commerce">Draft a project brief first</a><footer class="site-footer">
+          <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+          <nav aria-label="Footer">
+            <a href="/privacy-policy/">Privacy Policy</a>
+            <a href="/terms-and-conditions/">Terms and Conditions</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+          </nav>
+          <a class="back-top" href="#top">Back to top</a></footer>
+    </div></section>
+  </main>
+</body>
+</html>
