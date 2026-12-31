@@ -307,8 +307,8 @@
   button.innerHTML = '<svg class="theme-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 14.2A8.9 8.9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg><svg class="theme-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>';
   navEnd.insertBefore(button, navEnd.querySelector('.menu-button'));
   const read = () => {
-    try { return localStorage.getItem(key) === 'dark' ? 'dark' : 'light'; }
-    catch (_) { return root.dataset.theme || 'light'; }
+    try { return localStorage.getItem(key) === 'light' ? 'light' : 'dark'; }
+    catch (_) { return root.dataset.theme || 'dark'; }
   };
   function apply(theme, save = false) {
     root.dataset.theme = theme;
