@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stripe Payment Succeeded but Supabase Still Shows Free | Next.js Billing Fix</title>
+  <meta name="description" content="Diagnose why a paid Stripe subscription remains free in a Next.js and Supabase app. Check webhook delivery, tenant mapping, grants, RLS and safe retries.">
+  <link rel="canonical" href="https://arshadalileghari.github.io/guides/stripe-paid-supabase-still-free/">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Stripe Payment Succeeded but Supabase Still Shows Free | Next.js Billing Fix">
+  <meta property="og:description" content="Diagnose why a paid Stripe subscription remains free in a Next.js and Supabase app. Check webhook delivery, tenant mapping, grants, RLS and safe retries.">
+  <meta property="og:url" content="https://arshadalileghari.github.io/guides/stripe-paid-supabase-still-free/">
+  <meta property="og:image" content="https://arshadalileghari.github.io/assets/social/portfolio-v1.jpg">
+  <meta property="og:image:alt" content="Arshad Ali Leghari. Web, mobile and AI automation portfolio.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://arshadalileghari.github.io/assets/social/portfolio-v1.jpg">
+  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="preload" as="font" href="/fonts/bold.woff" crossorigin>
+  <link rel="preload" as="font" href="/fonts/italic.woff" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=f0658ef3d376">
+  <link rel="stylesheet" href="/playful.css?v=4b9f03b0ee4c">
+  <link rel="stylesheet" href="/reading.css?v=e76106b65204">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Stripe payment succeeded but Supabase still shows free","description":"Diagnose why a paid Stripe subscription remains free in a Next.js and Supabase app. Check webhook delivery, tenant mapping, grants, RLS and safe retries.","author":{"@type":"Person","@id":"https://arshadalileghari.github.io/#arshad","name":"Arshad Ali Leghari","url":"https://arshadalileghari.github.io/"},"mainEntityOfPage":"https://arshadalileghari.github.io/guides/stripe-paid-supabase-still-free/","articleSection":"SaaS","inLanguage":"en","url":"https://arshadalileghari.github.io/guides/stripe-paid-supabase-still-free/","datePublished":"2026-12-31","dateModified":"2026-12-31","citation":["https://docs.stripe.com/webhooks#event-delivery-behaviors","https://docs.stripe.com/billing/subscriptions/webhooks","https://nextjs.org/docs/app/api-reference/file-conventions/route#webhooks","https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically","https://supabase.com/kb/troubleshooting/database-api-42501-errors","https://supabase.com/docs/guides/api/securing-your-api"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://arshadalileghari.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Stripe payment succeeded but Supabase still shows free","item":"https://arshadalileghari.github.io/guides/stripe-paid-supabase-still-free/"}]}</script>
+  <script defer src="/navigation.js?v=f0ba389b4474"></script>
+  <script defer src="/playful.js?v=dcce03c88a2e"></script>
+  <link rel="stylesheet" href="/inquiry.css?v=7c728090a056">
+  <script defer src="/choices.js?v=github-only-20261226"></script>
+  <script defer src="/inquiry.js?v=3d84adbd0aff"></script>
+  <link rel="stylesheet" href="/guide-library.css?v=4367e973d6cb">
+  <script defer src="/guide-library.js?v=6f7ba675f104"></script>
+</head>
+<body data-inquiry="takeover" data-interest="takeover" class="reading guide-page theme-lilac">
+  <a href="#main" class="skip">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="library" aria-hidden="true">
+    <symbol id="brand" viewBox="0 0 48 33"><path fill="currentColor" d="M0 32 17.3 1h9L9 32zm13 0L29.9 1l4.6 8.4L22.4 32zm13.8 0 10.1-18.4L47.2 32z"/></symbol>
+    <symbol id="li" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M2.3 0h19.4A2.3 2.3 0 0 1 24 2.3v19.4a2.3 2.3 0 0 1-2.3 2.3H2.3A2.3 2.3 0 0 1 0 21.7V2.3A2.3 2.3 0 0 1 2.3 0zM3.6 9H7v11.4H3.6zm1.7-5.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm4 5.6h3.3v1.5h.1a3.9 3.9 0 0 1 3.5-1.9c3.7 0 4.4 2.4 4.4 5.5v6.3H17v-5.6c0-1.4 0-3.1-2-3.1-2.1 0-2.2 1.5-2.2 3v5.7H9.3z"/></symbol>
+    <symbol id="spark" viewBox="0 0 100 100"><path d="M50 0v100M0 50h100M14.6 14.6l70.8 70.8m0-70.8L14.6 85.4" stroke="currentColor" stroke-width="13"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></g></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.1"/><rect x="14" y="3" width="7" height="7" rx="1.1"/><rect x="3" y="14" width="7" height="7" rx="1.1"/><rect x="14" y="14" width="7" height="7" rx="1.1"/></g></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M2 5h20M2 12h20M2 19h20"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.6q0-1.5 1.4-.8l12.1 7.4q1.3.8 0 1.6L8.4 20.2q-1.4.7-1.4-.8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M5.6 4h4.5v16H5.6zm8.3 0h4.5v16h-4.5z"/></symbol>
+    <symbol id="rotate" viewBox="0 0 28 24"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.2V5l5-2.8 5 2.8v4.2M9 5l5 2.8L19 5M14 8v6"/><path d="M5 9c-6 2.9-3.5 8.5 8.7 8.5C26 17.5 29 12 23 9M10 14.4l3.7 3.1-3.7 3"/></g></symbol>
+  </svg>
+  <div id="top"></div>
+  <div id="motion-progress" aria-hidden="true"><span></span></div>
+  <header class="masthead">
+    <div class="nav-shell">
+      <a href="/#top" class="brand" aria-label="Arshad Ali Leghari home"><svg aria-hidden="true"><use href="#brand"/></svg><b>Arshad Ali Leghari</b></a>
+      <nav class="desktop-nav" aria-label="Main"><a href="/#work">Work</a><a href="/#services">Services</a><a href="/guides/" aria-current="location">Guides</a><a href="/#about">About</a></nav>
+      <div class="nav-end">
+        <a class="social" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer" aria-label="Arshad on LinkedIn (new tab)"><svg aria-hidden="true"><use href="#li"/></svg><span>LinkedIn</span></a>
+        <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20read%20your%20Stripe%20and%20Supabase%20guide.%20Can%20we%20discuss%20a%20billing-access%20issue%3F" class="button talk" target="_blank" rel="noopener noreferrer">WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
+        <button type="button" class="menu-button" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
+      </div>
+    </div>
+    <nav id="mobile-nav" aria-label="Mobile" hidden>
+      <a href="/#work">Work</a><a href="/#services">Services</a><a href="/guides/" aria-current="location">Guides</a><a href="/#about">About</a><a href="#contact">Contact</a>
+      <a class="social" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/arshadalileghari/"><svg aria-hidden="true"><use href="#li"/></svg>LinkedIn</a>
+    </nav>
+  </header>
+  <main id="main">
+    <article>
+  <div class="shell">
+    <nav class="trail chapter" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a><span>/</span>SaaS</nav>
+    <div class="reading-lead">
+      <div class="first-lines">
+        <h1>Stripe payment succeeded, <em>but Supabase still shows free?</em></h1>
+        <p>A successful Stripe Checkout payment does not prove that your application granted access. Trace one invoice through the webhook, the database write and the protected page. Do not ask the customer to pay again until you know which step failed.</p>
+        <div class="reading-actions"><a class="button ink-link" href="#example">Try the example<svg aria-hidden="true"><use href="#go"/></svg></a><a class="text-link" href="#checks">Test checklist<svg aria-hidden="true"><use href="#go"/></svg></a></div>
+      </div>
+      <div class="cover"><svg class="diagram" viewBox="0 0 460 280" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" focusable="false" aria-hidden="true">
+ <g class="twinkle"><path d="M47 25v36M29 43h36M34 30l26 26m0-26L34 56" stroke-width="4.5"/></g>
+ <g class="layer"><rect x="63" y="74" width="120" height="150" rx="9" fill="currentColor"/><rect x="57" y="68" width="120" height="150" rx="9" fill="#fffef7"/><path d="M78 92h52M78 113h75M78 134h75"/><rect x="78" y="160" width="76" height="32" rx="16" fill="#ff7649"/><path d="M103 176h26m-8-8 8 8-8 8"/></g>
+ <path d="M179 145h35q13 0 13-13V88q0-13 13-13h46m-10-10 10 10-10 10M227 135v60q0 13 13 13h46m-10-10 10 10-10 10" class="draw" pathLength="1"/><circle cx="226" cy="144" r="8" fill="currentColor"/>
+ <g class="layer"><rect x="302" y="44" width="96" height="64" rx="10" fill="#fffefa"/><path d="M318 65h45m-45 21h60"/><rect x="302" y="172" width="96" height="68" rx="10" fill="#fffefa"/><path d="M318 194h64m-64 22h36"/></g><g class="pop"><circle cx="388" cy="48" r="24" fill="#dcf478"/><path d="M376 47l9 9 15-16"/></g>
+ <g class="twinkle"><path d="M414 153v26m-13-13h26m-22-9 18 18m0-18-18 18"/></g><circle cx="68" cy="238" r="4" fill="currentColor"/></svg></div>
+    </div>
+  </div>
+  <div class="shell manuscript">
+    <aside><nav class="contents" aria-label="On this page"><span class="chapter">On this page</span><a href="#part-1"><span>01</span>Trace one payment from Stripe to the protected page</a><a href="#example"><span>02</span>Follow a paid invoice</a><a href="#part-2"><span>03</span>Verify the environment and Next.js endpoint</a><a href="#part-3"><span>04</span>Check Supabase permissions before changing RLS</a><a href="#part-4"><span>05</span>Handle replay and subscription changes safely</a><a href="#part-5"><span>06</span>Verify the customer&#x27;s actual access</a><a href="#checks"><span>07</span>Test checklist</a></nav></aside>
+    <div class="prose">
+      <p class="signature-line">By <a href="/#about">Arshad Ali Leghari</a> · <time datetime="2026-12-31">Dec 31, 2026</time></p>
+      <section id="part-1" class="article-part"><h2>Trace one payment from Stripe to the protected page</h2><p>I start with a specific Stripe invoice or Checkout Session in the correct environment. Check the payment and subscription status, the associated customer and subscription IDs, the delivery record for the relevant event, and the application&#x27;s processing result. A delivered event is not the same as a committed entitlement.</p><p>Use a trusted server-side mapping from the Stripe customer and subscription to the internal workspace. Never grant access from an email address alone or a tenant ID supplied by the browser. The example below is fictional.</p></section>
+<section id="example" class="article-part"><span class="chapter">Interactive example · Sample data</span>
+<h2>Follow a paid invoice</h2><p>Same fictional payment, three different processing results. Which system needs attention?</p>
+<div class="simulator" data-example="compare" data-states="[[&quot;Paid&quot;,&quot;Missing&quot;,&quot;Free plan&quot;,&quot;The event cannot identify the intended workspace. Inspect the trusted customer/subscription mapping.&quot;],[&quot;Paid&quot;,&quot;42501 error&quot;,&quot;Free plan&quot;,&quot;Inspect the server role and operation-specific grant; do not disable row-level security.&quot;],[&quot;Paid&quot;,&quot;Paid plan saved&quot;,&quot;Free plan&quot;,&quot;Check the protected page&#x27;s workspace selection, cached entitlement and fresh-session server access.&quot;],[&quot;Paid&quot;,&quot;Paid plan saved once&quot;,&quot;Paid access&quot;,&quot;Correct workspace and durable access. Replay the event, check another tenant and test cancellation before release.&quot;]]">
+  <div class="sim-choices" role="group" aria-label="Follow a paid invoice" hidden><button type="button" aria-pressed="true">Missing mapping</button><button type="button" aria-pressed="false">Failed write</button><button type="button" aria-pressed="false">Stale read</button><button type="button" aria-pressed="false">Reconciled</button></div>
+  <dl class="sim-stats"><div><dt>Stripe invoice</dt><dd>Paid</dd></div><div><dt>Database access row</dt><dd>Missing</dd></div><div><dt>Protected page</dt><dd>Free plan</dd></div></dl>
+  <p class="sim-result" role="status" aria-atomic="true">The event cannot identify the intended workspace. Inspect the trusted customer/subscription mapping.</p>
+  <button type="button" class="reset" hidden>Reset example</button>
+</div><noscript><p><strong>Failed write.</strong> Inspect the server role and operation-specific grant; do not disable row-level security.</p><p><strong>Stale read.</strong> Check the protected page&#x27;s workspace selection, cached entitlement and fresh-session server access.</p><p><strong>Reconciled.</strong> Correct workspace and durable access. Replay the event, check another tenant and test cancellation before release.</p></noscript></section>
+<section id="part-2" class="article-part"><h2>Verify the environment and Next.js endpoint</h2><p>In Stripe Workbench, confirm that the endpoint, event and signing secret belong to the same live or test environment. Check that the Supabase project used by the server is the intended one. A working test-mode checkout does not establish that the live endpoint is configured.</p><p>In the Next.js App Router, read the raw request body with request.text() and verify the Stripe signature before processing. Record the event ID, type, mapped workspace, processing result and entitlement reference. Acknowledge a webhook only after durable acceptance; if the handler queues work, verify the worker&#x27;s completion separately. Do not log secrets or payment card data.</p></section>
+<section id="part-3" class="article-part"><h2>Check Supabase permissions before changing RLS</h2><p>A recent Supabase rollout changes default Data API exposure for newly created public-schema tables. The published schedule applied the setting to existing hosted projects on October 30, 2026. Existing grants remain intact, and direct PostgreSQL connections are not affected. In a new billing table, missing operation-specific grants can cause a 42501 error even when the code and row-level security policy look correct.</p><p>Inspect the effective database role, operation and table grant using the actual server context. Grants control access to the table; RLS controls access to its rows. Apply only the necessary grant through a reviewed migration and keep billing writes server-side. Never make browser users billing administrators or disable RLS as a workaround.</p></section>
+<section id="part-4" class="article-part"><h2>Handle replay and subscription changes safely</h2><p>Store event IDs with a unique constraint and make the business effect idempotent. A duplicate event should not grant extra credits or create multiple entitlements. Stripe does not guarantee event ordering. For changing subscription state, reconcile with the current Stripe subscription and your application&#x27;s agreed access policy; do not blindly apply an old event or rely on timestamps alone.</p><p>For example, if cancellation is effective now, replaying an older payment event must not reopen access. If the product allows access until the end of the paid period, test that rule instead. A durable record of failed processing lets staff repair the entitlement without charging again.</p></section>
+<section id="part-5" class="article-part"><h2>Verify the customer&#x27;s actual access</h2><p>If the database row is correct, read it using the actual account in a fresh signed-in session. Check the workspace selected by the server and any cached entitlement or session claims. The acceptance result is access for the intended customer, no duplicate financial or entitlement effects, and no cross-tenant exposure.</p></section>
+<section id="checks" class="article-part"><h2>Test checklist</h2><div class="paper-list">
+<div class="paper-head"><h3>Checks to run</h3><span class="chapter tally" aria-live="polite" hidden>0 / 8</span></div>
+<div class="meter" aria-hidden="true" hidden><span></span></div>
+<label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Verify one sandbox invoice and its intended Stripe mode, endpoint and signing secret.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Verify signature against the raw body; record the event ID and processing outcome.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Resolve the subscription to the correct internal workspace using trusted identifiers.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Check the database write and effective role; fix only the required missing privileges.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Replay the event and verify one entitlement or credit change.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Test a payment from a second tenant without changing the first tenant.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Reconcile a cancellation followed by a late payment event under the intended policy.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Open a protected page in a clean session and confirm the persisted plan.</label>
+</div></section>
+      <section class="contextual"><span class="chapter">Related work</span>
+      <p>The sample above is illustrative and not a client billing incident. In my public NT Suites work, a separate problem involved keeping multiple connected systems aligned. In both cases I prioritize the observable state at each handoff rather than treating a successful upstream response as proof of completion.</p><a class="text-link" href="/work/ntsuites/">See a data synchronization case study<svg aria-hidden="true"><use href="#go"/></svg></a></section>
+      <section class="source-note"><h2>Sources and further reading</h2><ul><li><a href="https://docs.stripe.com/webhooks#event-delivery-behaviors">Stripe webhooks: delivery behavior</a></li><li><a href="https://docs.stripe.com/billing/subscriptions/webhooks">Stripe subscription webhooks</a></li><li><a href="https://nextjs.org/docs/app/api-reference/file-conventions/route#webhooks">Next.js Route Handlers and raw webhook bodies</a></li><li><a href="https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically">Supabase table-exposure rollout</a></li><li><a href="https://supabase.com/kb/troubleshooting/database-api-42501-errors">Supabase: diagnose 42501 errors</a></li><li><a href="https://supabase.com/docs/guides/api/securing-your-api">Supabase Data API security</a></li></ul></section>
+    </div>
+  </div>
+  <nav class="read-next shell" aria-label="Related reading"><a href="/services/saas-project-takeover/"><span class="chapter">Service</span><strong>SaaS project takeover and repair</strong><svg aria-hidden="true"><use href="#go"/></svg></a><a href="/guides/prevent-duplicate-crm-records/"><span class="chapter">Guide</span><strong>Prevent duplicate records during webhook retries</strong><svg aria-hidden="true"><use href="#go"/></svg></a></nav>
+</article>
+    <section id="contact" class="contact" aria-labelledby="invite-title">
+    <div class="shell">
+      <div class="field" aria-hidden="true"></div><svg class="contact-star" aria-hidden="true"><use href="#brand"/></svg>
+      <h2 id="invite-title">Let’s <em>talk.</em></h2><p>If a successful payment is not granting the expected access, bring one redacted invoice or sandbox event and the visible error. I can help scope the first diagnostic milestone.</p>
+      <div class="contact-options">
+          <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20read%20your%20Stripe%20and%20Supabase%20guide.%20Can%20we%20discuss%20a%20billing-access%20issue%3F" class="button light" target="_blank" rel="noopener noreferrer">Chat on WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
+          <a class="button outline" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">Message on LinkedIn<svg aria-hidden="true"><use href="#go"/></svg></a>
+        </div>
+        <a class="brief-choice" href="#contact" data-brief="takeover">Draft a project brief first</a><footer class="site-footer">
+          <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+          <nav aria-label="Footer">
+            <a href="/privacy-policy/">Privacy Policy</a>
+            <a href="/terms-and-conditions/">Terms and Conditions</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+          </nav>
+          <a class="back-top" href="#top">Back to top</a></footer>
+    </div></section>
+  </main>
+</body>
+</html>
