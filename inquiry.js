@@ -64,6 +64,7 @@
   const drafts = new Map();
   function preview(text,fromGuide=false){
     draft.value=text;
+    document.dispatchEvent(new CustomEvent('aal-brief-event',{detail:'project_brief_ready'}));
     find('#iq-edit').hidden=fromGuide;
     form.hidden=true;ready.hidden=false;status.textContent='';
     modal.setAttribute('aria-labelledby','iq-confirm');
@@ -82,6 +83,7 @@
     prompt();
     find('#iq-count').textContent=message.value.length+' / 1500';
     modal.showModal();document.body.classList.add('iq-open');
+    document.dispatchEvent(new CustomEvent('aal-brief-event',{detail:'project_brief_open'}));
     document.dispatchEvent(new CustomEvent('art-state',{detail:{blocked:true}}));
     modal.scrollTop=0;find('#inquiry-title').focus({preventScroll:true});
   }
@@ -107,7 +109,7 @@
   draft.addEventListener('input',()=>{status.textContent='';});
   find('#iq-copy').addEventListener('click',async()=>{
     if(!draft.value.trim()){status.textContent='Add a message first.';draft.focus();return;}
-    try{await navigator.clipboard.writeText(draft.value);status.textContent='Copied. Paste into WhatsApp or LinkedIn to send.';}
+    try{await navigator.clipboard.writeText(draft.value);document.dispatchEvent(new CustomEvent('aal-brief-event',{detail:'project_brief_copied'}));status.textContent='Copied. Paste into WhatsApp or LinkedIn to send.';}
     catch{draft.focus();draft.select();status.textContent='Your text is selected. Copy it on your device, then paste it into your chat.';}
   });
   find('#iq-edit').onclick=()=>{ready.hidden=true;form.hidden=false;modal.setAttribute('aria-labelledby','inquiry-title');modal.scrollTop=0;message.focus({preventScroll:true});};
