@@ -191,3 +191,136 @@
   window.addEventListener('pageshow', queue);
   update();
 })();
+
+// Site-wide color preference; independent of analytics and other consent.
+(() => {
+  const root = document.documentElement;
+  const navEnd = document.querySelector('.masthead .nav-end');
+  if (!navEnd || navEnd.querySelector('.theme-toggle')) return;
+  const key = 'aal-color-theme';
+  const css = document.createElement('style');
+  css.id = 'aal-theme-styles';
+  css.textContent = `
+.theme-toggle{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #19181665;border-radius:50%;color:inherit;background:transparent;transition:background-color .2s,color .2s,border-color .2s;line-height:1;padding:0}
+.theme-toggle svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .theme-sun{display:none}
+.theme-toggle[aria-pressed="true"] .theme-sun{display:block}
+.theme-toggle[aria-pressed="true"] .theme-moon{display:none}
+.theme-toggle:is(:hover,:focus-visible){color:var(--rust);border-color:var(--rust);background:#ff734112}
+.theme-toggle:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+.masthead .nav-end{gap:clamp(8px,1.4vw,24px)}
+@media(min-width:961px) and (max-width:1150px){.masthead .nav-end .social{display:none}.masthead.mega-ready .desktop-nav{gap:1rem}}
+@media(max-width:960px){.masthead .nav-end{gap:6px}.masthead .nav-end .talk{padding-inline:12px}}
+@media(max-width:440px){.masthead .nav-end .talk{display:none}.masthead .nav-shell{gap:8px}.masthead .brand{min-width:0}}
+@media(prefers-reduced-motion:reduce){.theme-toggle{transition:none}}
+@media screen {
+  html[data-theme=light]{color-scheme:light;background:#f6f5f0;color:#191816}
+  html[data-theme=light] body:is(.legal,.not-found){background:#f6f5f0;color:#191816}
+  html[data-theme=light] .legal{--line:var(--rule)}
+  html[data-theme=light] .legal :is(.updated,.contents span,.contents a,.legal-shell article p),html[data-theme=light] .not-found-copy{color:#514e49}
+  html[data-theme=light] .legal :is(.updated time,.legal-shell article .intro,.legal-shell strong){color:#191816}
+  html[data-theme=light] .legal .contents a{border-color:var(--rule)}
+  html[data-theme=light] .legal .contents a:is(:hover,[aria-current]),html[data-theme=light] .legal .legal-shell article a,html[data-theme=light] .not-found .kicker{color:var(--rust)}
+  html[data-theme=light] .legal .site-footer{color:#514e49}
+  html[data-theme=light] .legal .site-footer a{color:#191816}
+  html[data-theme=light] .legal .site-footer a:hover{color:var(--rust)}
+  html[data-theme=light] .not-found .outline{color:#191816;border-color:#6f6a61}
+  html[data-theme=light] .not-found .outline:hover{background:var(--acid);border-color:var(--acid)}
+  html[data-theme=dark]{
+    color-scheme:dark;--dark-bg:#141412;--dark-panel:#22211f;--dark-raised:#302d29;
+    --dark-text:#f5f1e8;--dark-muted:#c9c3b8;--dark-border:#5e5951;--dark-accent:#ff9467;
+    --rust:var(--dark-accent);--rule:#ffffff30;--line:#ffffff30;
+    background:var(--dark-bg);color:var(--dark-text)
+  }
+  html[data-theme=dark] body{background:var(--dark-bg);color:var(--dark-text)}
+  html[data-theme=dark] .masthead{background:var(--dark-bg);color:var(--dark-text);border-color:var(--rule)}
+  html[data-theme=dark] .masthead.pinned{background:#141412f2}
+  html[data-theme=dark] :is(.mega-panel,#mobile-nav){background:var(--dark-panel);color:var(--dark-text);box-shadow:0 24px 50px #0007;border-color:var(--rule)}
+  html[data-theme=dark] .mega-intro{background:var(--dark-raised)}
+  html[data-theme=dark] :is(.mega-kicker,.mega-intro p,.mega-link small){color:var(--dark-muted)}
+  html[data-theme=dark] .mega-ready .mega-link:is(:hover,[aria-current=page]){background:var(--dark-raised);color:var(--dark-accent)}
+  html[data-theme=dark] .mega-mobile-links{border-color:var(--dark-border)}
+  html[data-theme=dark] .theme-toggle{border-color:var(--dark-border)}
+  html[data-theme=dark] .theme-toggle:is(:hover,:focus-visible){border-color:var(--dark-accent)}
+  html[data-theme=dark] :is(.masthead .talk,.hero .solid,.reading-actions .button,.lead-links .button,.plan-actions .button,.case-page .lead-links .plan-case,.worksheet,.guide-page #checks .scope-link){
+    background:var(--dark-accent);color:#191816;border-color:var(--dark-accent);font-weight:700
+  }
+  html[data-theme=dark] :is(.masthead .talk,.hero .solid,.reading-actions .button,.lead-links .button,.plan-actions .button,.case-page .lead-links .plan-case,.worksheet,.guide-page #checks .scope-link):hover{background:#ffd0b9;color:#191816;border-color:#ffd0b9}
+  html[data-theme=dark] :is(.available,.role,.print-label,.print-title span,.print-count span:last-child,.hero-copy p,.hero .evidence,.plan-choose>p,.plan-label,.plan-note p,.plan-test,.work-count,.credits,.guide-hub .guide-tile p,.guides .section-head p,.answer p,.reading-lead p,.library-title p,.source-note a,.article-part p){color:var(--dark-muted)}
+  html[data-theme=dark] .hero .evidence b{color:var(--dark-text)}
+  html[data-theme=dark] .hero .evidence a:is(:hover,:focus-visible) b{color:var(--dark-accent)}
+  html[data-theme=dark] :is(.projects,.bio){--gray:var(--dark-muted)}
+  html[data-theme=dark] :is(.print,.plan-sheet,.paper){background:var(--dark-panel);color:var(--dark-text);border:1px solid var(--dark-border)}
+  html[data-theme=dark] .deck-ready .print{box-shadow:0 4px 10px #0006,0 22px 40px -15px #0009}
+  html[data-theme=dark] .plan-sheet{box-shadow:5px 5px var(--dark-raised),6px 6px var(--dark-border),11px 11px #1b1a18,12px 12px var(--dark-border)}
+  html[data-theme=dark] :is(.watch span,.deck-arrows button,.view-pick button,.open-icon,.turn,.plan-options span,.work-filters button,.library-filters button,.demo-options button){border-color:var(--dark-border);color:var(--dark-text)}
+  html[data-theme=dark] :is(.open-text,.deck-arrows button:last-child,.view-pick button[aria-pressed=true],.plan-options input:checked+span,.work-filters button[aria-pressed=true],.demo-options button[aria-pressed=true],.library-filters button[aria-pressed=true]){background:var(--dark-accent);color:#191816;border-color:var(--dark-accent)}
+  html[data-theme=dark] :is(.watch:hover span,.deck-arrows button:hover,.project-card:hover .open-icon,.view-pick button:hover,.guide-tile:hover .turn){background:var(--dark-accent);color:#191816;border-color:var(--dark-accent)}
+  html[data-theme=dark] :is(.plan-options label:hover span,.work-filters button:hover,.library-filters button:hover){background:var(--dark-raised);color:var(--dark-text)}
+  html[data-theme=dark] .plan-options input:checked+span:is(:hover,:focus-visible){background:var(--dark-accent);color:#191816}
+  html[data-theme=dark] .plan-options input:checked+span svg{color:#191816}
+  html[data-theme=dark] .print-count i{background:var(--dark-muted)}
+  html[data-theme=dark] .ribbon{border-block:1px solid var(--rule)}
+  html[data-theme=dark] :is(.reading .chapter,.reading .signature-line,.reading .memo,.reading .contents a,.guides .chapter){color:var(--dark-muted)}
+  html[data-theme=dark] :is(.reading .contents a,.source-note a):is(:hover,[aria-current]){color:var(--dark-accent)}
+  html[data-theme=dark] :is(.paper .chapter,.paper .memo,.paper .tally){color:var(--dark-muted)}
+  html[data-theme=dark] .paper-list label>span{border-color:var(--dark-muted)}
+  html[data-theme=dark] .paper-list input:checked+span{background:#ddfa76;color:#191816;border-color:#ddfa76}
+  html[data-theme=dark] .meter{background:#ffffff30}
+  /* Preserve the contrast and original colors of illustrations and screenshots. */
+  html[data-theme=dark] :is(.cover,.joy-sticker,.plan-mark,.demo-stage,.show-proof){color:#191816}
+  html[data-theme=dark] :is(.contextual,.service-page #checks){background:var(--dark-panel);color:var(--dark-text);border:1px solid var(--dark-border)}
+  html[data-theme=dark] :is(.contextual :is(p,.chapter,.text-link),.service-page #checks p,.guide-page #checks .scope-offer p){color:var(--dark-muted)}
+  html[data-theme=dark] .contextual .text-link{color:var(--dark-accent)}
+  html[data-theme=dark] .simulator{border:1px solid var(--dark-border)}
+  html[data-theme=dark] .simulator p{color:var(--paper)}
+  html[data-theme=dark] .case-page{--copy:var(--dark-muted)}
+  html[data-theme=dark] :is(.case-page .project-name){color:var(--dark-text)!important}
+  html[data-theme=dark] .change div:last-child dd{color:var(--dark-text)}
+  html[data-theme=dark] .timeline li:before{box-shadow:0 0 0 6px var(--dark-bg)}
+  html[data-theme=dark] .legal .contents a{color:var(--dark-muted)}
+  html[data-theme=dark] .legal .contents a:is(:hover,[aria-current]){color:var(--dark-accent)}
+  html[data-theme=dark] .not-found .outline{color:var(--dark-text)}
+  html[data-theme=dark] #inquiry{--ink:var(--dark-text);--paper:var(--dark-panel);--rust:var(--dark-accent);color-scheme:dark;border:1px solid var(--dark-border)}
+  html[data-theme=dark] #inquiry :is(label,.iq-intro,.iq-meta,summary span,.iq-privacy,.iq-alt){color:var(--dark-muted)}
+  html[data-theme=dark] #inquiry :is(textarea,input,select){background:var(--dark-bg);color:var(--dark-text);border-color:var(--dark-border)}
+  html[data-theme=dark] #inquiry :is(textarea,input)::placeholder{color:#bcb7ad}
+  html[data-theme=dark] #inquiry :is(.iq-send,.iq-send:hover){background:var(--dark-accent);color:#191816}
+  html[data-theme=dark] #inquiry .iq-close{border-color:var(--dark-border)}
+  html[data-theme=dark] #inquiry .iq-close:hover{background:var(--dark-raised)}
+  html[data-theme=dark] #inquiry :is(a,.iq-edit,.iq-err,.iq-fail){color:var(--dark-accent)}
+  html[data-theme=dark] #inquiry .iq-fail{background:#42251d}
+  html[data-theme=dark] #inquiry [aria-invalid=true]{border-color:var(--dark-accent)}
+  html[data-theme=dark] .aal-consent{background:var(--dark-panel);color:var(--dark-text);border-color:var(--dark-border)}
+  html[data-theme=dark] .aal-consent a{color:var(--dark-accent)}
+  html[data-theme=dark] .aal-consent button{color:var(--dark-text);background:var(--dark-bg);border-color:var(--dark-border)}
+  html[data-theme=dark] .aal-consent button[data-choice=yes]{background:var(--dark-accent);color:#191816;border-color:var(--dark-accent)}
+}
+@media print{.theme-toggle{display:none}}
+`;
+  document.head.append(css);
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'theme-toggle';
+  button.setAttribute('aria-label', 'Dark mode');
+  button.innerHTML = '<svg class="theme-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 14.2A8.9 8.9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/></svg><svg class="theme-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>';
+  navEnd.insertBefore(button, navEnd.querySelector('.menu-button'));
+  const read = () => {
+    try { return localStorage.getItem(key) === 'dark' ? 'dark' : 'light'; }
+    catch (_) { return root.dataset.theme || 'light'; }
+  };
+  function apply(theme, save = false) {
+    root.dataset.theme = theme;
+    const dark = theme === 'dark';
+    button.setAttribute('aria-pressed', String(dark));
+    button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = dark ? '#141412' : '#f6f5f0';
+    if (save) { try { localStorage.setItem(key, theme); } catch (_) {} }
+  }
+  apply(read());
+  button.addEventListener('click', () => apply(root.dataset.theme === 'dark' ? 'light' : 'dark', true));
+  window.addEventListener('storage', event => { if (event.key === key || event.key === null) apply(read()); });
+  window.addEventListener('pageshow', () => apply(read()));
+})();
