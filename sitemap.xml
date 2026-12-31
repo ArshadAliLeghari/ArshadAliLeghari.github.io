@@ -115,7 +115,7 @@
   </url>
   <url>
     <loc>https://arshadalileghari.github.io/guides/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://arshadalileghari.github.io/guides/measure-ai-search-traffic-and-leads/</loc>
@@ -136,5 +136,9 @@
   <url>
     <loc>https://arshadalileghari.github.io/guides/shopify-paid-checkout-abandoned-after-payment/</loc>
     <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://arshadalileghari.github.io/guides/stripe-paid-supabase-still-free/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>
