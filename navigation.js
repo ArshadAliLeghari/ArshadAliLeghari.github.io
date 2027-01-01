@@ -7,6 +7,18 @@
     document.documentElement.style.setProperty('display', 'none', 'important');
     return;
   }
+  // GitHub Pages cannot issue a server redirect. Use a fixed destination,
+  // keep deep links intact, and leave the other hosts alone.
+  if (location.hostname === 'arshadalileghari.github.io') {
+    const destination = new URL(location.href);
+    destination.protocol = 'https:';
+    destination.host = 'arshadalilegharigithubio.vercel.app';
+    destination.port = '';
+    destination.username = '';
+    destination.password = '';
+    location.replace(destination.href);
+    return;
+  }
   const one = selector => document.querySelector(selector);
   const year = one('#year');
   if (year) year.textContent = new Date().getFullYear();
