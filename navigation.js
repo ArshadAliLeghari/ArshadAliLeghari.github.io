@@ -1,5 +1,12 @@
 'use strict';
 (() => {
+  // Fallback for static hosts without frame-ancestors. The edge headers
+  // protect the other deployments even when JavaScript is disabled.
+  if (window.self !== window.top) {
+    document.documentElement.inert = true;
+    document.documentElement.style.setProperty('display', 'none', 'important');
+    return;
+  }
   const one = selector => document.querySelector(selector);
   const year = one('#year');
   if (year) year.textContent = new Date().getFullYear();
