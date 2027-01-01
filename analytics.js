@@ -1,7 +1,8 @@
 'use strict';
 (() => {
   // This site has no inquiry backend. Measure contact intent, not sent messages.
-  if (location.hostname !== 'arshadalileghari.github.io') return;
+  // Legacy links change hosts. Never count a redirect or a preview as a visit.
+  if (location.hostname !== 'arshadalilegharigithubio.vercel.app') return;
   const id = 'G-GL11CZ7P15';
   const preference = 'aal_analytics_consent_v1';
   const allowed = navigator.globalPrivacyControl !== true;
@@ -36,15 +37,15 @@
     });
     window.gtag('consent', 'update', { analytics_storage: 'granted' });
     window.gtag('js', new Date());
+    // This is a static site. Let config send the only page view after opt-in.
     window.gtag('config', id, {
-      ...data, send_page_view: false, allow_google_signals: false,
+      ...data, allow_google_signals: false,
       allow_ad_personalization_signals: false
     });
     const tag = document.createElement('script');
     tag.async = true;
     tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
     document.head.append(tag);
-    send('page_view');
   }
   function eraseAnalyticsCookies() {
     document.cookie.split(';').forEach(entry => {
