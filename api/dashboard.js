@@ -3,7 +3,49 @@ import { list,get,put } from '@vercel/blob';
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'strict-origin','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sha=s=>createHash('sha256').update(s).digest();
-const productionOrigin='https://arshadalilegharigithubio.vercel.app';
+// Vercel Standard Protection requires team sign-in on this exact branch alias.
+// Maintain Standard Protection and keep the public domain out of this allowlist.
+const privateHost = 'arshadalilegharigithubio-git-main-arshad-ali-leghari.vercel.app';
+const privateOrigin = 'https://' + privateHost;
+const plain = 'text/plain; charset=utf-8';
+
+// A second, per-instance backstop behind Vercel's access controls. All views
+// share one failure budget. Never log passwords, headers, or network addresses.
+const attempts = new Map();
+const windowMs = 5 * 60 * 1000;
+const maxFailures = 5;
+
+function checkLogin(req, res) {
+ const auth = req.headers.authorization;
+ const now = Date.now();
+ for (const [key, record] of attempts) {
+  if (record.until <= now) attempts.delete(key);
+ }
+ const key = sha(req.headers['x-vercel-forwarded-for'] || 'unknown').toString('hex');
+ const record = attempts.get(key);
+ if (record && record.failures >= maxFailures) {
+  send(res, 429, 'Try again later.', plain, {'Retry-After':String(Math.ceil((record.until-now)/1000))});
+  return false;
+ }
+ if (authenticated(auth, process.env.PORTFOLIO_EVAL_PASSWORD_HASH)) {
+  attempts.delete(key);
+  return true;
+ }
+ // Browsers first request the authentication challenge without credentials.
+ if (auth) {
+  if (record) record.failures++;
+  else if (attempts.size < 1024) attempts.set(key, {failures:1, until:now+windowMs});
+  else {
+   send(res, 429, 'Try again later.', plain, {'Retry-After':'300'});
+   return false;
+  }
+ }
+ send(res, 401, 'Authentication required.', plain, {
+  'WWW-Authenticate': 'Basic realm="Arshad portfolio evaluation", charset="UTF-8"'
+ });
+ return false;
+}
+
 function authenticated(auth,hash){
  if(!/^[a-f0-9]{64}$/.test(hash||'')||typeof auth!=='string'||!auth.startsWith('Basic '))return false;
  let value;try{value=Buffer.from(auth.slice(6),'base64').toString('utf8')}catch{return false}
@@ -33,14 +75,21 @@ async function readRows(view){
  return rows.reverse();
 }
 async function handler(req,res){
- const hash=process.env.PORTFOLIO_EVAL_PASSWORD_HASH;
- // Missing credential configuration fails closed; no dashboard data is served.
- if(!authenticated(req.headers.authorization,hash))return send(res,401,'Authentication required.','text/plain; charset=utf-8',{'WWW-Authenticate':'Basic realm="Arshad portfolio evaluation", charset="UTF-8"'});
- const view=req.query?.view;
- if(!['inbox','metrics'].includes(view))return send(res,404,'Not found','text/plain');
+ const view = req.query?.view;
+ if (process.env.VERCEL_ENV !== 'production' || !['inbox','metrics'].includes(view))
+  return send(res, 404, 'Not found', plain);
+ if (req.method !== 'GET' && req.method !== 'POST')
+  return send(res, 405, 'Method not allowed', plain, {Allow:'GET, POST'});
+ // Never accept credentials or forward POST bodies on a public alias.
+ // Use a fixed destination with no query string, credentials or return URL.
+ if (req.headers.host !== privateHost) {
+  if (req.method !== 'GET') return send(res, 403, 'Forbidden', plain);
+  return send(res, 303, '', plain, {Location:privateOrigin+'/'+view});
+ }
+ if (!checkLogin(req, res)) return;
  const storage=!!process.env.BLOB_READ_WRITE_TOKEN;
  if(req.method==='POST'){
-  if(!storage||req.headers.origin!==productionOrigin||String(req.headers['content-type']||'').split(';')[0]!=='application/x-www-form-urlencoded')return send(res,403,'Test request not allowed','text/plain');
+  if(!storage||req.headers.origin!==privateOrigin||String(req.headers['content-type']||'').split(';')[0]!=='application/x-www-form-urlencoded')return send(res,403,'Test request not allowed','text/plain');
   // Bound evaluations to one pair per calendar day, with an atomic create-only pathname.
   const at=new Date().toISOString(), key=at.slice(0,10);
   const options={access:'private',contentType:'application/json',addRandomSuffix:false,allowOverwrite:false,ttlDays:1};
@@ -52,7 +101,6 @@ async function handler(req,res){
    res.writeHead(303,{...headers,Location:'/'+view});return res.end();
   }catch{return send(res,503,page(view,[],true,'Private test storage unavailable. Nothing is shown as delivered.'))}
  }
- if(req.method!=='GET')return send(res,405,'Method not allowed','text/plain');
  try{return send(res,200,page(view,storage?await readRows(view):[],storage))}
  catch{return send(res,503,page(view,[],true,'Storage unavailable. Results are not verified.'))}
 }
