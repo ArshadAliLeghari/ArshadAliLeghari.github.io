@@ -40,5 +40,7 @@
         }
       ]
     }
-  ]
+  ],
+  "buildCommand": "python3 tools/build_vercel.py",
+  "outputDirectory": "dist-vercel"
 }
