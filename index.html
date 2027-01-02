@@ -42,6 +42,14 @@
   <script defer src="/choices.js?v=github-only-20261226"></script>
   <script defer src="/analytics.js?v=20261231"></script>
   <script defer src="/inquiry.js?v=analytics-20261231"></script>
+  <style>
+    .checker-promo{display:flex;align-items:center;justify-content:space-between;gap:1.3rem;flex-wrap:wrap;background:#def3bf;border:1px solid #19181624;color:#191816;border-radius:18px;margin-top:clamp(2rem,4vw,4.5rem);padding:clamp(1.25rem,2.5vw,2.5rem)}
+    .checker-promo .kicker{font:normal .78rem/1.5 Mono,monospace;text-transform:uppercase;letter-spacing:.04em}
+    .checker-promo strong{display:block;font-size:clamp(1.42rem,2.3vw,2.55rem);letter-spacing:-.05em;line-height:1.13;margin:.4rem 0}
+    .checker-promo .cta{font-weight:700;display:inline-flex;gap:.8rem;align-items:center;padding:.9rem 1.25rem;border-radius:40px;background:#191816;color:#fff}
+    .checker-promo:hover .cta,.checker-promo:focus-visible .cta{background:#343431}
+    .checker-promo svg{width:1.3rem;height:1.3rem}
+  </style>
 </head>
 <body data-inquiry="general">
   <a href="#main" class="skip">Skip to content</a>
@@ -129,6 +137,13 @@
     <div class="ribbon" aria-hidden="true"><div class="marquee">
       <div class="strip"><span>Web development</span><svg><use href="#spark"/></svg><span>Mobile apps</span><svg><use href="#spark"/></svg><span>API integrations</span><svg><use href="#spark"/></svg><span>Technical project management</span><svg><use href="#spark"/></svg><span>Dedicated teams</span><svg><use href="#spark"/></svg><span>CRM systems</span><svg><use href="#spark"/></svg></div>
     </div></div>
+    <a class="shell checker-promo" href="/services/crm-lead-checker/">
+      <span><span class="kicker">Free tool · Form to CRM Checker</span>
+        <strong>Six submissions, six CRM rows. Which lead is missing?</strong>
+        Try the example or compare your own submission IDs in your browser.
+      </span>
+      <span class="cta">Check my leads <svg aria-hidden="true"><use href="#go"/></svg></span>
+    </a>
     <section class="starter shell" id="plan" aria-labelledby="plan-title">
       <div class="plan-choose">
         <h2 id="plan-title">What’s <em>stuck?</em></h2>
