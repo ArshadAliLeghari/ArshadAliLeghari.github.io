@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Next.js to App Store and Google Play: Capacitor or Rebuild?</title>
+  <meta name="description" content="Decide whether your existing Next.js web app can use Capacitor or needs a mobile frontend. Test server features, data migration and store readiness.">
+  <link rel="canonical" href="https://arshadalileghari.github.io/guides/nextjs-web-app-to-app-store-capacitor/">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Next.js to App Store and Google Play: Capacitor or Rebuild?">
+  <meta property="og:description" content="Decide whether your existing Next.js web app can use Capacitor or needs a mobile frontend. Test server features, data migration and store readiness.">
+  <meta property="og:url" content="https://arshadalileghari.github.io/guides/nextjs-web-app-to-app-store-capacitor/">
+  <meta property="og:image" content="https://arshadalileghari.github.io/assets/social/portfolio-v1.jpg">
+  <meta property="og:image:alt" content="Arshad Ali Leghari. Web, mobile and AI automation portfolio.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://arshadalileghari.github.io/assets/social/portfolio-v1.jpg">
+  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="preload" as="font" href="/fonts/bold.woff" crossorigin>
+  <link rel="preload" as="font" href="/fonts/italic.woff" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=f0658ef3d376">
+  <link rel="stylesheet" href="/playful.css?v=4b9f03b0ee4c">
+  <link rel="stylesheet" href="/reading.css?v=e76106b65204">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Can I publish my Next.js web app to the App Store and Google Play?","description":"Decide whether your existing Next.js web app can use Capacitor or needs a mobile frontend. Test server features, data migration and store readiness.","author":{"@type":"Person","@id":"https://arshadalileghari.github.io/#arshad","name":"Arshad Ali Leghari","url":"https://arshadalileghari.github.io/"},"mainEntityOfPage":"https://arshadalileghari.github.io/guides/nextjs-web-app-to-app-store-capacitor/","articleSection":"Web & mobile","inLanguage":"en","url":"https://arshadalileghari.github.io/guides/nextjs-web-app-to-app-store-capacitor/","datePublished":"2027-01-02","dateModified":"2027-01-02","citation":["https://nextjs.org/docs/app/guides/static-exports","https://capacitorjs.com/docs/getting-started","https://capacitorjs.com/docs/apis/preferences","https://developer.apple.com/app-store/review/guidelines/","https://support.google.com/googleplay/android-developer/answer/9898783?hl=en","https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/","https://support.google.com/googleplay/android-developer/answer/18977446"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://arshadalileghari.github.io/guides/"},{"@type":"ListItem","position":3,"name":"Can I publish my Next.js web app to the App Store and Google Play?","item":"https://arshadalileghari.github.io/guides/nextjs-web-app-to-app-store-capacitor/"}]}</script>
+  <script defer src="/navigation.js?v=f0ba389b4474"></script>
+  <script defer src="/playful.js?v=dcce03c88a2e"></script>
+  <link rel="stylesheet" href="/inquiry.css?v=7c728090a056">
+  <script defer src="/choices.js?v=github-only-20261226"></script>
+  <script defer src="/analytics.js?v=20261231"></script>
+  <script defer src="/inquiry.js?v=analytics-20261231"></script>
+  <link rel="stylesheet" href="/guide-library.css?v=4367e973d6cb">
+  <script defer src="/guide-library.js?v=6f7ba675f104"></script>
+</head>
+<body data-inquiry="mobile" data-interest="mobile" class="reading guide-page theme-blue">
+  <a href="#main" class="skip">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="library" aria-hidden="true">
+    <symbol id="brand" viewBox="0 0 48 33"><path fill="currentColor" d="M0 32 17.3 1h9L9 32zm13 0L29.9 1l4.6 8.4L22.4 32zm13.8 0 10.1-18.4L47.2 32z"/></symbol>
+    <symbol id="li" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M2.3 0h19.4A2.3 2.3 0 0 1 24 2.3v19.4a2.3 2.3 0 0 1-2.3 2.3H2.3A2.3 2.3 0 0 1 0 21.7V2.3A2.3 2.3 0 0 1 2.3 0zM3.6 9H7v11.4H3.6zm1.7-5.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm4 5.6h3.3v1.5h.1a3.9 3.9 0 0 1 3.5-1.9c3.7 0 4.4 2.4 4.4 5.5v6.3H17v-5.6c0-1.4 0-3.1-2-3.1-2.1 0-2.2 1.5-2.2 3v5.7H9.3z"/></symbol>
+    <symbol id="spark" viewBox="0 0 100 100"><path d="M50 0v100M0 50h100M14.6 14.6l70.8 70.8m0-70.8L14.6 85.4" stroke="currentColor" stroke-width="13"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></g></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.1"/><rect x="14" y="3" width="7" height="7" rx="1.1"/><rect x="3" y="14" width="7" height="7" rx="1.1"/><rect x="14" y="14" width="7" height="7" rx="1.1"/></g></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M2 5h20M2 12h20M2 19h20"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.6q0-1.5 1.4-.8l12.1 7.4q1.3.8 0 1.6L8.4 20.2q-1.4.7-1.4-.8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M5.6 4h4.5v16H5.6zm8.3 0h4.5v16h-4.5z"/></symbol>
+    <symbol id="rotate" viewBox="0 0 28 24"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9.2V5l5-2.8 5 2.8v4.2M9 5l5 2.8L19 5M14 8v6"/><path d="M5 9c-6 2.9-3.5 8.5 8.7 8.5C26 17.5 29 12 23 9M10 14.4l3.7 3.1-3.7 3"/></g></symbol>
+  </svg>
+  <div id="top"></div>
+  <div id="motion-progress" aria-hidden="true"><span></span></div>
+  <header class="masthead">
+    <div class="nav-shell">
+      <a href="/#top" class="brand" aria-label="Arshad Ali Leghari home"><svg aria-hidden="true"><use href="#brand"/></svg><b>Arshad Ali Leghari</b></a>
+      <nav class="desktop-nav" aria-label="Main"><a href="/#work">Work</a><a href="/#services">Services</a><a href="/guides/" aria-current="location">Guides</a><a href="/#about">About</a></nav>
+      <div class="nav-end">
+        <a class="social" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer" aria-label="Arshad on LinkedIn (new tab)"><svg aria-hidden="true"><use href="#li"/></svg><span>LinkedIn</span></a>
+        <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20have%20an%20existing%20web%20app%20and%20need%20help%20evaluating%20an%20iOS%20and%20Android%20release%20without%20losing%20existing%20user%20data." class="button talk" target="_blank" rel="noopener noreferrer">WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
+        <button type="button" class="menu-button" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
+      </div>
+    </div>
+    <nav id="mobile-nav" aria-label="Mobile" hidden>
+      <a href="/#work">Work</a><a href="/#services">Services</a><a href="/guides/" aria-current="location">Guides</a><a href="/#about">About</a><a href="#contact">Contact</a>
+      <a class="social" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/arshadalileghari/"><svg aria-hidden="true"><use href="#li"/></svg>LinkedIn</a>
+    </nav>
+  </header>
+  <main id="main">
+    <article>
+  <div class="shell">
+    <nav class="trail chapter" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a><span>/</span>Web &amp; mobile</nav>
+    <div class="reading-lead">
+      <div class="first-lines">
+        <h1>Already have a Next.js app? <em>Decide what can ship to mobile.</em></h1>
+        <p>Yes, you can often reuse a Next.js app for iOS and Android, but packaging a web page is not the same as delivering a useful mobile product. I would test one complete user journey on both platforms before committing to a Capacitor conversion or a new mobile frontend.</p>
+        <div class="reading-actions"><a class="button ink-link" href="#example">Try the example<svg aria-hidden="true"><use href="#go"/></svg></a><a class="text-link" href="#checks">Test checklist<svg aria-hidden="true"><use href="#go"/></svg></a></div>
+      </div>
+      <div class="cover"><svg class="diagram" viewBox="0 0 460 280" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" focusable="false" aria-hidden="true">
+ <g class="twinkle"><path d="M47 25v36M29 43h36M34 30l26 26m0-26L34 56" stroke-width="4.5"/></g>
+ <g class="layer"><rect x="90" y="56" width="277" height="178" rx="12" fill="currentColor"/><rect x="83" y="49" width="277" height="178" rx="12" fill="#fffef7"/><path d="M83 81h277M102 65h2m12 0h2m12 0h2" stroke-width="4"/><path fill="#c7e4fd" d="M108 105h89v93h-89z"/><path d="M127 155l16 17 34-40" stroke-width="6" class="draw" pathLength="1"/><path d="M222 114h104m-104 21h63"/><rect x="222" y="162" width="109" height="35" rx="17" fill="#ddee9e"/></g>
+ <g transform="translate(299 135) rotate(-13)"><g class="pop"><path d="M0 0v91l22-19 15 33 22-11-16-31 31-4Z" fill="#ff7649"/></g></g>
+ <g class="twinkle"><path d="M414 153v26m-13-13h26m-22-9 18 18m0-18-18 18"/></g><circle cx="68" cy="238" r="4" fill="currentColor"/></svg></div>
+    </div>
+  </div>
+  <div class="shell manuscript">
+    <aside><nav class="contents" aria-label="On this page"><span class="chapter">On this page</span><a href="#part-1"><span>01</span>Start with the runtime, not the framework</a><a href="#example"><span>02</span>Which conversion path fits the app?</a><a href="#part-2"><span>03</span>Preserve the user&#x27;s work before moving the interface</a><a href="#part-3"><span>04</span>Build a mobile journey with a reason to exist</a><a href="#part-4"><span>05</span>Decide how to handle accounts and payments before submission</a><a href="#part-5"><span>06</span>Make the first milestone a feasibility decision</a><a href="#checks"><span>07</span>Test checklist</a></nav></aside>
+    <div class="prose">
+      <p class="signature-line">By <a href="/#about">Arshad Ali Leghari</a> · <time datetime="2027-01-02">Jan 2, 2027</time></p>
+      <section id="part-1" class="article-part"><h2>Start with the runtime, not the framework</h2><p>The first distinction is between the parts of the app that can run on the phone and those that need a server. Next.js static export (output: &#x27;export&#x27; and next build) produces web assets in out/. Capacitor can copy those assets into a native project with its webDir setting and npx cap sync. Runtime server actions, cookie-dependent server rendering and dynamic routes that cannot be produced at build time do not simply move into that bundle.</p><p>If the app needs a backend, keep it hosted and give the mobile client authenticated API endpoints. Move privileged operations and secrets to the backend, not into bundled JavaScript. A signed, installable build should not depend on a development laptop or live-reload address.</p></section>
+<section id="example" class="article-part"><span class="chapter">Interactive example · Sample data</span>
+<h2>Which conversion path fits the app?</h2><p>These are three fictional products, not client outcomes. Compare the runtime, existing data and next decision before pricing the conversion.</p>
+<div class="simulator" data-example="compare" data-states="[[&quot;Static export&quot;,&quot;Browser records&quot;,&quot;Capacitor prototype&quot;,&quot;Package a release-mode build, then export a sample estimate from the web version and import it on each phone. Compare totals and record IDs before and after a second import.&quot;],[&quot;Server-dependent&quot;,&quot;Hosted database&quot;,&quot;Split frontend and API&quot;,&quot;Keep backend authentication and permissions server-side; reuse client-side components where they fit. Verify sign-in and server access on both platforms with expired credentials.&quot;],[&quot;Static pages&quot;,&quot;No user records&quot;,&quot;Keep the web experience&quot;,&quot;Packaging alone does not establish meaningful mobile utility. Define a genuine recurring task before investing in app-store distribution.&quot;],[&quot;Client + server&quot;,&quot;Offline drafts&quot;,&quot;Prototype storage and sync&quot;,&quot;Test a saved draft across a force-close and an offline-to-online transition. Ensure reconnect does not submit the same report twice.&quot;]]">
+  <div class="sim-choices" role="group" aria-label="Which conversion path fits the app?" hidden><button type="button" aria-pressed="true">Offline estimator</button><button type="button" aria-pressed="false">Team portal</button><button type="button" aria-pressed="false">Simple marketing site</button><button type="button" aria-pressed="false">Field reporting tool</button></div>
+  <dl class="sim-stats"><div><dt>Runtime</dt><dd>Static export</dd></div><div><dt>Existing data</dt><dd>Browser records</dd></div><div><dt>Recommended next step</dt><dd>Capacitor prototype</dd></div></dl>
+  <p class="sim-result" role="status" aria-atomic="true">Package a release-mode build, then export a sample estimate from the web version and import it on each phone. Compare totals and record IDs before and after a second import.</p>
+  <button type="button" class="reset" hidden>Reset example</button>
+</div><noscript><p><strong>Team portal.</strong> Keep backend authentication and permissions server-side; reuse client-side components where they fit. Verify sign-in and server access on both platforms with expired credentials.</p><p><strong>Simple marketing site.</strong> Packaging alone does not establish meaningful mobile utility. Define a genuine recurring task before investing in app-store distribution.</p><p><strong>Field reporting tool.</strong> Test a saved draft across a force-close and an offline-to-online transition. Ensure reconnect does not submit the same report twice.</p></noscript></section>
+<section id="part-2" class="article-part"><h2>Preserve the user&#x27;s work before moving the interface</h2><p>For a local-first tool, the data can be more important than the screens. Browser localStorage and IndexedDB belong to their storage origin; a separately installed mobile app should not be assumed to inherit them. Inventory the existing store and its schema first. If there is no server account, offer an explicit export from the web version and import inside the mobile app, validate the file locally, preserve record identifiers, and make re-import behavior clear. If there is a backend, reconcile one existing user&#x27;s records after signing in on the new device.</p><p>For small settings, Capacitor Preferences is an option. It is not a large transactional database, and uninstalling an app removes its data. For substantial offline records, evaluate a durable local database plus backup and restore; choose stronger storage for sensitive data rather than treating a plain preferences store as a vault.</p></section>
+<section id="part-3" class="article-part"><h2>Build a mobile journey with a reason to exist</h2><p>Apple&#x27;s App Review Guideline 4.2 expects an app to deliver more than a repackaged website. Google Play also expects adequate mobile utility and rejects low-quality, limited-functionality apps. A Capacitor build is not automatically rejected just for using web technology, nor does adding one native control guarantee approval.</p><p>The actual product decision is whether its core task feels complete on a phone. Test navigation with the Android back button, keyboard and safe areas, permission denial, background and foreground return, and broken connectivity. A useful native function might be offline entry, file import/export, camera capture or notifications; pick one that genuinely improves the task rather than adding an unrelated feature for review.</p></section>
+<section id="part-4" class="article-part"><h2>Decide how to handle accounts and payments before submission</h2><p>If the app has accounts, test sign-in, logout, token expiry, deep links and applicable account deletion requirements. If it sells digital access, review the current Apple and Google payment rules for the product and intended storefronts. Do not assume an existing Stripe checkout can be exposed unchanged in every mobile build. Route the actual purchase and access states through the proper platform-dependent flow.</p><p>Keep the store listing and review notes aligned with the build. Supply accurate privacy disclosures and reviewer access to a usable test environment when authentication is required. TestFlight and the relevant Google Play testing track can reveal launch blockers, but beta installation is not final store approval.</p></section>
+<section id="part-5" class="article-part"><h2>Make the first milestone a feasibility decision</h2><p>I would ask for a short, independently verifiable first milestone: one working journey in a release-mode build on a real iPhone and Android device, a map of the runtime dependencies, and a backup/restore test for existing records. For a local calculator or checklist, reused web assets may be the right answer. For a server-heavy or highly device-specific product, preserve the working backend and domain logic while building a mobile-specific frontend.</p><p>The outcome should be a documented go/no-go decision, not a promise that a store will approve the app. If core data fails to transfer, the build requires a development server, or a critical workflow cannot recover after interruption, resolve that before scheduling submission.</p></section>
+<section id="checks" class="article-part"><h2>Test checklist</h2><div class="paper-list">
+<div class="paper-head"><h3>Checks to run</h3><span class="chapter tally" aria-live="polite" hidden>0 / 8</span></div>
+<div class="meter" aria-hidden="true" hidden><span></span></div>
+<label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Run the static export or identify the runtime-only features that block it.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Install a release-style build on a real iPhone and Android device; launch with airplane mode.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Export and import representative old records; compare identifiers, totals and repeated imports.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Complete the core task with keyboard open, small screen and Android back navigation.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Interrupt a save, resume the app, reconnect and confirm consistent data without duplicates.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Exercise account recovery and permission-denial paths if applicable; check purchase rules if applicable.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Prepare accurate store privacy declarations, screenshots, reviewer access and support links.</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Record which tests passed, which need changes and the owner of each blocker before submission.</label>
+</div></section>
+      <section class="contextual"><span class="chapter">Related work</span>
+      <p>Mobile delivery is more than producing a signed build. My public HauteFire case study covers existing-app improvements and release work. The four conversion scenarios in this guide are illustrative and are not claims about that client&#x27;s app.</p><a class="text-link" href="/work/hautefire/">Explore my mobile app delivery work<svg aria-hidden="true"><use href="#go"/></svg></a></section>
+      <section class="source-note"><h2>Sources and further reading</h2><ul><li><a href="https://nextjs.org/docs/app/guides/static-exports">Next.js documentation: static export and unsupported runtime features</a></li><li><a href="https://capacitorjs.com/docs/getting-started">Capacitor documentation: installation and copying web assets</a></li><li><a href="https://capacitorjs.com/docs/apis/preferences">Capacitor documentation: persistence and storage considerations</a></li><li><a href="https://developer.apple.com/app-store/review/guidelines/">Apple App Review Guidelines (including minimum functionality, accounts and payments)</a></li><li><a href="https://support.google.com/googleplay/android-developer/answer/9898783?hl=en">Google Play: functionality, content and user experience</a></li><li><a href="https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/">Apple: provide information for a complete review</a></li><li><a href="https://support.google.com/googleplay/android-developer/answer/18977446">Google Play Developer Program Policy</a></li></ul></section>
+    </div>
+  </div>
+  <nav class="read-next shell" aria-label="Related reading"><a href="/services/mobile-app-development/"><span class="chapter">Service</span><strong>Mobile app development and release support</strong><svg aria-hidden="true"><use href="#go"/></svg></a><a href="/guides/lovable-app-production-readiness-checklist/"><span class="chapter">Guide</span><strong>Production readiness checklist for an AI-built app</strong><svg aria-hidden="true"><use href="#go"/></svg></a></nav>
+</article>
+    <section id="contact" class="contact" aria-labelledby="invite-title">
+    <div class="shell">
+      <div class="field" aria-hidden="true"></div><svg class="contact-star" aria-hidden="true"><use href="#brand"/></svg>
+      <h2 id="invite-title">Let’s <em>talk.</em></h2><p>Already have a working web app? Tell me which feature must survive the move to iOS and Android, whether users have existing records, and where the app currently stores them.</p>
+      <div class="contact-options">
+          <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20have%20an%20existing%20web%20app%20and%20need%20help%20evaluating%20an%20iOS%20and%20Android%20release%20without%20losing%20existing%20user%20data." class="button light" target="_blank" rel="noopener noreferrer">Chat on WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
+          <a class="button outline" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">Message on LinkedIn<svg aria-hidden="true"><use href="#go"/></svg></a>
+        </div>
+        <a class="brief-choice" href="#contact" data-brief="mobile">Draft a project brief first</a><footer class="site-footer">
+          <span class="copyright">© <span id="year">2026</span> Arshad Ali Leghari</span>
+          <nav aria-label="Footer">
+            <a href="/privacy-policy/">Privacy Policy</a>
+            <a href="/terms-and-conditions/">Terms and Conditions</a>
+            <a target="_blank" rel="noopener noreferrer" href="https://www.hboxdigital.com/case-studies">HBOX case studies</a>
+          </nav>
+          <a class="back-top" href="#top">Back to top</a></footer>
+    </div></section>
+  </main>
+</body>
+</html>
