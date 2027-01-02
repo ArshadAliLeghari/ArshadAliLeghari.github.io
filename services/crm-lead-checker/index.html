@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Free Form to CRM Checker | Find Missing &amp; Repeated IDs</title>
+<meta name="description" content="Compare form submission IDs with a CRM export. Find missing, repeated and CRM-only IDs in your browser and download a CSV review list. No account required.">
+<link rel="canonical" href="https://arshadalileghari.github.io/services/crm-lead-checker/">
+<meta name="theme-color" content="#1b1b18">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Six form submissions. Six CRM rows. One missing lead?">
+<meta property="og:description" content="Try the six-row example or check your own IDs. The free Form to CRM Checker compares both lists locally in your browser.">
+<meta property="og:url" content="https://arshadalileghari.github.io/services/crm-lead-checker/">
+<meta property="og:image" content="https://arshadalileghari.github.io/assets/social/portfolio-v1.jpg">
+<meta property="og:image:alt" content="Arshad Ali Leghari, web and mobile developer">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="/fonts/bold.woff" crossorigin>
+<link rel="preload" as="font" href="/fonts/italic.woff" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Form to CRM Checker","description":"Compare two lists of submission IDs and download a review CSV for missing, repeated and CRM-only IDs.","applicationCategory":"BusinessApplication","operatingSystem":"Any","browserRequirements":"JavaScript","url":"https://arshadalileghari.github.io/services/crm-lead-checker/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Arshad Ali Leghari","url":"https://arshadalileghari.github.io/"}}</script>
+<script defer src="/services/crm-lead-checker/check.js"></script>
+<style>
+@font-face{font-family:DM;src:url(/fonts/sans.woff) format("woff");font-display:swap}
+@font-face{font-family:DM;src:url(/fonts/bold.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Display;src:url(/fonts/italic.woff) format("woff");font-style:italic;font-display:swap}
+@font-face{font-family:Mono;src:url(/fonts/mono.woff) format("woff");font-display:swap}
+:root{--bg:#1b1b18;--text:#f7f6ee;--muted:#c5c5bb;--accent:#ccf598;--hot:#ff8960;--rule:#474741;--thin:#cfcec4;font:100%/1.48 DM,Arial,sans-serif;color:var(--text);background:var(--bg)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button,a,summary,input[type=checkbox]{cursor:pointer;touch-action:manipulation}
+a{color:inherit;text-underline-offset:4px}
+a:hover,summary:hover{text-decoration-thickness:2px;text-decoration-line:underline}
+:focus-visible{outline:3px solid #549cfc;outline-offset:3px}
+.skip{position:absolute;background:var(--accent);color:var(--bg);padding:12px;top:-6rem}
+.skip:focus{top:0}
+.wrap{margin:auto;width:min(91%,1160px)}
+header,footer,.hero,.brand,.topline,.buttons,#pages,.offer{display:flex;align-items:center;gap:16px}
+header,.hero,.topline,#pages,.offer{justify-content:space-between}
+header,footer{padding:18px 0;font-size:.92rem}
+.brand,header a,footer a,.primary{text-decoration:none}
+.brand{gap:10px;font-size:1.1rem;font-weight:bold;letter-spacing:-.04em}
+.brand img{border:1px solid var(--rule);border-radius:11px}
+header{border-bottom:1px solid var(--rule)}
+header a span{color:var(--hot);font-size:1.2em}
+.hero{padding:clamp(29px,4vw,57px) 0 36px}
+.eyebrow,.tag{font:normal .77rem/1.5 Mono,monospace;letter-spacing:.035em;text-transform:uppercase}
+.hero .eyebrow{color:var(--accent)}
+.lamp{display:inline-block;background:currentColor;width:8px;height:8px;border-radius:100%;margin-right:6px;vertical-align:1px}
+h1,h2{letter-spacing:-.057em;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(3.4rem,6.2vw,5.55rem);margin:12px 0 17px}
+em{font:italic 400 .96em/1.05 Display,Georgia,serif;color:var(--hot)}
+.hero p{color:#deded5;font-size:clamp(1rem,1.45vw,1.27rem)}
+.art{width:21%;flex-shrink:0}
+.wire{stroke-dasharray:5 4;animation:flow 2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+@media(prefers-reduced-motion:reduce){.wire{animation:none}}
+#workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:17px;align-items:start}
+.inputs,#report{padding:clamp(20px,2.5vw,36px);border-radius:23px}
+.inputs{background:#262621;border:1px solid var(--rule)}
+h2{font-size:clamp(1.65rem,2.4vw,2.25rem)}
+.inputs h2{font-size:clamp(1.4rem,2vw,1.85rem)}
+.tag{font-size:.7rem;border:1px solid #756c5e;color:#ffd2ba;padding:5px 9px;border-radius:6px;white-space:nowrap}
+#instructions,.guide p,.offer p,#safe{margin-top:14px;color:var(--muted)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 15px}
+label{display:block;font-weight:700;font-size:.93rem}
+textarea{display:block;resize:vertical;width:100%;min-width:0;border-radius:11px;padding:12px 14px;border:1px solid #68685f;background:var(--bg);font:1rem/1.58 Mono,monospace;margin-top:7px}
+textarea[readonly]{color:#eeeee4;border-color:var(--rule)}
+textarea::placeholder{color:#a9a99f;font:1rem DM,sans-serif}
+#emptyWrap{font-weight:400;margin-top:10px}
+#empty{accent-color:var(--accent);vertical-align:middle;width:17px;height:17px}
+.buttons{flex-wrap:wrap;gap:10px;margin:19px 0 5px}
+button,.primary{border:0;border-radius:40px;font-size:.95rem;line-height:1.25;font-weight:700;padding:12px 18px;min-height:45px}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:14px;background:var(--accent);color:var(--bg)}
+.primary:hover{background:#e3ffc1;text-decoration:none}
+.primary span{font-size:1.25em;line-height:1}
+.quiet{background:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:10px}
+.quiet:hover{background:#85858020}
+button:disabled{cursor:auto;opacity:.45}
+#safe,#error{font-size:.89rem}
+#safe{margin-top:19px;padding-top:15px;border-top:1px solid var(--rule)}
+#safe strong{color:var(--text)}
+#error{color:#ffae93;margin-top:10px}
+#report{background:var(--text);color:var(--bg)}
+#stats{color:#51514a}
+#status{margin:8px 0 10px;scroll-margin:20px}
+#intro{color:#4d4d44}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--thin);margin:18px 0 10px;padding:15px 0;gap:8px}
+.numbers div{font-size:.83rem;color:#494941}
+.numbers b{display:block;line-height:1.05;margin-bottom:5px;font-size:clamp(1.65rem,2.4vw,2.2rem);color:var(--bg);letter-spacing:-.04em}
+.numbers #missing,.missing{color:#ab3514}
+.numbers #repeat,.repeat{color:#674592}
+.extra{color:#115987}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.91rem;table-layout:fixed;overflow-wrap:anywhere}
+th,td{padding:9px 0 9px 3px;border-bottom:1px solid var(--thin)}
+th{font-size:.83rem;color:#52524a;font-weight:400}
+td:first-child{font-family:Mono,monospace}
+td:last-child{font-weight:bold}
+th:first-child,th:last-child{width:34%}
+#pages{gap:5px;font-size:.85rem}
+#export{background:var(--bg);color:var(--text)}
+#export:hover{background:#41413a}
+#note{font-size:.9rem;color:#14572f}
+#report details{border-top:1px solid var(--thin);margin-top:16px;font-size:.92rem}
+#report p,#report label{margin-top:10px}
+#summary{color:inherit;background:#fffef7;border-color:var(--thin);font:1rem/1.4 DM,sans-serif}
+summary{padding:15px 0 5px;font-weight:bold}
+.offer{border-block:1px solid var(--rule);margin:45px 0 36px;padding:34px 0;gap:32px}
+.offer p,.guide p{max-width:68ch}
+.offer .primary{flex-shrink:0;background:var(--hot)}
+.offer .primary:hover{background:#ffa889}
+.guide{margin-bottom:45px}
+.guide h2{margin-bottom:18px}
+.guide details{border-top:1px solid var(--rule);padding-bottom:17px}
+.guide summary{font-size:1.1rem}
+.guide a{color:var(--accent)}
+footer{border-top:1px solid var(--rule);padding-block:26px;font-size:.9rem;color:var(--muted)}
+footer a:first-child{margin-right:auto}
+@media(max-width:930px){
+ #workbench{grid-template-columns:1fr}
+ .wrap{max-width:700px}
+ .art{display:none}
+ .offer{flex-direction:column;align-items:flex-start;gap:21px}
+ h1{font-size:clamp(2.45rem,8.5vw,4.5rem)}
+}
+@media(max-width:540px){
+ .wrap{width:92%}
+ .brand{font-size:.96rem;gap:6px}
+ .brand img{width:30px;height:30px}
+ header,footer{font-size:.82rem;gap:6px}
+ .hero{padding:30px 0 23px}
+ .eyebrow{font-size:.69rem}
+ .inputs,#report{border-radius:16px;padding:18px}
+ .topline{flex-wrap:wrap;gap:9px}
+ .pair{gap:8px;margin-top:16px}
+ textarea{padding:10px 9px;line-height:1.45}
+ .tag{font-size:.65rem}
+ .numbers{grid-template-columns:1fr 1fr;row-gap:16px}
+ table{font-size:.84rem}
+ th{font-size:.8rem}
+ th:first-child{width:29%}
+ .offer{margin:30px 0;padding:25px 0}
+}
+@media(max-width:370px){.brand img{display:none}.inputs,#report{padding:14px}.eyebrow{font-size:.6rem}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Skip to checker</a>
+<header class="wrap">
+  <a class="brand" href="/"><img src="/mark.svg" width="38" height="38" alt="">Arshad Ali Leghari</a>
+  <a href="/services/crm-api-integration/">CRM services <span aria-hidden="true">↗</span></a>
+</header>
+<main id="main" class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow"><span class="lamp"></span> Free tool for sales teams &amp; agencies</div>
+      <h1>Form to CRM <em>Checker</em></h1>
+      <p>Spot missing and repeated submissions, even when the row counts match.</p>
+    </div>
+    <svg class="art" viewBox="0 0 255 118" fill="none" aria-hidden="true" stroke-linejoin="round">
+      <g stroke="currentColor" stroke-width="2">
+        <path d="M43 24H208M43 59H81Q93 59 93 71V82Q93 94 105 94H208" stroke="#ccf598" class="wire"/>
+        <path d="M43 94H71Q79 94 79 86V67Q79 59 87 59H126" stroke="#ff8960" stroke-dasharray="4 4"/>
+        <path d="M143 94Q154 94 154 83V70Q154 59 165 59H208" stroke="#ccf598" class="wire"/>
+        <g fill="#f6f5ee" stroke="#1b1b18"><rect x="2" y="10" width="53" height="28" rx="7"/><rect x="2" y="45" width="53" height="28" rx="7"/><rect x="2" y="80" width="53" height="28" rx="7"/></g>
+        <path d="M15 24H41M15 59H41M15 94H41" stroke="#1b1b18" stroke-width="3"/>
+        <path d="M122 53L134 65M134 53L122 65" stroke="#ff8960" stroke-width="4" stroke-linecap="round"/>
+        <g fill="#ccf598" stroke="#1b1b18"><rect x="195" y="10" width="53" height="28" rx="7"/><rect x="195" y="45" width="53" height="28" rx="7"/><rect x="195" y="80" width="53" height="28" rx="7"/></g>
+        <path d="M208 24H234M208 59H234M208 94H234" stroke="#1b1b18" stroke-width="3"/>
+      </g>
+    </svg>
+  </section>
+  <p id="loading">This checker needs JavaScript. If it doesn’t load, <a href="/services/crm-api-integration/#trace">walk through a sample lead</a>.</p>
+  <div id="workbench" hidden>
+    <section class="inputs" aria-labelledby="source">
+      <div class="topline"><h2 id="source">Submission IDs</h2><span id="sample" class="tag">Fictional sample</span></div>
+      <p id="instructions">Use the same form, time window and original submission ID in both exports. Paste one column per side, without headings.</p>
+      <div class="pair">
+        <div><label for="forms">Website form</label><textarea id="forms" rows="6" placeholder="One ID per line" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-describedby="instructions safe"></textarea></div>
+        <div><label for="crm">CRM export</label><textarea id="crm" rows="6" placeholder="Same ID field" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-describedby="instructions safe"></textarea></div>
+      </div>
+      <label id="emptyWrap" hidden><input type="checkbox" id="empty"> My CRM export has zero rows</label>
+      <div class="buttons">
+        <button class="primary" id="start">Use my IDs <span aria-hidden="true">↗</span></button>
+        <button class="primary" id="run" hidden>Compare IDs <span aria-hidden="true">→</span></button>
+        <button class="quiet" id="clear" hidden>Clear</button>
+        <button class="quiet" id="demo" hidden>Load sample</button>
+      </div>
+      <p id="error" tabindex="-1" role="alert" hidden></p>
+      <p id="safe"><strong>Checked in your browser.</strong> No upload or sign-in. Only use non-personal IDs. Leave out names, emails, phone numbers and credentials.</p>
+    </section>
+    <section id="report" aria-labelledby="status" hidden>
+      <div class="eyebrow" id="stats"></div>
+      <h2 id="status" tabindex="-1"></h2>
+      <p id="intro"></p>
+      <div class="numbers">
+        <div><b id="match"></b>One to one</div>
+        <div><b id="missing"></b>Missing in CRM</div>
+        <div><b id="repeat"></b>Repeated</div>
+        <div><b id="extra"></b>CRM only</div>
+      </div>
+      <div id="exceptions">
+        <table aria-label="IDs requiring review"><thead><tr><th>ID</th><th>Form</th><th>CRM</th><th>Finding</th></tr></thead><tbody id="rows"></tbody></table>
+        <div id="pages" hidden><button class="quiet" id="prev">Previous</button><span aria-live="polite" id="range"></span><button class="quiet" id="next">Next</button></div>
+      </div>
+      <div class="buttons">
+        <button class="primary" id="export">Download review CSV <span aria-hidden="true">↓</span></button>
+        <button class="quiet" id="copy">Copy counts only</button>
+      </div>
+      <span role="status" id="note"></span>
+      <details><summary>What should I check next?</summary>
+        <div id="tips"></div>
+        <p>The CSV contains flagged IDs and counts. Import its ID column as text to keep long numbers and leading zeros intact. Keep this file private.</p>
+        <label for="summary">Shareable summary without IDs</label>
+        <textarea readonly id="summary" rows="4"></textarea>
+      </details>
+    </section>
+  </div>
+  <section class="offer">
+    <div>
+      <h2>Need to trace a missing lead?</h2>
+      <p>I can follow one test submission from your form to the assigned rep, check what happens on a retry and show your team how to recover a failed delivery.</p>
+      <p>For a project discussion, share the two tools and the counts only. Keep your exports private.</p>
+    </div>
+    <a class="primary" href="/services/crm-api-integration/#contact">Discuss a CRM fix <span aria-hidden="true">→</span></a>
+  </section>
+  <section class="guide" aria-labelledby="method">
+    <h2 id="method">How to check your exports</h2>
+    <details><summary>Which two columns should I compare?</summary>
+      <p>Choose a completed period in one time zone and allow time for the sync. Use the form’s original submission ID on both sides. Keep repeated rows. An internal CRM contact ID won’t match a form ID. If your CRM merges repeat inquiries into a single contact, use a submission history or event log instead.</p>
+      <p>If there’s no shared reference yet, <a href="/services/crm-api-integration/#trace">trace one test submission</a> and save its source ID on future events. Don’t match on a person’s email.</p>
+    </details>
+    <details><summary>What counts as a repeat?</summary>
+      <p>Each distinct ID goes in one group. An ID present on one side only is missing in the CRM or appears in the CRM only. An ID on both sides is repeated if either list has more than one row for it. Otherwise, it matches one to one.</p>
+      <p>A repeat could be a retry, an intentional update or an export with multiple rows per record. Check the <a href="/guides/prevent-duplicate-crm-records/">duplicate record guide</a> before you replay or merge anything.</p>
+    </details>
+    <details><summary>What are the limits and privacy settings?</summary>
+      <p>Each column supports up to 10,000 IDs of 1–96 characters. Use English letters, digits, underscores, periods, colons or hyphens. Begin with a letter, digit or underscore. Blank lines and outer spaces are ignored. Case and leading zeros matter.</p>
+      <p>The checker compares pasted columns in this tab. It has no analytics, saves no lists and makes no changes to your CRM. Clear the lists when you finish. Downloads and anything you copy stay under your control.</p>
+    </details>
+  </section>
+</main>
+<footer class="wrap"><a href="/">Arshad Ali Leghari</a><a href="/privacy-policy/">Privacy</a><a href="/terms-and-conditions/">Terms</a></footer>
+</body>
+</html>
