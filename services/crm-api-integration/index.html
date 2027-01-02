@@ -5,13 +5,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>CRM Integration, APIs and Webhooks | Arshad Ali Leghari</title>
-  <meta name="description" content="I connect websites, CRMs, payment tools and spreadsheets. See my approach to field ownership, webhook retries, duplicate records and failed syncs.">
+  <title>CRM &amp; API Integration Developer | Arshad Ali Leghari</title>
+  <meta name="description" content="Missing leads or duplicate deals? I trace one website form through your API to the CRM, fix the handoff and test that the right rep gets one notification.">
   <link rel="canonical" href="https://arshadalileghari.github.io/services/crm-api-integration/">
   <meta name="theme-color" content="#f6f5f0">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="CRM Integration, APIs and Webhooks | Arshad Ali Leghari">
-  <meta property="og:description" content="I connect websites, CRMs, payment tools and spreadsheets. See my approach to field ownership, webhook retries, duplicate records and failed syncs.">
+  <meta property="og:title" content="CRM &amp; API Integration Developer | Arshad Ali Leghari">
+  <meta property="og:description" content="Missing leads or duplicate deals? I trace one website form through your API to the CRM, fix the handoff and test that the right rep gets one notification.">
   <meta property="og:url" content="https://arshadalileghari.github.io/services/crm-api-integration/">
   <meta property="og:image" content="https://arshadalileghari.github.io/assets/social/portfolio-v1.jpg">
   <meta property="og:image:alt" content="Arshad Ali Leghari, web and mobile developer">
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/site.css?v=f0658ef3d376">
   <link rel="stylesheet" href="/playful.css?v=4b9f03b0ee4c">
   <link rel="stylesheet" href="/reading.css?v=e76106b65204">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"CRM and API integration","serviceType":"CRM and API integration","provider":{"@type":"Person","@id":"https://arshadalileghari.github.io/#arshad","name":"Arshad Ali Leghari","url":"https://arshadalileghari.github.io/"},"url":"https://arshadalileghari.github.io/services/crm-api-integration/","description":"I connect websites, CRMs, payment tools and spreadsheets. See my approach to field ownership, webhook retries, duplicate records and failed syncs."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"CRM and API integration","serviceType":"CRM and API integration","provider":{"@type":"Person","@id":"https://arshadalileghari.github.io/#arshad","name":"Arshad Ali Leghari","url":"https://arshadalileghari.github.io/"},"url":"https://arshadalileghari.github.io/services/crm-api-integration/","description":"Missing leads or duplicate deals? I trace one website form through your API to the CRM, fix the handoff and test that the right rep gets one notification."}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Arshad Ali Leghari","item":"https://arshadalileghari.github.io/"},{"@type":"ListItem","position":2,"name":"Services","item":"https://arshadalileghari.github.io/#services"},{"@type":"ListItem","position":3,"name":"CRM and API integration","item":"https://arshadalileghari.github.io/services/crm-api-integration/"}]}</script>
   <script defer src="/navigation.js?v=f0ba389b4474"></script>
   <script defer src="/playful.js?v=dcce03c88a2e"></script>
@@ -33,6 +33,17 @@
   <script defer src="/choices.js?v=github-only-20261226"></script>
   <script defer src="/analytics.js?v=20261231"></script>
   <script defer src="/inquiry.js?v=analytics-20261231"></script>
+  <style>
+    #trace .cases { margin: 1.5rem 0; border-block: 1px solid var(--rule); }
+    #trace details + details { border-top: 1px solid var(--rule); }
+    #trace summary { padding: 1.05rem .65rem; font-weight: 700; line-height: 1.4; font-size: clamp(1.05rem,1.4vw,1.32rem); cursor: pointer; }
+    #trace summary::marker { color: var(--rust); }
+    #trace summary:hover, #trace details[open] summary { background: var(--tint); }
+    #trace details p { margin: 0; padding: .85rem .65rem 1.25rem; }
+    #trace .reading-actions { margin-top: 1.2rem; }
+    #trace .reading-actions .text-link svg { transform: rotate(-45deg); }
+    #trace, #checks { scroll-margin-top: calc(var(--nav, 4rem) + 1rem); }
+  </style>
 </head>
 <body data-inquiry="integrations" data-interest="integrations" class="reading service-page theme-blue">
   <a href="#main" class="skip">Skip to content</a>
@@ -57,7 +68,7 @@
       <nav class="desktop-nav" aria-label="Main"><a href="/#work">Work</a><a href="/#services" aria-current="location">Services</a><a href="/guides/">Guides</a><a href="/#about">About</a></nav>
       <div class="nav-end">
         <a class="social" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer" aria-label="Arshad on LinkedIn (new tab)"><svg aria-hidden="true"><use href="#li"/></svg><span>LinkedIn</span></a>
-        <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20saw%20your%20CRM%20integration%20service.%20Can%20you%20help%20me%20trace%20an%20update%20between%20two%20systems%3F" class="button talk" target="_blank" rel="noopener noreferrer">WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
+        <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20can%20you%20help%20trace%20a%20lead%20from%20our%20website%20form%20to%20our%20CRM%20and%20check%20who%20gets%20notified%3F" class="button talk" target="_blank" rel="noopener noreferrer">WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
         <button type="button" class="menu-button" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open menu"><i></i><i></i></button>
       </div>
     </div>
@@ -73,15 +84,15 @@
         <div class="reading-lead">
           <div class="first-lines">
             <h1>CRM and API <em>integration.</em></h1>
-            <p>When a customer changes a phone number in two places, which one wins? I settle that question field by field before connecting your website, CRM or payment system.</p>
-            <div class="reading-actions"><a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20saw%20your%20CRM%20integration%20service.%20Can%20you%20help%20me%20trace%20an%20update%20between%20two%20systems%3F" class="button ink-link" target="_blank" rel="noopener noreferrer">Chat on WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a><a class="text-link" href="#checks">How to test it<svg aria-hidden="true"><use href="#go"/></svg></a></div>
+            <p>Your form says “Thank you.” The lead never reaches sales, or two reps call the same person. I’ll trace one submission from your website to the CRM and show you where it goes wrong.</p>
+            <div class="reading-actions"><a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20can%20you%20help%20trace%20a%20lead%20from%20our%20website%20form%20to%20our%20CRM%20and%20check%20who%20gets%20notified%3F" class="button ink-link" target="_blank" rel="noopener noreferrer">Chat on WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a><a class="text-link" href="#trace">Try a sample lead<svg aria-hidden="true"><use href="#go"/></svg></a></div>
           </div>
           <div class="preflight"><div class="paper">
     <div class="paper-strip" aria-hidden="true"></div>
     <div class="paper-list">
     <div class="paper-head"><h2>What to bring</h2><span class="chapter tally" aria-live="polite" hidden>0 / 3</span></div>
     <div class="meter" aria-hidden="true" hidden><span></span></div>
-    <label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Systems that read or write the data</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>A sample record with private fields removed</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>The update that gets missed or duplicated</label>
+    <label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>The form and CRM you use</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>What went missing or appeared twice</label><label><input type="checkbox"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M3 12l6 6L21 5" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Who should get the notification</label>
   </div>
     <span class="memo">For your notes only. Nothing here is sent.</span>
     </div></div>
@@ -91,12 +102,43 @@
         <aside>
           <nav class="contents" aria-label="On this page">
             <span class="chapter">On this page</span>
-            <a href="#part-1"><span>01</span>Agree on who can change each field</a><a href="#part-2"><span>02</span>Follow one update to its destination</a><a href="#part-3"><span>03</span>Give staff a way to recover</a><a href="#checks"><span>04</span>How to test it</a>
+            <a href="#trace"><span>01</span>Try a sample lead</a>
+            <a href="#part-1"><span>02</span>Agree on who can change each field</a>
+            <a href="#part-2"><span>03</span>Follow one update to its destination</a>
+            <a href="#part-3"><span>04</span>Give staff a way to recover</a>
+            <a href="#checks"><span>05</span>What your first milestone covers</a>
           </nav>
         </aside>
         <div class="prose">
 
-          <section id="part-1" class="article-part"><h2>Agree on who can change each field</h2><p>Your checkout might own the payment status while a sales rep owns the next follow-up date. If a nightly sync writes the entire order over the CRM record, it can erase the rep’s work. I map each field to its owner and identify what counts as a real change.</p><p>I also look for a stable identifier. A customer can change their email address and two branches can have a suite with the same number. The match needs to survive both situations.</p></section><section id="part-2" class="article-part"><h2>Follow one update to its destination</h2><p>For NT Suites, I connected OfficeRnD records to rental maps, reporting and directory displays. A prospective renter needed price and availability. A lobby visitor needed a tenant name. Both views could use the same underlying records while showing different information.</p><p>For a new integration I’d start with one path, such as a confirmed order updating one CRM deal. I’d show you the source record, the destination fields and the log that connects them.</p><a href="/services/officernd-integration/" class="text-link">Build an OfficeRnD availability map<svg aria-hidden="true"><use href="#go"/></svg></a></section><section id="part-3" class="article-part"><h2>Give staff a way to recover</h2><p>I plan for requests that arrive twice, arrive late or time out after the receiving system has saved the change. The right recovery may be to look up an existing deal before repeating the write.</p><p>You get a field map, a failed-run alert and instructions for checking and replaying a single update. We can then decide whether a managed automation tool is enough or the rules justify a custom service.</p></section><section id="checks" class="article-part"><h2>How to test it</h2><p>Send the same confirmed order twice, then change the sales owner in the CRM and replay the original event. There should still be one deal and the rep’s change should survive.</p></section>
+          <section id="trace" class="article-part" aria-labelledby="trace-title">
+            <span class="chapter">Fictional example · Submission F-204</span>
+            <h2 id="trace-title">Where did the lead go?</h2>
+            <p>A buyer requests a demo. Your website saves submission F-204 and shows a confirmation. Choose what your sales team sees.</p>
+            <div class="cases">
+              <details open>
+                <summary>No lead in the CRM</summary>
+                <p>The CRM rejected F-204 because the form sent “US” where the CRM expected “United States.” I’d correct the mapping, check for an existing record and replay just F-204. The rep should see one assigned lead.</p>
+              </details>
+              <details>
+                <summary>Two deals for one request</summary>
+                <p>The CRM saved the first deal, but the response timed out. A retry created a second deal. I’d use the form and submission ID together to recognize repeats. A genuinely new request from the same email address should still get through.</p>
+              </details>
+              <details>
+                <summary>One lead, no notification</summary>
+                <p>F-204 reached the CRM, but the owner field was empty when the alert ran. I’d assign the rep first, then send the alert. If no rule matches, the lead should go to a monitored queue so someone can pick it up.</p>
+              </details>
+            </div>
+            <div class="reading-actions">
+              <a class="button ink-link" data-brief="integrations" href="#contact">Describe my CRM issue<svg aria-hidden="true"><use href="#go"/></svg></a>
+              <a class="text-link" href="/guides/prevent-duplicate-crm-records/">Try the duplicate test<svg aria-hidden="true"><use href="#go"/></svg></a>
+            </div>
+          </section>
+          <section id="part-1" class="article-part"><h2>Agree on who can change each field</h2><p>Your checkout might own the payment status while a sales rep owns the next follow-up date. If a nightly sync writes the entire order over the CRM record, it can erase the rep’s work. I map each field to its owner and identify what counts as a real change.</p><p>I also look for a stable identifier. A customer can change their email address and two branches can have a suite with the same number. The match needs to survive both situations.</p></section><section id="part-2" class="article-part"><h2>Follow one update to its destination</h2><p>For NT Suites, I connected OfficeRnD records to rental maps, reporting and directory displays. A prospective renter needed price and availability. A lobby visitor needed a tenant name. Both views could use the same underlying records while showing different information.</p><p>For a new integration I’d start with one path, such as a confirmed order updating one CRM deal. I’d show you the source record, the destination fields and the log that connects them.</p><a href="/services/officernd-integration/" class="text-link">Build an OfficeRnD availability map<svg aria-hidden="true"><use href="#go"/></svg></a></section><section id="part-3" class="article-part"><h2>Give staff a way to recover</h2><p>I plan for requests that arrive twice, arrive late or time out after the receiving system has saved the change. The right recovery may be to look up an existing deal before repeating the write.</p><p>You get a field map, a failed-run alert and instructions for checking and replaying a single update. We can then decide whether a managed automation tool is enough or the rules justify a custom service.</p></section><section id="checks" class="article-part"><h2>What your first milestone covers</h2>
+            <p>We’ll pick one form, one CRM and one routing rule. I’ll reproduce the issue with test data, fix that route in staging and give you a field map and a short recovery checklist.</p>
+            <p><strong>How you can check it</strong></p>
+            <p>Submit one test lead, replay it and check for a single record and one notification to the right rep. Reassign the lead, then retry the original submission. The new owner should stay in place.</p>
+            <p>Historical cleanup and other forms can be scoped separately.</p></section>
 
         </div>
       </div>
@@ -106,9 +148,9 @@
     <section id="contact" class="contact" aria-labelledby="invite-title">
     <div class="shell">
       <div class="field" aria-hidden="true"></div><svg class="contact-star" aria-hidden="true"><use href="#brand"/></svg>
-      <h2 id="invite-title">Let’s <em>talk.</em></h2><p>Which two tools disagree, and which record should be correct?</p>
+      <h2 id="invite-title">Let’s <em>talk.</em></h2><p>Tell me which form and CRM you use, what sales received and what you expected. A fictional example is enough.</p>
       <div class="contact-options">
-          <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20I%20saw%20your%20CRM%20integration%20service.%20Can%20you%20help%20me%20trace%20an%20update%20between%20two%20systems%3F" class="button light" target="_blank" rel="noopener noreferrer">Chat on WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
+          <a href="https://wa.me/923353445523?text=Hi%20Arshad%2C%20can%20you%20help%20trace%20a%20lead%20from%20our%20website%20form%20to%20our%20CRM%20and%20check%20who%20gets%20notified%3F" class="button light" target="_blank" rel="noopener noreferrer">Chat on WhatsApp<svg aria-hidden="true"><use href="#go"/></svg></a>
           <a class="button outline" href="https://www.linkedin.com/in/arshadalileghari/" target="_blank" rel="noopener noreferrer">Message on LinkedIn<svg aria-hidden="true"><use href="#go"/></svg></a>
         </div>
         <a class="brief-choice" href="#contact" data-brief="integrations">Draft a project brief first</a><footer class="site-footer">
