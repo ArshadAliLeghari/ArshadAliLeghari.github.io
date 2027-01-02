@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://arshadalileghari.github.io/</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <image:image>
       <image:loc>https://arshadalileghari.github.io/assets/sneaker.webp</image:loc>
     </image:image>
@@ -72,6 +72,10 @@
   <url>
     <loc>https://arshadalileghari.github.io/services/ai-workflow-automation/</loc>
     <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://arshadalileghari.github.io/services/crm-lead-checker/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://arshadalileghari.github.io/services/crm-api-integration/</loc>
