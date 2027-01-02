@@ -115,7 +115,7 @@
   </url>
   <url>
     <loc>https://arshadalileghari.github.io/guides/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://arshadalileghari.github.io/guides/measure-ai-search-traffic-and-leads/</loc>
@@ -144,6 +144,10 @@
   <url>
     <loc>https://arshadalileghari.github.io/guides/nextjs-supabase-tenant-isolation-test/</loc>
     <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://arshadalileghari.github.io/guides/nextjs-web-app-to-app-store-capacitor/</loc>
+    <lastmod>2027-01-02</lastmod>
   </url>
 </urlset>
 
